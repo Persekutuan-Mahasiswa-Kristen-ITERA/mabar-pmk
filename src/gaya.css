@@ -39,3 +39,78 @@ p { margin: 0; font-size: clamp(1.125rem, 2.5vw, 2rem); }
   text-decoration: none;
 }
 .tombol:focus-visible { outline: 4px solid var(--krem); outline-offset: 3px; }
+
+button, input { font: inherit; }
+button { min-height: 48px; cursor: pointer; }
+button.tombol { border: 0; justify-content: center; }
+.tombol:disabled { opacity: 0.45; cursor: not-allowed; }
+.tombol.polos { background: transparent; color: var(--krem); border: 2px solid var(--emas); justify-content: center; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid var(--krem); outline-offset: 3px; }
+h2 { margin: 0; }
+ul { list-style: none; margin: 0; padding: 0; }
+.nama { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar { font-size: 2.25rem; line-height: 1.2; }
+.avatar.besar { font-size: 5.5rem; }
+.terputus { opacity: 0.6; }
+.galat { padding: 10px 14px; border-radius: 10px; background: #8f1d1d; color: #fff; font-size: 1.05rem; }
+.pita {
+  position: fixed; inset: 0 0 auto; z-index: 1; padding: 12px 16px;
+  background: var(--emas-muda); color: var(--gelap); font-size: 1.1rem; font-weight: 700; text-align: center;
+}
+
+.formulir { width: min(100%, 380px); display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.formulir label, .formulir legend { font-size: 1.1rem; font-weight: 700; }
+.formulir > input {
+  width: 100%; min-height: 56px; padding: 0 16px; border: 3px solid var(--emas); border-radius: 12px;
+  background: var(--krem); color: var(--gelap); font-size: 1.4rem;
+}
+.formulir > .isian-kode { text-align: center; font-size: 2rem; font-weight: 800; letter-spacing: 0.3em; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.pilihan-avatar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.pilihan-avatar label {
+  position: relative; display: flex; flex-direction: column; align-items: center; padding: 6px;
+  border: 3px solid var(--coklat); border-radius: 12px; font-size: 1rem; cursor: pointer;
+}
+.pilihan-avatar input { position: absolute; opacity: 0; }
+.pilihan-avatar label:has(:checked) { background: var(--emas-muda); color: var(--gelap); border-color: var(--krem); }
+.pilihan-avatar label:has(:focus-visible) { outline: 4px solid var(--krem); outline-offset: 2px; }
+
+.lobby { justify-content: flex-start; padding-top: 56px; gap: 8px; }
+.lobby h1 { font-size: 2.25rem; overflow-wrap: anywhere; }
+.daftar { width: min(100%, 420px); margin-top: 16px; text-align: left; }
+.daftar h2 { font-size: 1.2rem; }
+.daftar li {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 60px;
+  border-top: 1px solid var(--coklat); font-size: 1.15rem;
+}
+.daftar .nama { flex: 1; }
+.daftar button {
+  padding: 0 14px; border: 2px solid var(--emas); border-radius: 10px; background: transparent; color: var(--krem); font-size: 1rem;
+}
+.daftar .bahaya { background: #8f1d1d; border-color: #8f1d1d; color: #fff; }
+.konfirmasi { display: flex; gap: 8px; padding: 6px 0; }
+
+.layar {
+  height: 100dvh; padding: 3vh 3vw; display: grid; grid-template-columns: minmax(0, 30vw) minmax(0, 1fr); gap: 3vw;
+}
+.undangan { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vh; text-align: center; min-height: 0; }
+.undangan h1 { font-size: 7vh; }
+.undangan p { font-size: 3.2vh; line-height: 1.25; }
+.undangan .kode { font-size: 14vh; font-weight: 900; line-height: 1; letter-spacing: 0.08em; color: var(--emas-muda); }
+.undangan .catatan { font-size: 2.2vh; }
+.qr { width: min(42vh, 100%); aspect-ratio: 1; border-radius: 16px; overflow: hidden; }
+.qr svg { display: block; width: 100%; height: 100%; }
+.peserta { min-height: 0; display: flex; flex-direction: column; gap: 2vh; }
+.peserta h2 { font-size: 5vh; }
+.peserta p { font-size: 3.6vh; }
+.peserta ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4vh 1.2vw; align-content: start; }
+.peserta li {
+  display: flex; align-items: center; gap: 1vw; min-width: 0; padding: 1.2vh 1.2vw; border-radius: 12px;
+  background: var(--coklat); font-size: 4.4vh; font-weight: 700; animation: muncul 200ms ease-out;
+}
+.peserta .nama { flex: 1; }
+.peserta .avatar { font-size: 1.1em; }
+.peserta .padat { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1vh 0.8vw; }
+.peserta .padat li { font-size: 2.8vh; padding: 0.9vh 0.7vw; gap: 0.5vw; }
+@keyframes muncul { from { opacity: 0; transform: scale(0.9); } }
+@media (prefers-reduced-motion: reduce) { .peserta li { animation: none; } }

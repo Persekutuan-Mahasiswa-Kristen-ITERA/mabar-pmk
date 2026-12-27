@@ -21,9 +21,12 @@ classDiagram
     <<interface>>
     +send(msg)
     +onMessage(cb)
+    +onHadir(cb)
+    +onStatus(cb)
     +close()
   }
-  class SupabaseTransport
+  class TransportSupabase
+  class TransportAntarTab
   class GameModule {
     <<interface>>
     +string id
@@ -55,7 +58,8 @@ classDiagram
   Room "1" *-- "0..30" Player
   Room --> Transport
   Room --> "0..1" GameModule
-  Transport <|.. SupabaseTransport
+  Transport <|.. TransportSupabase
+  Transport <|.. TransportAntarTab
   GameModule <|.. KuisGame
   GameModule <|.. TebakAngkaGame
   GameModule <|.. GambarTebakGame
@@ -68,4 +72,6 @@ classDiagram
   Soal <|-- Urutkan
   Soal <|-- Isian
 ```
+`TransportAntarTab` hanya dipakai saat pengembangan tanpa `.env`. `Room` ditulis sebagai data dan fungsi murni (`src/core/room.ts`).
+
 Di TypeScript, turunan `Soal` ditulis sebagai discriminated union (`tipe`), bukan class.

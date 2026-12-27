@@ -1,11 +1,10 @@
+import { POLA_KODE } from './kode';
+
 export type Rute =
   | { halaman: 'beranda' }
   | { halaman: 'host' }
   | { halaman: 'play'; kode: string }
   | { halaman: 'tidak-ada' };
-
-/** Tanpa 0, O, 1, I, dan L supaya tidak tertukar saat diketik. */
-const POLA_KODE = /^[A-HJKMNP-Z2-9]{4}$/i;
 
 /** Rutenya cuma tiga (PRD bagian 6), jadi tidak perlu library router. */
 export function bacaRute(pathname: string): Rute {

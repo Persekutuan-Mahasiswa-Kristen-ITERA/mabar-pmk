@@ -123,4 +123,4 @@ Operator menekan tombol bisu atau layar penuh di laptop.
 Poin: lihat skill `quiz-engine`. Waktu memakai jam host.
 
 ## 8. Keterbatasan keamanan yang diketahui
-Channel publik bisa didengar siapa pun yang mengetahui kode room, termasuk jawaban pemain lain dan token channel rahasia. Berkas soal juga bisa diunduh oleh yang paham teknis. Ini diterima untuk acara santai; jangan dipakai untuk lomba berhadiah tanpa server yang memvalidasi.
+Channel publik bisa didengar siapa pun yang mengetahui kode room, termasuk jawaban pemain lain dan token channel rahasia. Karena `playerId` ada di state publik, orang yang paham teknis juga bisa memalsukan pesan pemain lain, termasuk perintah master. Berkas soal juga bisa diunduh oleh yang paham teknis. Ini diterima untuk acara santai; jangan dipakai untuk lomba berhadiah tanpa server yang memvalidasi.

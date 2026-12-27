@@ -1,3 +1,4 @@
+import { Beranda } from './Beranda';
 import { bacaRute } from './core/rute';
 import { Host } from './host/Host';
 import { Player } from './player/Player';
@@ -6,13 +7,7 @@ export function App() {
   const rute = bacaRute(window.location.pathname);
   switch (rute.halaman) {
     case 'beranda':
-      return (
-        <main className="halaman">
-          <h1>Mabar PMK</h1>
-          <p>Laptop jadi layar, HP jadi controller.</p>
-          <a className="tombol" href="/host">Buka layar</a>
-        </main>
-      );
+      return <Beranda />;
     case 'host':
       return <Host />;
     case 'play':

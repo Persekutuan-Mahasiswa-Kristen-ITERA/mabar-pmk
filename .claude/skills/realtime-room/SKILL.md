@@ -15,9 +15,11 @@ Dipisah supaya input tidak disebar ke semua HP dan kuota pesan hemat. Ini bukan 
 ## Transport
 Game tidak memanggil Supabase langsung. Semua lewat:
 ```ts
-interface Transport {
-  send(msg: Message): Promise<void>;
-  onMessage(cb: (msg: Message) => void): () => void;
+interface Transport<Kirim> {
+  send(pesan: Kirim): Promise<void>;
+  onMessage(cb: (mentah: unknown) => void): () => void;  // belum divalidasi
+  onHadir(cb: (ids: ReadonlySet<string>) => void): () => void;  // presence
+  onStatus(cb: (status: 'tersambung' | 'putus') => void): () => void;
   close(): void;
 }
 ```
@@ -29,13 +31,15 @@ Dengan begitu game joystick nanti bisa memakai Socket.IO lokal tanpa mengubah ga
 | HP → host | `join` | playerId, nama, avatar |
 | HP → host | `input` | playerId, roundId, data |
 | HP → host | `master` | playerId, aksi (pilih, mulai, lanjut, keluarkan) |
-| host → HP | `joined` / `rejected` | alasan bila ditolak |
+| host → HP | `joined` / `rejected` | `joined` membawa state dan `playerIds` semua yang baru masuk (digabung, maksimal 1 siaran per detik); `rejected` membawa alasan |
 | host → HP | `state` | fase, master, pemain, game, data publik ronde |
 | host → HP | `secret` | per pemain, hanya untuk peran/kata rahasia |
 
 Untuk `secret`, pakai channel per pemain `room:{KODE}:p:{token}` dengan token acak panjang.
 
 ## Aturan
+- HP mengirim lewat `httpSend` (REST) tanpa subscribe kanal input. Kalau subscribe, semua HP ikut menerima jawaban.
+- Kunci presence: `playerId` untuk HP, `host:{hostId}` untuk layar. HP memakainya untuk tahu layar terputus.
 - Kode room 4 karakter dari `ABCDEFGHJKMNPQRSTUVWXYZ23456789`.
 - QR mengarah ke `/play/{KODE}`.
 - `playerId` = `crypto.randomUUID()` di localStorage. Saat diuji lewat alamat IP lokal (http), fungsi ini tidak ada: sediakan fallback `crypto.getRandomValues`.

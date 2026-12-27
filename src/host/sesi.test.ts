@@ -1,0 +1,89 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { PesanHost } from '../core/protokol';
+import type { StatusSambungan, Transport } from '../core/transport';
+import { SesiHost } from './sesi';
+
+class Palsu implements Transport<PesanHost> {
+  terkirim: PesanHost[] = [];
+  tutup = false;
+  pesan!: (m: unknown) => void;
+  hadir!: (ids: ReadonlySet<string>) => void;
+  status!: (s: StatusSambungan) => void;
+  constructor(readonly id: string) {}
+  send = async (p: PesanHost) => void this.terkirim.push(p);
+  onMessage = (cb: (m: unknown) => void) => ((this.pesan = cb), () => {});
+  onHadir = (cb: (ids: ReadonlySet<string>) => void) => ((this.hadir = cb), () => {});
+  onStatus = (cb: (s: StatusSambungan) => void) => ((this.status = cb), () => {});
+  close = () => void (this.tutup = true);
+}
+
+let dibuka: Palsu[];
+let sesi: SesiHost;
+const kini = () => dibuka.at(-1)!;
+const join = (id: string, nama: string) => kini().pesan({ type: 'join', playerId: id, nama, avatar: 'leo' });
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.stubGlobal('BroadcastChannel', undefined);
+  dibuka = [];
+  sesi = new SesiHost((o) => {
+    const t = new Palsu(o.id);
+    dibuka.push(t);
+    return t;
+  });
+  sesi.mulai();
+  kini().status('tersambung');
+  kini().hadir(new Set([kini().id]));
+});
+afterEach(() => {
+  sesi.tutup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+it('30 join serentak dijawab paling banyak dua siaran', () => {
+  vi.advanceTimersByTime(3000);
+  const awal = kini().terkirim.length;
+  for (let i = 0; i < 30; i++) join(`pemain-${i}`, `N${i}`);
+  vi.advanceTimersByTime(2000);
+  const siaran = kini().terkirim.slice(awal);
+  expect(siaran.length).toBeLessThanOrEqual(2);
+  expect(siaran.flatMap((p) => (p.type === 'joined' ? p.playerIds : []))).toHaveLength(30);
+});
+
+it('kanal yang ditutup server dibuka ulang dan room-nya tetap', () => {
+  join('pemain-a', 'Ani');
+  const { kode } = sesi.ambil().room;
+  kini().status('putus');
+  expect(sesi.ambil().status).toBe('putus');
+  vi.advanceTimersByTime(8000);
+  expect(dibuka).toHaveLength(2);
+  expect(dibuka[0]!.tutup).toBe(true);
+  // Percobaan kedua juga gagal: harus mencoba lagi.
+  vi.advanceTimersByTime(8000);
+  expect(dibuka).toHaveLength(3);
+  kini().status('tersambung');
+  expect(sesi.ambil()).toMatchObject({ status: 'siap', room: { kode, pemain: [{ nama: 'Ani' }] } });
+  vi.advanceTimersByTime(20_000);
+  expect(dibuka).toHaveLength(3);
+});
+
+it('master yang join terlambat tapi tidak hadir tetap dianggap terputus', () => {
+  join('pemain-a', 'Ani');
+  join('pemain-b', 'Budi');
+  kini().hadir(new Set([kini().id, 'pemain-b']));
+  join('pemain-a', 'Ani');
+  vi.advanceTimersByTime(18_000);
+  expect(sesi.ambil().room.masterId).toBe('pemain-b');
+});
+
+it('master yang pergi tepat setelah masuk tetap diganti sekitar 10 detik, bukan lebih lama', () => {
+  join('pemain-a', 'Ani');
+  join('pemain-b', 'Budi');
+  kini().hadir(new Set([kini().id, 'pemain-a', 'pemain-b']));
+  kini().hadir(new Set([kini().id, 'pemain-b']));
+  vi.advanceTimersByTime(9_000);
+  expect(sesi.ambil().room.masterId).toBe('pemain-a');
+  vi.advanceTimersByTime(3_000);
+  expect(sesi.ambil().room.masterId).toBe('pemain-b');
+});

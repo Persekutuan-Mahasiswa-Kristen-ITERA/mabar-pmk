@@ -18,7 +18,7 @@ npm run dev -- --host
 
 Buka alamat `Network` yang muncul di terminal, dari laptop dan dari HP di WiFi yang sama. Pakai alamat IP, bukan `localhost`.
 
-Mulai Tahap 1, aplikasi butuh Supabase: salin `.env.example` menjadi `.env`, lalu isi.
+Untuk main dengan HP, aplikasi butuh Supabase: salin `.env.example` menjadi `.env`, lalu isi. Tanpa `.env`, room hanya jalan antar-tab di satu browser lewat `http://localhost`; tambahkan `?p=2` di `/play/KODE` untuk jadi pemain lain.
 
 - `npm test` — unit test
 - `npm run build` — cek tipe dan build ke `dist/`
