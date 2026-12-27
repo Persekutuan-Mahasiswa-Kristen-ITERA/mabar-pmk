@@ -1,0 +1,50 @@
+---
+name: realtime-room
+description: >-
+  Aturan room, join, lobby, master room, reconnect, dan pesan realtime antara laptop dan HP.
+  Pakai setiap menyentuh Supabase Realtime, kode room, QR, pemain, atau protokol pesan.
+---
+# Realtime room
+
+## Channel
+- `room:{KODE}:input` — HP mengirim, hanya host yang subscribe.
+- `room:{KODE}:state` — host mengirim, semua HP subscribe (termasuk presence).
+
+Dipisah supaya input tidak disebar ke semua HP dan kuota pesan hemat. Ini bukan pengaman: channel publik bisa didengar siapa pun yang tahu kodenya, jadi jangan kirim rahasia lewat `state`.
+
+## Transport
+Game tidak memanggil Supabase langsung. Semua lewat:
+```ts
+interface Transport {
+  send(msg: Message): Promise<void>;
+  onMessage(cb: (msg: Message) => void): () => void;
+  close(): void;
+}
+```
+Dengan begitu game joystick nanti bisa memakai Socket.IO lokal tanpa mengubah game.
+
+## Pesan
+| Arah | type | Isi |
+|---|---|---|
+| HP → host | `join` | playerId, nama, avatar |
+| HP → host | `input` | playerId, roundId, data |
+| HP → host | `master` | playerId, aksi (pilih, mulai, lanjut, keluarkan) |
+| host → HP | `joined` / `rejected` | alasan bila ditolak |
+| host → HP | `state` | fase, master, pemain, game, data publik ronde |
+| host → HP | `secret` | per pemain, hanya untuk peran/kata rahasia |
+
+Untuk `secret`, pakai channel per pemain `room:{KODE}:p:{token}` dengan token acak panjang.
+
+## Aturan
+- Kode room 4 karakter dari `ABCDEFGHJKMNPQRSTUVWXYZ23456789`.
+- QR mengarah ke `/play/{KODE}`.
+- `playerId` = `crypto.randomUUID()` di localStorage. Saat diuji lewat alamat IP lokal (http), fungsi ini tidak ada: sediakan fallback `crypto.getRandomValues`.
+- HP menunggu `joined` maksimal 5 detik, lalu tampilkan "Room tidak ditemukan".
+- Host menolak: nama kosong/kembar, lebih dari 30 pemain.
+- Master: pemain pertama. Host menolak aksi `master` dari pemain lain. Terputus > 10 detik → pindah ke pemain berikutnya.
+- Refresh HP: kirim `join` dengan playerId lama, skor dipulihkan.
+- Refresh laptop: host menyimpan snapshot di sessionStorage.
+- Tambahkan rewrite SPA di `vercel.json` supaya `/play/ABCD` tidak 404.
+
+## Kuota (Free: 100 pesan/detik, dihitung per penerima)
+Kirim state hanya saat berubah. Hitung mundur dijalankan di HP dari sisa waktu, bukan dikirim tiap detik.

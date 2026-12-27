@@ -1,0 +1,8 @@
+[
+  {"id":"pmk-pl-001","kelompok":"pmk","kategori":"perjanjian-lama","tipe":"benar_salah","pertanyaan":"Nuh diperintahkan Tuhan membuat bahtera.","kunci":true,"sumber":"Kejadian 6:13-14"},
+  {"id":"pmk-tokoh-001","kelompok":"pmk","kategori":"tokoh-alkitab","tipe":"pilihan_ganda","pertanyaan":"Siapa yang mengalahkan Goliat?","opsi":["Saul","Daud","Yonatan","Samuel"],"kunci":1,"sumber":"1 Samuel 17"},
+  {"id":"pmk-pb-001","kelompok":"pmk","kategori":"perjanjian-baru","tipe":"pilih_banyak","pertanyaan":"Pilih 2 yang termasuk dua belas murid Yesus.","opsi":["Petrus","Musa","Yohanes","Elia"],"kunci":[0,2],"sumber":"Matius 10:2-4"},
+  {"id":"pmk-pl-002","kelompok":"pmk","kategori":"perjanjian-lama","tipe":"urutkan","pertanyaan":"Urutkan dari yang paling awal.","item":["Penciptaan","Air bah","Keluar dari Mesir","Daud menjadi raja"],"sumber":"Kejadian 1; Kejadian 7; Keluaran 12; 2 Samuel 5"},
+  {"id":"pmk-pb-002","kelompok":"pmk","kategori":"perjanjian-baru","tipe":"isian","pertanyaan":"Di kota mana Yesus dilahirkan?","kunci":["Betlehem","Bethlehem"],"sumber":"Matius 2:1"},
+  {"id":"sd-mtk-001","kelompok":"sekolah","jenjang":"sd","kategori":"matematika","tipe":"pilihan_ganda","pertanyaan":"Berapa hasil 7 × 8?","opsi":["54","56","58","64"],"kunci":1}
+]
