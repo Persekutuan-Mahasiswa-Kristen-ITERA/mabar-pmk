@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { AVATAR, gambarAvatar } from '../core/avatar';
+import { AVATAR } from '../core/avatar';
 import { MAKS_NAMA } from '../core/protokol';
 import { pakaiToko } from '../core/toko';
+import { Avatar, Galat, HalamanPesan, IkonMahkota, IkonPutus, Logo, Pita } from '../ui';
 import { SesiPemain, type StatePemain } from './sesi';
 
 const PESAN_TOLAK: Record<NonNullable<StatePemain['tolak']>, string> = {
@@ -25,34 +26,30 @@ export function Player({ kode }: { kode: string }) {
       return <FormMasuk sesi={sesi} state={state} />;
     case 'menghubungkan':
       return (
-        <main className="halaman">
-          <h1>Room {kode}</h1>
+        <HalamanPesan judul={`Room ${kode}`}>
           <p role="status">Menyambungkan…</p>
-        </main>
+        </HalamanPesan>
       );
     case 'tidak-ditemukan':
       return (
-        <main className="halaman">
-          <h1>Room tidak ditemukan</h1>
-          <p>Kode <strong>{kode}</strong> tidak dijawab. Cek kode di layar.</p>
+        <HalamanPesan judul="Room tidak ditemukan">
+          <p>Kode <strong>{kode}</strong> tidak dijawab. Cek lagi kode di layar.</p>
           <button className="tombol" onClick={sesi.sambungkan}>Coba lagi</button>
-          <a className="tombol polos" href="/">Ganti kode</a>
-        </main>
+          <a className="tombol kedua" href="/">Ganti kode</a>
+        </HalamanPesan>
       );
     case 'server-gagal':
       return (
-        <main className="halaman">
-          <h1>Tidak tersambung</h1>
+        <HalamanPesan judul="Tidak tersambung">
           <p role="alert">{state.galat ?? 'Server tidak merespons. Cek internet HP kamu.'}</p>
           <button className="tombol" onClick={sesi.sambungkan}>Coba lagi</button>
-        </main>
+        </HalamanPesan>
       );
     case 'dikeluarkan':
       return (
-        <main className="halaman">
-          <h1>Kamu dikeluarkan</h1>
+        <HalamanPesan judul="Kamu dikeluarkan">
           <p>Master room mengeluarkan kamu dari room {kode}.</p>
-        </main>
+        </HalamanPesan>
       );
     case 'masuk':
       return <Lobby sesi={sesi} state={state} />;
@@ -62,9 +59,14 @@ export function Player({ kode }: { kode: string }) {
 function FormMasuk({ sesi, state }: { sesi: SesiPemain; state: StatePemain }) {
   const [nama, setNama] = useState(state.identitas.nama);
   const [avatar, setAvatar] = useState(state.identitas.avatar);
+  // Pesan galat hilang begitu nama yang ditolak diganti.
+  const tolak = nama === state.identitas.nama ? state.tolak : null;
   return (
-    <main className="halaman">
-      <h1>Room {sesi.kode}</h1>
+    <main className="hp">
+      <header className="kepala">
+        <Logo />
+        <h1>Room {sesi.kode}</h1>
+      </header>
       <form
         className="formulir"
         onSubmit={(e) => {
@@ -80,17 +82,17 @@ function FormMasuk({ sesi, state }: { sesi: SesiPemain; state: StatePemain }) {
           maxLength={MAKS_NAMA}
           autoComplete="nickname"
           enterKeyHint="go"
-          aria-invalid={state.tolak !== null}
-          aria-describedby={state.tolak ? 'galat' : undefined}
+          aria-invalid={tolak !== null}
+          aria-describedby={tolak ? 'galat' : undefined}
         />
-        {state.tolak && <p id="galat" className="galat" role="alert">✕ {PESAN_TOLAK[state.tolak]}</p>}
+        {tolak && <Galat id="galat">{PESAN_TOLAK[tolak]}</Galat>}
         <fieldset>
           <legend>Pilih avatar</legend>
           <div className="pilihan-avatar">
             {AVATAR.map((a) => (
               <label key={a.id}>
                 <input type="radio" name="avatar" checked={avatar === a.id} onChange={() => setAvatar(a.id)} />
-                <span className="avatar" aria-hidden>{a.gambar}</span>
+                <Avatar id={a.id} />
                 {a.nama}
               </label>
             ))}
@@ -111,26 +113,31 @@ function Lobby({ sesi, state }: { sesi: SesiPemain; state: StatePemain }) {
   const master = room.pemain.find((p) => p.id === room.masterId);
 
   return (
-    <main className="halaman lobby">
+    <main className="hp lobby">
       {sambungan !== 'ok' && (
-        <p className="pita" role="alert">
-          ⚠ {sambungan === 'hp-putus' ? 'Kamu terputus. Menyambung lagi…' : 'Layar laptop terputus. Tunggu sebentar…'}
-        </p>
+        <Pita>
+          {sambungan === 'hp-putus' ? 'Kamu terputus. Menyambung lagi…' : 'Layar laptop terputus. Tunggu sebentar…'}
+        </Pita>
       )}
-      <span className="avatar besar" aria-hidden>{gambarAvatar(identitas.avatar)}</span>
-      <h1>{identitas.nama}</h1>
-      <p role="status">
-        {sayaMaster ? '👑 Kamu master room' : `Kamu sudah masuk. Master: ${master?.nama ?? 'belum ada'}`}
-      </p>
-      {state.galat && <p className="galat" role="alert">✕ {state.galat}</p>}
+      <section className="saya">
+        <Avatar id={identitas.avatar} />
+        <h1>{identitas.nama}</h1>
+        <p role="status">
+          {sayaMaster
+            ? <><IkonMahkota /> Kamu master room</>
+            : `Kamu sudah masuk. Master: ${master?.nama ?? 'belum ada'}`}
+        </p>
+      </section>
+      {state.galat && <Galat>{state.galat}</Galat>}
       <section className="daftar">
         <h2>Pemain ({room.pemain.length})</h2>
         <ul>
           {room.pemain.map((p) => (
             <li key={p.id} className={p.tersambung ? '' : 'terputus'}>
-              <span aria-hidden>{gambarAvatar(p.avatar)}</span>
+              <Avatar id={p.avatar} />
               <span className="nama">{p.nama}{p.id === saya && ' (kamu)'}</span>
-              {!p.tersambung && <span>⚠ terputus</span>}
+              {!p.tersambung && <span className="keterangan"><IkonPutus /> terputus</span>}
+              {p.id === room.masterId && p.id !== saya && <span className="keterangan"><IkonMahkota /> master</span>}
               {sayaMaster && p.id !== saya && (
                 target === p.id ? (
                   <span className="konfirmasi">

@@ -10,6 +10,9 @@ Diperbarui 28 Desember 2026.
 | 3 Sprite, suara, Balap Bahtera | Belum |
 | 4 Game joystick | Belum (pilih server dulu, PRD bagian 6) |
 
+## Tampilan
+Mengikuti brand kit PMK ITERA (28 Desember 2026), kecuali font: Fredoka dan Nunito. Aturannya ada di skill `ui-layar-dan-hp`. Avatar emoji menunggu karakter asli di Tahap 3.
+
 ## Tahap 1
 **Jadi:** room dan QR, ketik kode, nama dan avatar, lobby, tolak nama kembar dan pemain ke-31, alih master setelah 10 detik, sambung ulang, refresh laptop, master mengeluarkan pemain.
 

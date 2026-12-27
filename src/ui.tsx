@@ -1,0 +1,53 @@
+import type { ReactNode } from 'react';
+import { gambarAvatar, type AvatarId } from './core/avatar';
+
+/** Logo resmi. Di latar gelap selalu duduk di atas lingkaran krem (aturan brand kit). */
+export function Logo({ className = '' }: { className?: string }) {
+  return (
+    <picture className={`logo ${className}`}>
+      <source srcSet="/brand/pmk-logo.avif" type="image/avif" />
+      <img src="/brand/pmk-logo-512.png" alt="Logo PMK ITERA" width={512} height={512} />
+    </picture>
+  );
+}
+
+export const Avatar = ({ id }: { id: AvatarId }) => (
+  <span className="avatar" aria-hidden>{gambarAvatar(id)}</span>
+);
+
+const ikon = (isi: ReactNode) => (
+  <svg className="ikon" viewBox="0 0 24 24" aria-hidden>{isi}</svg>
+);
+
+export const IkonMahkota = () =>
+  ikon(<path fill="currentColor" d="M3 7.5 7.6 11 12 4l4.4 7L21 7.5 19.3 18H4.7ZM4.8 19.5h14.4V21H4.8Z" />);
+
+export const IkonPutus = () =>
+  ikon(
+    <path
+      fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"
+      d="M5 12.5a10 10 0 0 1 4-2.4M15 10a10 10 0 0 1 4 2.5M8.7 16.2a5 5 0 0 1 6.6 0M12 20h.01M4 4l16 16"
+    />,
+  );
+
+export const IkonSalah = () =>
+  ikon(<path fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" d="M6 6l12 12M18 6 6 18" />);
+
+export const Pita = ({ children }: { children: ReactNode }) => (
+  <p className="pita" role="alert"><IkonPutus /> <span>{children}</span></p>
+);
+
+export const Galat = ({ id, children }: { id?: string; children: ReactNode }) => (
+  <p id={id} className="galat" role="alert"><IkonSalah /> <span>{children}</span></p>
+);
+
+/** Halaman satu pesan: judul, penjelasan, tindakan. */
+export function HalamanPesan({ judul, gelap, children }: { judul: string; gelap?: boolean; children?: ReactNode }) {
+  return (
+    <main className={`pesan ${gelap ? 'gelap' : ''}`}>
+      <Logo />
+      <h1>{judul}</h1>
+      {children}
+    </main>
+  );
+}

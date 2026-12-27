@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
-import { renderSVG } from 'uqr';
-import { gambarAvatar } from '../core/avatar';
-import { MAKS_PEMAIN } from '../core/room';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { MAKS_PEMAIN, type Room } from '../core/room';
 import { pakaiToko } from '../core/toko';
+import { Avatar, HalamanPesan, IkonMahkota, IkonPutus, Logo, Pita } from '../ui';
+import { SegelQr } from './SegelQr';
 import { SesiHost } from './sesi';
 
 export function Host() {
@@ -16,56 +16,67 @@ export function Host() {
 
   if (status === 'gagal') {
     return (
-      <main className="halaman">
-        <h1>Room gagal dibuat</h1>
+      <HalamanPesan judul="Room gagal dibuat" gelap>
         <p role="alert">{galat}</p>
         <button className="tombol" onClick={sesi.mulai}>Coba lagi</button>
-      </main>
+      </HalamanPesan>
     );
   }
-  if (status === 'menghubungkan') {
-    return (
-      <main className="halaman">
-        <h1>Menyiapkan room…</h1>
-      </main>
-    );
-  }
+  if (status === 'menghubungkan') return <HalamanPesan judul="Menyiapkan room…" gelap />;
 
-  const alamat = `${location.origin}/play/${room.kode}`;
+  const lokal = ['localhost', '127.0.0.1'].includes(location.hostname);
+  // Pemain mengisi dua sisi bergantian, jadi urutan bergabung tetap terbaca dari atas.
+  const kiri = room.pemain.filter((_, i) => i % 2 === 0);
+  const kanan = room.pemain.filter((_, i) => i % 2 === 1);
+  const baris = Math.max(10, kiri.length);
+
   return (
-    <main className="layar">
-      {status === 'putus' && <p className="pita" role="alert">⚠ Layar terputus. Mencoba menyambung lagi…</p>}
-      <section className="undangan">
-        <h1>Ayo gabung!</h1>
-        <div
-          className="qr"
-          role="img"
-          aria-label={`QR menuju ${alamat}`}
-          dangerouslySetInnerHTML={{ __html: renderSVG(alamat, { border: 2 }) }}
-        />
-        <p>atau buka <strong>{location.host}</strong><br />lalu ketik kode</p>
+    <main className="layar gelap" style={{ '--baris': baris } as CSSProperties}>
+      {status === 'putus' && <Pita>Layar terputus. Mencoba menyambung lagi…</Pita>}
+      <header>
+        <Logo />
+        <h1>Mabar PMK</h1>
+        <p className="jumlah"><strong>{room.pemain.length}</strong> dari {MAKS_PEMAIN} pemain</p>
+      </header>
+      <Sisi nama="kiri" pemain={kiri} masterId={room.masterId}>
+        Arahkan kamera HP ke lingkaran ini.
+      </Sisi>
+      <section className="tengah" aria-label="Cara bergabung">
+        <SegelQr alamat={`${location.origin}/play/${room.kode}`} />
+        <p>
+          {lokal
+            ? 'HP tidak bisa membuka localhost. Buka layar ini lewat alamat IP laptop.'
+            : <>atau buka <strong>{location.host}</strong> dan ketik</>}
+        </p>
         <p className="kode">{room.kode}</p>
-        {['localhost', '127.0.0.1'].includes(location.hostname) && (
-          <p className="catatan">⚠ HP tidak bisa membuka localhost. Buka layar ini lewat alamat IP laptop.</p>
-        )}
       </section>
-      <section className="peserta">
-        <h2>Pemain {room.pemain.length}/{MAKS_PEMAIN}</h2>
-        {room.pemain.length === 0 ? (
-          <p>Belum ada yang masuk. Pemain pertama jadi master room.</p>
-        ) : (
-          <ul className={room.pemain.length > 12 ? 'padat' : ''}>
-            {room.pemain.map((p) => (
-              <li key={p.id} className={p.terputusSejak === null ? '' : 'terputus'}>
-                <span className="avatar" aria-hidden>{gambarAvatar(p.avatar)}</span>
-                <span className="nama">{p.nama}</span>
-                {p.id === room.masterId && <span title="Master room">👑</span>}
-                {p.terputusSejak !== null && <span title="Terputus">⚠</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <Sisi nama="kanan" pemain={kanan} masterId={room.masterId}>
+        {room.pemain.length === 0 ? 'Yang pertama masuk jadi master room.' : 'Ajak teman di sebelahmu, masih banyak tempat.'}
+      </Sisi>
     </main>
+  );
+}
+
+interface SisiProps {
+  nama: 'kiri' | 'kanan';
+  pemain: Room['pemain'];
+  masterId: string | null;
+  /** Ajakan yang tampil selama sisi ini belum ditempati. */
+  children: string;
+}
+
+function Sisi({ nama, pemain, masterId, children }: SisiProps) {
+  if (pemain.length === 0) return <p className={`sisi ajakan ${nama}`}>{children}</p>;
+  return (
+    <ul className={`sisi ${nama}`} aria-label={`Pemain di sisi ${nama}`}>
+      {pemain.map((p) => (
+        <li key={p.id} className={p.terputusSejak === null ? '' : 'terputus'}>
+          <Avatar id={p.avatar} />
+          <span className="nama">{p.nama}</span>
+          {p.id === masterId && <span className="tanda" title="Master room"><IkonMahkota /></span>}
+          {p.terputusSejak !== null && <span className="tanda" title="Terputus"><IkonPutus /></span>}
+        </li>
+      ))}
+    </ul>
   );
 }
