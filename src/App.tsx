@@ -1,10 +1,19 @@
+import { lazy, Suspense } from 'react';
 import { Beranda } from './Beranda';
 import { bacaRute } from './core/rute';
-import { Host } from './host/Host';
-import { Player } from './player/Player';
 import { HalamanPesan } from './ui';
 
-export function App() {
+// Dipisah supaya HP tidak ikut mengunduh soal dan kuncinya.
+const Host = lazy(() => import('./host/Host').then((m) => ({ default: m.Host })));
+const Player = lazy(() => import('./player/Player').then((m) => ({ default: m.Player })));
+
+export const App = () => (
+  <Suspense>
+    <Halaman />
+  </Suspense>
+);
+
+function Halaman() {
   const rute = bacaRute(window.location.pathname);
   switch (rute.halaman) {
     case 'beranda':

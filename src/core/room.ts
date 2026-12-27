@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AvatarSchema, MAKS_NAMA, type AlasanTolak, type PesanHp, type StatePublik } from './protokol';
+import { AvatarSchema, Fase, MAKS_NAMA, type AlasanTolak, type PesanHp, type StatePublik } from './protokol';
 
 export const MAKS_PEMAIN = 30;
 export const JEDA_ALIH_MASTER = 10_000;
@@ -7,7 +7,7 @@ export const JEDA_ALIH_MASTER = 10_000;
 /** State lengkap milik host. Skema ini juga dipakai saat membaca snapshot. */
 export const Room = z.object({
   kode: z.string(),
-  fase: z.literal('lobby'),
+  fase: Fase,
   masterId: z.string().nullable(),
   /** Urut dari yang paling lama bergabung. */
   pemain: z.array(
@@ -22,6 +22,8 @@ export const Room = z.object({
     }),
   ),
   diblokir: z.array(z.string()),
+  /** State milik game, diperiksa skema game itu sendiri. */
+  game: z.object({ id: z.string(), state: z.unknown() }).nullable(),
 });
 export type Room = z.infer<typeof Room>;
 
@@ -31,6 +33,7 @@ export const buatRoom = (kode: string): Room => ({
   masterId: null,
   pemain: [],
   diblokir: [],
+  game: null,
 });
 
 /** Karakter kontrol dan yang tak terlihat dibuang supaya tidak lolos sebagai nama kosong atau kembar. */
@@ -100,7 +103,8 @@ export function keluarkan(room: Room, oleh: string, targetId: string): Room {
   };
 }
 
-export const statePublik = (room: Room): StatePublik => ({
+/** Data game disiapkan pemanggil, supaya inti tidak perlu mengenal game apa pun. */
+export const statePublik = (room: Room, game: StatePublik['game'] = null): StatePublik => ({
   fase: room.fase,
   kode: room.kode,
   masterId: room.masterId,
@@ -111,4 +115,11 @@ export const statePublik = (room: Room): StatePublik => ({
     skor,
     tersambung: terputusSejak === null,
   })),
+  game,
 });
+
+/** Urut dari skor tertinggi. Skor sama mendapat posisi yang sama. */
+export function peringkat<P extends { skor: number }>(pemain: readonly P[]): (P & { posisi: number })[] {
+  const urut = [...pemain].sort((a, b) => b.skor - a.skor);
+  return urut.map((p) => ({ ...p, posisi: urut.findIndex((q) => q.skor === p.skor) + 1 }));
+}

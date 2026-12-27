@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { AVATAR } from '../core/avatar';
 import { MAKS_NAMA } from '../core/protokol';
 import { pakaiToko } from '../core/toko';
-import { Avatar, Galat, HalamanPesan, IkonMahkota, IkonPutus, Logo, Pita } from '../ui';
+import { Avatar, Galat, HalamanPesan, Logo } from '../ui';
+import { RuangMain } from './RuangMain';
 import { SesiPemain, type StatePemain } from './sesi';
 
 const PESAN_TOLAK: Record<NonNullable<StatePemain['tolak']>, string> = {
@@ -52,7 +53,7 @@ export function Player({ kode }: { kode: string }) {
         </HalamanPesan>
       );
     case 'masuk':
-      return <Lobby sesi={sesi} state={state} />;
+      return <RuangMain sesi={sesi} state={state} />;
   }
 }
 
@@ -100,58 +101,6 @@ function FormMasuk({ sesi, state }: { sesi: SesiPemain; state: StatePemain }) {
         </fieldset>
         <button className="tombol" disabled={!nama.trim()}>Masuk</button>
       </form>
-    </main>
-  );
-}
-
-function Lobby({ sesi, state }: { sesi: SesiPemain; state: StatePemain }) {
-  const [target, setTarget] = useState<string | null>(null);
-  const { identitas, room, sambungan } = state;
-  if (!room) return null;
-  const saya = identitas.id;
-  const sayaMaster = room.masterId === saya;
-  const master = room.pemain.find((p) => p.id === room.masterId);
-
-  return (
-    <main className="hp lobby">
-      {sambungan !== 'ok' && (
-        <Pita>
-          {sambungan === 'hp-putus' ? 'Kamu terputus. Menyambung lagi…' : 'Layar laptop terputus. Tunggu sebentar…'}
-        </Pita>
-      )}
-      <section className="saya">
-        <Avatar id={identitas.avatar} />
-        <h1>{identitas.nama}</h1>
-        <p role="status">
-          {sayaMaster
-            ? <><IkonMahkota /> Kamu master room</>
-            : `Kamu sudah masuk. Master: ${master?.nama ?? 'belum ada'}`}
-        </p>
-      </section>
-      {state.galat && <Galat>{state.galat}</Galat>}
-      <section className="daftar">
-        <h2>Pemain ({room.pemain.length})</h2>
-        <ul>
-          {room.pemain.map((p) => (
-            <li key={p.id} className={p.tersambung ? '' : 'terputus'}>
-              <Avatar id={p.avatar} />
-              <span className="nama">{p.nama}{p.id === saya && ' (kamu)'}</span>
-              {!p.tersambung && <span className="keterangan"><IkonPutus /> terputus</span>}
-              {p.id === room.masterId && p.id !== saya && <span className="keterangan"><IkonMahkota /> master</span>}
-              {sayaMaster && p.id !== saya && (
-                target === p.id ? (
-                  <span className="konfirmasi">
-                    <button className="bahaya" onClick={() => { void sesi.keluarkan(p.id); setTarget(null); }}>Ya, keluarkan</button>
-                    <button onClick={() => setTarget(null)}>Batal</button>
-                  </span>
-                ) : (
-                  <button aria-label={`Keluarkan ${p.nama}`} onClick={() => setTarget(p.id)}>Keluarkan</button>
-                )
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
     </main>
   );
 }

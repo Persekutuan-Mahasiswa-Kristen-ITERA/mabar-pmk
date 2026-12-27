@@ -1,0 +1,12 @@
+[
+  {"id": "pmk-pl-001", "kelompok": "pmk", "kategori": "perjanjian-lama", "tipe": "benar_salah", "pertanyaan": "Nuh diperintahkan Tuhan membuat bahtera.", "kunci": true, "sumber": "Kejadian 6:13-14"},
+  {"id": "pmk-pl-002", "kelompok": "pmk", "kategori": "perjanjian-lama", "tipe": "benar_salah", "pertanyaan": "Kitab pertama dalam Perjanjian Lama adalah Keluaran.", "kunci": false, "sumber": "Kejadian 1:1"},
+  {"id": "pmk-pl-003", "kelompok": "pmk", "kategori": "perjanjian-lama", "tipe": "pilihan_ganda", "pertanyaan": "Siapa yang memimpin bangsa Israel keluar dari Mesir?", "opsi": ["Yosua", "Abraham", "Musa", "Samuel"], "kunci": 2, "sumber": "Keluaran 3:10"},
+  {"id": "pmk-pl-004", "kelompok": "pmk", "kategori": "perjanjian-lama", "tipe": "pilihan_ganda", "pertanyaan": "Berapa hari Allah menciptakan langit, bumi, dan segala isinya sebelum berhenti?", "opsi": ["5", "8", "10", "6"], "kunci": 3, "sumber": "Kejadian 1:31; 2:2"},
+  {"id": "pmk-pl-005", "kelompok": "pmk", "kategori": "perjanjian-lama", "tipe": "pilihan_ganda", "pertanyaan": "Tembok kota apa yang runtuh setelah bangsa Israel mengelilinginya?", "opsi": ["Yerikho", "Babel", "Yerusalem", "Niniwe"], "kunci": 0, "sumber": "Yosua 6:20"},
+  {"id": "pmk-pl-006", "kelompok": "pmk", "kategori": "perjanjian-lama", "tipe": "pilih_banyak", "pertanyaan": "Pilih 2 kitab yang termasuk Perjanjian Lama.", "opsi": ["Roma", "Wahyu", "Amsal", "Yesaya"], "kunci": [2, 3], "sumber": "Daftar kitab Alkitab"},
+  {"id": "pmk-pl-007", "kelompok": "pmk", "kategori": "perjanjian-lama", "tipe": "pilih_banyak", "pertanyaan": "Pilih 2 anak Yakub.", "opsi": ["Ismael", "Benyamin", "Yehuda", "Esau"], "kunci": [1, 2], "sumber": "Kejadian 35:23-26"},
+  {"id": "pmk-pl-008", "kelompok": "pmk", "kategori": "perjanjian-lama", "tipe": "urutkan", "pertanyaan": "Urutkan dari yang paling awal.", "item": ["Penciptaan", "Air bah", "Keluar dari Mesir", "Daud menjadi raja"], "sumber": "Kejadian 1; Kejadian 7; Keluaran 12; 2 Samuel 5"},
+  {"id": "pmk-pl-009", "kelompok": "pmk", "kategori": "perjanjian-lama", "tipe": "isian", "pertanyaan": "Di gunung apa Musa menerima Sepuluh Perintah Allah?", "kunci": ["Sinai", "Gunung Sinai", "Horeb", "Gunung Horeb"], "sumber": "Keluaran 19:20; Ulangan 5:2"},
+  {"id": "pmk-pl-010", "kelompok": "pmk", "kategori": "perjanjian-lama", "tipe": "isian", "pertanyaan": "Makanan dari surga yang diberikan kepada Israel di padang gurun disebut ...", "kunci": ["manna", "mana", "roti manna", "roti mana"], "sumber": "Keluaran 16:31"}
+]

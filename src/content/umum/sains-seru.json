@@ -1,0 +1,12 @@
+[
+  {"id": "umum-sains-seru-001", "kelompok": "umum", "kategori": "sains-seru", "tipe": "pilihan_ganda", "pertanyaan": "Planet terbesar di tata surya kita adalah ...", "opsi": ["Saturnus", "Neptunus", "Bumi", "Jupiter"], "kunci": 3},
+  {"id": "umum-sains-seru-002", "kelompok": "umum", "kategori": "sains-seru", "tipe": "pilihan_ganda", "pertanyaan": "Hewan darat tercepat dalam lari jarak pendek adalah ...", "opsi": ["cheetah", "kuda", "singa", "kijang"], "kunci": 0},
+  {"id": "umum-sains-seru-003", "kelompok": "umum", "kategori": "sains-seru", "tipe": "pilihan_ganda", "pertanyaan": "Kira-kira berapa lama cahaya Matahari sampai ke Bumi?", "opsi": ["8 jam", "8 menit", "8 hari", "8 detik"], "kunci": 1},
+  {"id": "umum-sains-seru-004", "kelompok": "umum", "kategori": "sains-seru", "tipe": "benar_salah", "pertanyaan": "Gurita memiliki tiga jantung.", "kunci": true},
+  {"id": "umum-sains-seru-005", "kelompok": "umum", "kategori": "sains-seru", "tipe": "benar_salah", "pertanyaan": "Kelelawar termasuk burung.", "kunci": false},
+  {"id": "umum-sains-seru-006", "kelompok": "umum", "kategori": "sains-seru", "tipe": "pilih_banyak", "pertanyaan": "Pilih 2 hewan yang aktif di malam hari.", "opsi": ["ayam", "kelelawar", "kupu-kupu", "burung hantu"], "kunci": [1, 3]},
+  {"id": "umum-sains-seru-007", "kelompok": "umum", "kategori": "sains-seru", "tipe": "pilih_banyak", "pertanyaan": "Pilih 2 benda yang lebih kecil daripada sel manusia pada umumnya.", "opsi": ["semut", "molekul air", "atom", "butir beras"], "kunci": [1, 2]},
+  {"id": "umum-sains-seru-008", "kelompok": "umum", "kategori": "sains-seru", "tipe": "urutkan", "pertanyaan": "Urutkan benda langit dari yang terkecil.", "item": ["Bulan", "Bumi", "Jupiter", "Matahari"]},
+  {"id": "umum-sains-seru-009", "kelompok": "umum", "kategori": "sains-seru", "tipe": "isian", "pertanyaan": "Tulang terpanjang di tubuh manusia adalah tulang ...", "kunci": ["paha", "femur", "tulang paha", "tulang femur"]},
+  {"id": "umum-sains-seru-010", "kelompok": "umum", "kategori": "sains-seru", "tipe": "isian", "pertanyaan": "Pada tekanan normal, air murni mendidih pada suhu berapa derajat Celsius?", "kunci": ["100", "seratus", "100 derajat", "seratus derajat", "100°C", "100 °C", "100 derajat Celsius", "100 derajat Celcius", "seratus derajat Celsius"]}
+]

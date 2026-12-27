@@ -1,0 +1,33 @@
+import { peringkat, type Room } from '../core/room';
+import { Avatar, IkonMahkota } from '../ui';
+
+/** Podium untuk semua game. */
+export function Juara({ pemain }: { pemain: Room['pemain'] }) {
+  const urut = peringkat(pemain);
+  const podium = urut.slice(0, 3);
+  const lain = urut.slice(3, 11);
+  const adaSkor = (urut[0]?.skor ?? 0) > 0;
+  return (
+    <section className="juara">
+      <h2>{adaSkor ? 'Selamat untuk para juara!' : 'Belum ada yang mendapat poin'}</h2>
+      <ol className="podium">
+        {podium.map((p, i) => (
+          <li key={p.id} className={`tempat-${i + 1} ${p.posisi === 1 && adaSkor ? 'pertama' : ''}`}>
+            {p.posisi === 1 && adaSkor && <IkonMahkota />}
+            <Avatar id={p.avatar} />
+            <span className="nama">{p.nama}</span>
+            <strong>{p.skor}</strong>
+            <b>{p.posisi}</b>
+          </li>
+        ))}
+      </ol>
+      {lain.length > 0 && (
+        <ol className="lainnya">
+          {lain.map((p) => (
+            <li key={p.id}><b>{p.posisi}</b> <span className="nama">{p.nama}</span> <strong>{p.skor}</strong></li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}

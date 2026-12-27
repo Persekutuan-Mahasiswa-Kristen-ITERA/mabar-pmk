@@ -11,6 +11,8 @@ Simpan di `src/content/{kelompok}/{kategori}.json`, format di skill `quiz-engine
 ## Aturan menulis
 - Satu soal satu hal, maksimal sekitar 140 karakter.
 - Pengecoh masuk akal dan panjangnya seimbang.
+- Pertanyaan maksimal 110 huruf, opsi dan kunci maksimal 32 huruf (ruang di layar laptop dan HP 360x640).
+- Soal `urutkan` hanya boleh punya satu susunan yang benar. Isian menampung semua ejaan wajar, termasuk dengan satuan.
 - Hindari "semua benar" dan pertanyaan jebakan negatif.
 - Hindari fakta yang cepat berubah (pejabat, rekor).
 - Jenjang mengikuti materi yang lazim di kelas itu.

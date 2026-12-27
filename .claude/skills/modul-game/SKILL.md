@@ -6,20 +6,16 @@ description: >-
 ---
 # Modul game
 
-Tiap game ada di `src/games/{id}/` dan didaftarkan di satu registry:
-```ts
-interface GameModule<S, I> {
-  id: string; nama: string; minPemain: number;
-  Settings: React.FC;                 // HP master
-  HostView: React.FC<{ state: S }>;   // laptop
-  PlayerView: React.FC;               // HP
-  inputSchema: import('zod').ZodType<I>;
-  init(players: Player[], opts: unknown): S;
-  reduce(state: S, ev: { playerId: string; input: I } | { tick: number }): S;
-  publicState(state: S, playerId?: string): unknown;
-}
-```
-Logika (`reduce`, poin) murni, tanpa DOM, supaya bisa diuji.
+Tiap game ada di `src/games/{id}/`. Kontraknya di `src/games/tipe.ts`, didaftarkan di tiga berkas:
+- `daftar.ts`: id, nama, ringkasan, minimal pemain (dipakai laptop dan HP).
+- `host.ts`: `{ logika, HostView }`, hanya dimuat laptop. Kunci dan soal hanya boleh diimpor dari sini.
+- `player.ts`: `{ Pengaturan, PlayerView }`, hanya dimuat HP.
+
+Dipisah supaya bank soal dan kunci tidak ikut terunduh ke HP pemain.
+
+`LogikaGame` murni, tanpa DOM: `init(opsi)`, `reduce(state, kejadian, { kini, hadir })`, `tahap`, `roundId`, `skor`, `publicState`. Kejadian: `input`, `detak` (tiap 200 ms), `lanjut`, `lewati`, `akhiri`, `geser` (jeda host dikembalikan ke pemain). `publicState` tidak boleh memuat kunci selama tahap `ronde`.
+
+Kerangka umum sudah menangani pilih/batal/mulai, cek master dan `roundId`, tombol Lewati/Lanjut/Akhiri, layar juara, dan snapshot. Game baru tidak perlu mengubah `core/`.
 
 ## Catatan per game
 - **Tebak Angka:** semua kirim angka; yang paling dekat menang, seri dapat poin sama.

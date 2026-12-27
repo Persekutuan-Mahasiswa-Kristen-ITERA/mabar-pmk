@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { buatId } from '../core/kode';
-import { AvatarSchema, PesanHost, type AlasanTolak, type PesanHp, type StatePublik } from '../core/protokol';
+import { AvatarSchema, PesanHost, type AksiMaster, type AlasanTolak, type PesanHp, type StatePublik } from '../core/protokol';
 import { baca, simpan } from '../core/simpanan';
 import { Toko } from '../core/toko';
 import { AWALAN_HOST, buatTransport, type OpsiTransport, type Transport } from '../core/transport';
@@ -90,7 +90,9 @@ export class SesiPemain extends Toko<StatePemain> {
     this.transport.onMessage(this.terima);
     this.transport.onHadir((ids) => {
       this.adaLayar = [...ids].some((id) => id.startsWith(AWALAN_HOST));
-      if (this.ambil().tahap === 'masuk') this.ubah({ sambungan: this.adaLayar ? 'ok' : 'layar-putus' });
+      if (this.ambil().tahap !== 'masuk') return;
+      const pulih = this.adaLayar && this.ambil().sambungan !== 'ok';
+      this.ubah({ sambungan: this.adaLayar ? 'ok' : 'layar-putus', ...(pulih && { galat: null }) });
     });
     this.transport.onStatus((s) => {
       this.tersambung = s === 'tersambung';
@@ -103,18 +105,30 @@ export class SesiPemain extends Toko<StatePemain> {
     this.pasangBatas(TUNGGU_SERVER);
   };
 
-  keluarkan = async (targetId: string) => {
+  /** Perintah master. Kegagalan kirim ditampilkan lewat `galat`. */
+  perintah = async (aksi: AksiMaster) => {
+    if (this.ambil().sambungan !== 'ok') {
+      this.ubah({ galat: 'Layar belum tersambung. Tunggu sebentar, lalu coba lagi.' });
+      return;
+    }
     this.ubah({ galat: null });
     try {
-      await this.transport?.send({
-        type: 'master',
-        playerId: this.ambil().identitas.id,
-        aksi: { jenis: 'keluarkan', targetId },
-      });
+      await this.kirim({ type: 'master', playerId: this.ambil().identitas.id, aksi });
     } catch {
       this.ubah({ galat: 'Perintah gagal terkirim. Coba lagi.' });
     }
   };
+
+  /** Input game. Menolak kalau tidak mungkin sampai ke layar, supaya pemain bisa mengirim ulang. */
+  input = async (roundId: string, data: unknown) => {
+    if (this.ambil().sambungan !== 'ok') throw new Error('Layar belum tersambung');
+    await this.kirim({ type: 'input', playerId: this.ambil().identitas.id, roundId, data });
+  };
+
+  private async kirim(pesan: PesanHp) {
+    if (!this.transport) throw new Error('Belum tersambung');
+    await this.transport.send(pesan);
+  }
 
   private putuskan() {
     clearTimeout(this.batas);

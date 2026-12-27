@@ -1,0 +1,115 @@
+import { useEffect, useState } from 'react';
+import type { StatePublik } from '../core/protokol';
+import { peringkat } from '../core/room';
+import { infoGame } from '../games/daftar';
+import { GAME_HP } from '../games/player';
+import { Avatar, Galat, IkonMahkota, Pita } from '../ui';
+import { Lobby } from './Lobby';
+import type { SesiPemain, StatePemain } from './sesi';
+
+/** Ketukan sesaat setelah tombol berganti dianggap sisa ketukan ganda. */
+const JEDA_KETUK = 700;
+/** Layar yang tidak kembali selama ini mungkin sudah ditutup. */
+const TUNGGU_LAYAR = 20_000;
+
+type Main = Extract<NonNullable<StatePublik['game']>, { fase: 'main' }>;
+
+/** Isi HP setelah masuk: lobby, pengaturan, atau game. Kendali master berlaku untuk semua game. */
+export function RuangMain({ sesi, state }: { sesi: SesiPemain; state: StatePemain }) {
+  const { room, identitas, sambungan } = state;
+  if (!room) return null;
+  const master = room.masterId === identitas.id;
+  const game = room.game;
+  const modul = game && Object.hasOwn(GAME_HP, game.id) ? GAME_HP[game.id] : undefined;
+
+  const isi = () => {
+    if (game && !modul) return <p role="alert">Game ini belum dikenal HP kamu. Muat ulang halaman.</p>;
+    if (game?.fase === 'main' && modul) {
+      const aku = room.pemain.find((p) => p.id === identitas.id);
+      return (
+        <>
+          {game.tahap === 'juara' ? (
+            <Akhir room={room} saya={identitas.id} />
+          ) : (
+            <modul.PlayerView
+              data={game.data} tahap={game.tahap} roundId={game.roundId} saya={identitas.id} pemain={room.pemain}
+              kirim={(input) => sesi.input(game.roundId, input)}
+            />
+          )}
+          {master
+            ? <Kendali key={`${game.roundId}:${game.tahap}`} sesi={sesi} game={game} />
+            : aku && <p className="identitas"><Avatar id={aku.avatar} /> {aku.nama}</p>}
+        </>
+      );
+    }
+    if (game?.fase === 'pengaturan' && modul && master) {
+      return (
+        <modul.Pengaturan
+          info={game.info}
+          mulai={(opsi) => void sesi.perintah({ jenis: 'mulai', opsi })}
+          batal={() => void sesi.perintah({ jenis: 'batal' })}
+        />
+      );
+    }
+    return <Lobby sesi={sesi} identitas={identitas} room={room} />;
+  };
+
+  return (
+    <main className={`hp ${game?.fase === 'main' ? 'bermain' : ''}`}>
+      {sambungan !== 'ok' && <Terputus pesan={sambungan === 'hp-putus' ? 'Kamu terputus. Menyambung lagi…' : 'Layar laptop terputus. Tunggu sebentar…'} />}
+      {isi()}
+      {state.galat && <Galat>{state.galat}</Galat>}
+    </main>
+  );
+}
+
+function Terputus({ pesan }: { pesan: string }) {
+  const [lama, setLama] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setLama(true), TUNGGU_LAYAR);
+    return () => clearTimeout(t);
+  }, []);
+  return <Pita>{pesan} {lama && <a href="/">Ganti kode room</a>}</Pita>;
+}
+
+function Kendali({ sesi, game }: { sesi: SesiPemain; game: Main }) {
+  const [{ yakin, sejak }, setTampil] = useState(() => ({ yakin: false, sejak: performance.now() }));
+  const ketuk = (aksi: () => void) => () => {
+    if (performance.now() - sejak > JEDA_KETUK) aksi();
+  };
+  const ganti = (nilai: boolean) => ketuk(() => setTampil({ yakin: nilai, sejak: performance.now() }));
+  const kirim = (jenis: 'lanjut' | 'lewati' | 'akhiri' | 'menu') =>
+    ketuk(() => void sesi.perintah({ jenis, roundId: game.roundId }));
+
+  if (game.tahap === 'juara') return <button className="tombol" onClick={kirim('menu')}>Kembali ke menu game</button>;
+  if (yakin) {
+    return (
+      <div className="kendali" role="group" aria-label="Akhiri game?">
+        <button className="tombol bahaya" onClick={kirim('akhiri')}>Ya, akhiri</button>
+        <button className="tombol kedua" onClick={ganti(false)}>Batal</button>
+      </div>
+    );
+  }
+  return (
+    <div className="kendali" role="group" aria-label="Kendali master">
+      <button className="tombol kedua" onClick={ganti(true)}>Akhiri</button>
+      {game.tahap === 'ronde'
+        ? <button className="tombol kedua" onClick={kirim('lewati')}>Lewati</button>
+        : <button className="tombol" onClick={kirim('lanjut')}>Lanjut</button>}
+    </div>
+  );
+}
+
+function Akhir({ room, saya }: { room: StatePublik; saya: string }) {
+  const aku = peringkat(room.pemain).find((p) => p.id === saya);
+  if (!aku) return null;
+  const juara = aku.posisi === 1 && aku.skor > 0;
+  return (
+    <section className={`status-besar ${juara ? 'menang' : ''}`} role="status">
+      {juara && <IkonMahkota />}
+      <h1>{juara ? 'Kamu juara!' : `Peringkat ${aku.posisi}`}</h1>
+      <p className="poin">{aku.skor}</p>
+      <p>{juara ? 'Selamat, mainmu hebat.' : `dari ${room.pemain.length} pemain. Terima kasih sudah main ${infoGame(room.game?.id)?.nama ?? ''}!`}</p>
+    </section>
+  );
+}

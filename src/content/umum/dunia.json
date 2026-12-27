@@ -1,0 +1,12 @@
+[
+  {"id": "umum-dunia-001", "kelompok": "umum", "kategori": "dunia", "tipe": "pilihan_ganda", "pertanyaan": "Ibu kota Australia adalah ...", "opsi": ["Sydney", "Canberra", "Melbourne", "Perth"], "kunci": 1},
+  {"id": "umum-dunia-002", "kelompok": "umum", "kategori": "dunia", "tipe": "pilihan_ganda", "pertanyaan": "Menara Eiffel berada di kota ...", "opsi": ["Roma", "Paris", "Madrid", "London"], "kunci": 1},
+  {"id": "umum-dunia-003", "kelompok": "umum", "kategori": "dunia", "tipe": "pilihan_ganda", "pertanyaan": "Piramida Giza berada di negara ...", "opsi": ["Yordania", "Sudan", "Meksiko", "Mesir"], "kunci": 3},
+  {"id": "umum-dunia-004", "kelompok": "umum", "kategori": "dunia", "tipe": "benar_salah", "pertanyaan": "Samudra terluas di dunia adalah Samudra Pasifik.", "kunci": true},
+  {"id": "umum-dunia-005", "kelompok": "umum", "kategori": "dunia", "tipe": "benar_salah", "pertanyaan": "Tembok Besar terletak di Jepang.", "kunci": false},
+  {"id": "umum-dunia-006", "kelompok": "umum", "kategori": "dunia", "tipe": "pilih_banyak", "pertanyaan": "Pilih 2 negara yang berada di Amerika Selatan.", "opsi": ["Brasil", "Meksiko", "Peru", "Spanyol"], "kunci": [0, 2]},
+  {"id": "umum-dunia-007", "kelompok": "umum", "kategori": "dunia", "tipe": "pilih_banyak", "pertanyaan": "Pilih 2 negara yang memakai mata uang euro.", "opsi": ["Italia", "Jerman", "Norwegia", "Swiss"], "kunci": [0, 1]},
+  {"id": "umum-dunia-008", "kelompok": "umum", "kategori": "dunia", "tipe": "urutkan", "pertanyaan": "Urutkan benua dari yang paling luas.", "item": ["Asia", "Afrika", "Eropa", "Australia"]},
+  {"id": "umum-dunia-009", "kelompok": "umum", "kategori": "dunia", "tipe": "isian", "pertanyaan": "Ibu kota Jepang adalah ...", "kunci": ["Tokyo"]},
+  {"id": "umum-dunia-010", "kelompok": "umum", "kategori": "dunia", "tipe": "isian", "pertanyaan": "Gunung tertinggi di dunia di atas permukaan laut adalah Gunung ...", "kunci": ["Everest", "Gunung Everest", "Mount Everest", "Mt Everest"]}
+]

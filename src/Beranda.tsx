@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { POLA_KODE } from './core/kode';
-import { lupakanRoom } from './host/sesi';
+import { lupakanRoom } from './core/simpanan';
 import { Galat, Logo } from './ui';
 
 export function Beranda() {
@@ -9,7 +9,7 @@ export function Beranda() {
   const salah = kode.length === 4 && !sah;
   return (
     <main className="beranda">
-      <section className="sambutan gelap">
+      <section className="sambutan">
         <Logo />
         <h1>Mabar PMK</h1>
         <p>Laptop jadi layar, HP jadi controller. Senang kamu di sini.</p>

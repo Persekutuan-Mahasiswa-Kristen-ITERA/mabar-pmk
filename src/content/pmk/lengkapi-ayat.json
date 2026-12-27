@@ -1,0 +1,12 @@
+[
+  {"id": "pmk-ayat-001", "kelompok": "pmk", "kategori": "lengkapi-ayat", "tipe": "isian", "pertanyaan": "Lengkapi (TB): \"TUHAN adalah ..., takkan kekurangan aku.\"", "kunci": ["gembalaku", "gembala ku"], "sumber": "Mazmur 23:1 (TB)"},
+  {"id": "pmk-ayat-002", "kelompok": "pmk", "kategori": "lengkapi-ayat", "tipe": "isian", "pertanyaan": "Lengkapi (TB): \"Kamu adalah ... dunia. Jika ... itu menjadi tawar ...\"", "kunci": ["garam"], "sumber": "Matius 5:13 (TB)"},
+  {"id": "pmk-ayat-003", "kelompok": "pmk", "kategori": "lengkapi-ayat", "tipe": "isian", "pertanyaan": "Lengkapi (TB): \"Pada mulanya Allah menciptakan langit dan ...\"", "kunci": ["bumi"], "sumber": "Kejadian 1:1 (TB)"},
+  {"id": "pmk-ayat-004", "kelompok": "pmk", "kategori": "lengkapi-ayat", "tipe": "pilihan_ganda", "pertanyaan": "Lengkapi (TB): \"Akulah jalan dan kebenaran dan ...\"", "opsi": ["terang", "kasih", "damai", "hidup"], "kunci": 3, "sumber": "Yohanes 14:6 (TB)"},
+  {"id": "pmk-ayat-005", "kelompok": "pmk", "kategori": "lengkapi-ayat", "tipe": "pilihan_ganda", "pertanyaan": "Lengkapi (TB): \"Firman-Mu itu ... bagi kakiku ...\"", "opsi": ["pelita", "roti", "kekuatan", "perisai"], "kunci": 0, "sumber": "Mazmur 119:105 (TB)"},
+  {"id": "pmk-ayat-006", "kelompok": "pmk", "kategori": "lengkapi-ayat", "tipe": "pilihan_ganda", "pertanyaan": "Lengkapi (TB): \"Takut akan TUHAN adalah permulaan ...\"", "opsi": ["sukacita", "kekayaan", "pengetahuan", "kemenangan"], "kunci": 2, "sumber": "Amsal 1:7 (TB)"},
+  {"id": "pmk-ayat-007", "kelompok": "pmk", "kategori": "lengkapi-ayat", "tipe": "benar_salah", "pertanyaan": "Yohanes 3:16 diawali dengan \"Karena begitu besar kasih Allah akan dunia ini\" (TB).", "kunci": true, "sumber": "Yohanes 3:16 (TB)"},
+  {"id": "pmk-ayat-008", "kelompok": "pmk", "kategori": "lengkapi-ayat", "tipe": "benar_salah", "pertanyaan": "Menurut 1 Korintus 13:13, yang paling besar di antara ketiganya ialah iman.", "kunci": false, "sumber": "1 Korintus 13:13"},
+  {"id": "pmk-ayat-009", "kelompok": "pmk", "kategori": "lengkapi-ayat", "tipe": "pilih_banyak", "pertanyaan": "Selain kasih, pilih 2 hal lain yang tinggal menurut 1 Korintus 13:13.", "opsi": ["hikmat", "iman", "pengharapan", "kesabaran"], "kunci": [1, 2], "sumber": "1 Korintus 13:13"},
+  {"id": "pmk-ayat-010", "kelompok": "pmk", "kategori": "lengkapi-ayat", "tipe": "urutkan", "pertanyaan": "Urutkan potongan Yohanes 3:16 (TB).", "item": ["Karena begitu besar", "kasih Allah", "akan dunia ini"], "sumber": "Yohanes 3:16 (TB)"}
+]

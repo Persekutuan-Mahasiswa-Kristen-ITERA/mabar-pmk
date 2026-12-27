@@ -33,6 +33,12 @@ export const IkonPutus = () =>
 export const IkonSalah = () =>
   ikon(<path fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" d="M6 6l12 12M18 6 6 18" />);
 
+export const IkonBenar = () =>
+  ikon(<path fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.5 5 5 10-11" />);
+
+export const IkonLayarPenuh = () =>
+  ikon(<path fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />);
+
 export const Pita = ({ children }: { children: ReactNode }) => (
   <p className="pita" role="alert"><IkonPutus /> <span>{children}</span></p>
 );
@@ -42,9 +48,9 @@ export const Galat = ({ id, children }: { id?: string; children: ReactNode }) =>
 );
 
 /** Halaman satu pesan: judul, penjelasan, tindakan. */
-export function HalamanPesan({ judul, gelap, children }: { judul: string; gelap?: boolean; children?: ReactNode }) {
+export function HalamanPesan({ judul, children }: { judul: string; children?: ReactNode }) {
   return (
-    <main className={`pesan ${gelap ? 'gelap' : ''}`}>
+    <main className="pesan">
       <Logo />
       <h1>{judul}</h1>
       {children}

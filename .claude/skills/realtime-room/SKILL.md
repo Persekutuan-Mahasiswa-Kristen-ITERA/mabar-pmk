@@ -30,7 +30,7 @@ Dengan begitu game joystick nanti bisa memakai Socket.IO lokal tanpa mengubah ga
 |---|---|---|
 | HP → host | `join` | playerId, nama, avatar |
 | HP → host | `input` | playerId, roundId, data |
-| HP → host | `master` | playerId, aksi (pilih, mulai, lanjut, keluarkan) |
+| HP → host | `master` | playerId, aksi: `pilih`, `batal`, `mulai`, `keluarkan`, dan `lanjut`/`lewati`/`akhiri`/`menu` yang membawa roundId supaya ketukan ganda tidak melompati ronde |
 | host → HP | `joined` / `rejected` | `joined` membawa state dan `playerIds` semua yang baru masuk (digabung, maksimal 1 siaran per detik); `rejected` membawa alasan |
 | host → HP | `state` | fase, master, pemain, game, data publik ronde |
 | host → HP | `secret` | per pemain, hanya untuk peran/kata rahasia |

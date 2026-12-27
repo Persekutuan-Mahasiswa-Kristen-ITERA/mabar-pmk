@@ -1,0 +1,12 @@
+[
+  {"id": "umum-logika-001", "kelompok": "umum", "kategori": "logika", "tipe": "pilihan_ganda", "pertanyaan": "Lanjutkan pola: 2, 4, 8, 16, ...", "opsi": ["32", "24", "20", "18"], "kunci": 0},
+  {"id": "umum-logika-002", "kelompok": "umum", "kategori": "logika", "tipe": "pilihan_ganda", "pertanyaan": "Semua A adalah B. Semua B adalah C. Maka semua A adalah ...", "opsi": ["C", "bukan B", "tidak bisa dipastikan", "bukan C"], "kunci": 0},
+  {"id": "umum-logika-003", "kelompok": "umum", "kategori": "logika", "tipe": "pilihan_ganda", "pertanyaan": "Hari ini Rabu. Hari apa 10 hari lagi?", "opsi": ["Sabtu", "Minggu", "Kamis", "Jumat"], "kunci": 0},
+  {"id": "umum-logika-004", "kelompok": "umum", "kategori": "logika", "tipe": "benar_salah", "pertanyaan": "Jika Ani lebih tinggi dari Budi dan Budi lebih tinggi dari Cici, Ani lebih tinggi dari Cici.", "kunci": true},
+  {"id": "umum-logika-005", "kelompok": "umum", "kategori": "logika", "tipe": "benar_salah", "pertanyaan": "Jika semua kucing suka ikan, maka semua yang suka ikan pasti kucing.", "kunci": false},
+  {"id": "umum-logika-006", "kelompok": "umum", "kategori": "logika", "tipe": "pilih_banyak", "pertanyaan": "Pilih 2 bilangan yang cocok dengan pola kelipatan 7.", "opsi": ["63", "58", "40", "35"], "kunci": [0, 3]},
+  {"id": "umum-logika-007", "kelompok": "umum", "kategori": "logika", "tipe": "pilih_banyak", "pertanyaan": "Pilih 2 kata yang sekelompok dengan mawar dan melati.", "opsi": ["beringin", "tulip", "bayam", "anggrek"], "kunci": [1, 3]},
+  {"id": "umum-logika-008", "kelompok": "umum", "kategori": "logika", "tipe": "urutkan", "pertanyaan": "Ada 4 pelari. Dedi pertama, Eka terakhir, Fani tepat di depan Eka. Urutkan dari yang terdepan.", "item": ["Dedi", "Gita", "Fani", "Eka"]},
+  {"id": "umum-logika-009", "kelompok": "umum", "kategori": "logika", "tipe": "isian", "pertanyaan": "Lanjutkan pola: 1, 1, 2, 3, 5, 8, ...", "kunci": ["13", "tiga belas"]},
+  {"id": "umum-logika-010", "kelompok": "umum", "kategori": "logika", "tipe": "isian", "pertanyaan": "Lanjutkan pola: 81, 27, 9, 3, ...", "kunci": ["1", "satu"]}
+]

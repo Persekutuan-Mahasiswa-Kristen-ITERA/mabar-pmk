@@ -1,0 +1,12 @@
+[
+  {"id": "umum-olahraga-001", "kelompok": "umum", "kategori": "olahraga", "tipe": "pilihan_ganda", "pertanyaan": "Berapa pemain satu tim sepak bola di lapangan saat mulai bertanding?", "opsi": ["12", "10", "11", "9"], "kunci": 2},
+  {"id": "umum-olahraga-002", "kelompok": "umum", "kategori": "olahraga", "tipe": "pilihan_ganda", "pertanyaan": "Kok atau shuttlecock dipakai dalam olahraga ...", "opsi": ["bisbol", "tenis meja", "voli", "bulu tangkis"], "kunci": 3},
+  {"id": "umum-olahraga-003", "kelompok": "umum", "kategori": "olahraga", "tipe": "pilihan_ganda", "pertanyaan": "Lari maraton menempuh jarak sekitar ...", "opsi": ["50 km", "42 km", "10 km", "21 km"], "kunci": 1},
+  {"id": "umum-olahraga-004", "kelompok": "umum", "kategori": "olahraga", "tipe": "benar_salah", "pertanyaan": "Dalam bola voli, satu tim menurunkan enam pemain di lapangan.", "kunci": true},
+  {"id": "umum-olahraga-005", "kelompok": "umum", "kategori": "olahraga", "tipe": "benar_salah", "pertanyaan": "Tenis dimainkan di atas ring.", "kunci": false},
+  {"id": "umum-olahraga-006", "kelompok": "umum", "kategori": "olahraga", "tipe": "pilih_banyak", "pertanyaan": "Pilih 2 gaya dalam renang.", "opsi": ["gaya roket", "gaya katrol", "gaya kupu-kupu", "gaya dada"], "kunci": [2, 3]},
+  {"id": "umum-olahraga-007", "kelompok": "umum", "kategori": "olahraga", "tipe": "pilih_banyak", "pertanyaan": "Pilih 2 olahraga yang memakai raket.", "opsi": ["hoki", "bisbol", "tenis", "bulu tangkis"], "kunci": [2, 3]},
+  {"id": "umum-olahraga-008", "kelompok": "umum", "kategori": "olahraga", "tipe": "urutkan", "pertanyaan": "Urutkan nomor lari dari jarak terpendek.", "item": ["100 meter", "400 meter", "1.500 meter", "maraton"]},
+  {"id": "umum-olahraga-009", "kelompok": "umum", "kategori": "olahraga", "tipe": "isian", "pertanyaan": "Olimpiade musim panas modern diadakan setiap berapa tahun?", "kunci": ["4", "empat", "4 tahun", "empat tahun", "4 tahun sekali", "empat tahun sekali", "setiap 4 tahun", "setiap empat tahun"]},
+  {"id": "umum-olahraga-010", "kelompok": "umum", "kategori": "olahraga", "tipe": "isian", "pertanyaan": "Dalam bola basket, satu tembakan bebas yang masuk bernilai berapa poin?", "kunci": ["1", "satu", "1 poin", "satu poin", "1 angka", "satu angka", "1 point"]}
+]

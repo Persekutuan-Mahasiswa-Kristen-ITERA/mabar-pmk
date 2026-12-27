@@ -1,0 +1,12 @@
+[
+  {"id": "pmk-pb-001", "kelompok": "pmk", "kategori": "perjanjian-baru", "tipe": "isian", "pertanyaan": "Di kota mana Yesus dilahirkan?", "kunci": ["Betlehem", "Bethlehem", "Kota Betlehem", "Betlehem Yudea", "Betlehem Efrata", "Betlehem di tanah Yudea"], "sumber": "Matius 2:1"},
+  {"id": "pmk-pb-002", "kelompok": "pmk", "kategori": "perjanjian-baru", "tipe": "isian", "pertanyaan": "Kitab terakhir dalam Perjanjian Baru adalah kitab ...", "kunci": ["Wahyu", "Wahyu Yohanes", "Kitab Wahyu", "Wahyu kepada Yohanes"], "sumber": "Wahyu 1:1"},
+  {"id": "pmk-pb-003", "kelompok": "pmk", "kategori": "perjanjian-baru", "tipe": "benar_salah", "pertanyaan": "Yesus dibaptis di Sungai Yordan.", "kunci": true, "sumber": "Matius 3:13"},
+  {"id": "pmk-pb-004", "kelompok": "pmk", "kategori": "perjanjian-baru", "tipe": "benar_salah", "pertanyaan": "Injil Lukas adalah kitab pertama dalam Perjanjian Baru.", "kunci": false, "sumber": "Daftar kitab Alkitab"},
+  {"id": "pmk-pb-005", "kelompok": "pmk", "kategori": "perjanjian-baru", "tipe": "pilihan_ganda", "pertanyaan": "Siapa yang membaptis Yesus?", "opsi": ["Petrus", "Yohanes Pembaptis", "Andreas", "Paulus"], "kunci": 1, "sumber": "Matius 3:13-15"},
+  {"id": "pmk-pb-006", "kelompok": "pmk", "kategori": "perjanjian-baru", "tipe": "pilihan_ganda", "pertanyaan": "Pada hari raya apa Roh Kudus turun atas para rasul?", "opsi": ["Purim", "Paskah", "Pentakosta", "Pondok Daun"], "kunci": 2, "sumber": "Kisah Para Rasul 2:1-4"},
+  {"id": "pmk-pb-007", "kelompok": "pmk", "kategori": "perjanjian-baru", "tipe": "pilihan_ganda", "pertanyaan": "Siapa rasul yang tiga kali menyangkal Yesus?", "opsi": ["Tomas", "Petrus", "Andreas", "Yohanes"], "kunci": 1, "sumber": "Matius 26:69-75"},
+  {"id": "pmk-pb-008", "kelompok": "pmk", "kategori": "perjanjian-baru", "tipe": "pilih_banyak", "pertanyaan": "Pilih 2 yang termasuk dua belas murid Yesus.", "opsi": ["Elia", "Musa", "Petrus", "Yohanes"], "kunci": [2, 3], "sumber": "Matius 10:2-4"},
+  {"id": "pmk-pb-009", "kelompok": "pmk", "kategori": "perjanjian-baru", "tipe": "pilih_banyak", "pertanyaan": "Pilih 2 kitab Injil.", "opsi": ["Ibrani", "Titus", "Markus", "Lukas"], "kunci": [2, 3], "sumber": "Markus 1:1; Lukas 1:1-4"},
+  {"id": "pmk-pb-010", "kelompok": "pmk", "kategori": "perjanjian-baru", "tipe": "urutkan", "pertanyaan": "Urutkan dari yang paling awal.", "item": ["Yesus lahir", "Yesus dibaptis", "Yesus disalibkan", "Yesus naik ke surga"], "sumber": "Lukas 2; 3; 23; 24"}
+]

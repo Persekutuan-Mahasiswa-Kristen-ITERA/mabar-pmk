@@ -1,0 +1,12 @@
+[
+  {"id": "umum-indonesia-001", "kelompok": "umum", "kategori": "indonesia", "tipe": "pilihan_ganda", "pertanyaan": "Ibu kota Provinsi Lampung adalah ...", "opsi": ["Bandar Lampung", "Kalianda", "Palembang", "Metro"], "kunci": 0},
+  {"id": "umum-indonesia-002", "kelompok": "umum", "kategori": "indonesia", "tipe": "pilihan_ganda", "pertanyaan": "Candi Buddha terbesar di dunia yang ada di Jawa Tengah adalah ...", "opsi": ["Borobudur", "Sewu", "Mendut", "Prambanan"], "kunci": 0},
+  {"id": "umum-indonesia-003", "kelompok": "umum", "kategori": "indonesia", "tipe": "pilihan_ganda", "pertanyaan": "Danau terbesar di Indonesia adalah Danau ...", "opsi": ["Ranau", "Toba", "Poso", "Singkarak"], "kunci": 1},
+  {"id": "umum-indonesia-004", "kelompok": "umum", "kategori": "indonesia", "tipe": "benar_salah", "pertanyaan": "Komodo hidup liar di wilayah Nusa Tenggara Timur.", "kunci": true},
+  {"id": "umum-indonesia-005", "kelompok": "umum", "kategori": "indonesia", "tipe": "benar_salah", "pertanyaan": "Lagu \"Indonesia Raya\" diciptakan oleh Ismail Marzuki.", "kunci": false},
+  {"id": "umum-indonesia-006", "kelompok": "umum", "kategori": "indonesia", "tipe": "pilih_banyak", "pertanyaan": "Pilih 2 makanan khas Sumatra Barat.", "opsi": ["sate Padang", "gudeg", "rendang", "rawon"], "kunci": [0, 2]},
+  {"id": "umum-indonesia-007", "kelompok": "umum", "kategori": "indonesia", "tipe": "pilih_banyak", "pertanyaan": "Pilih 2 tarian yang berasal dari Bali.", "opsi": ["Kecak", "Saman", "Legong", "Jaipong"], "kunci": [0, 2]},
+  {"id": "umum-indonesia-008", "kelompok": "umum", "kategori": "indonesia", "tipe": "urutkan", "pertanyaan": "Urutkan pulau dari barat ke timur.", "item": ["Sumatra", "Jawa", "Bali", "Lombok"]},
+  {"id": "umum-indonesia-009", "kelompok": "umum", "kategori": "indonesia", "tipe": "isian", "pertanyaan": "Alat musik bambu khas Jawa Barat yang digoyangkan adalah ...", "kunci": ["angklung"]},
+  {"id": "umum-indonesia-010", "kelompok": "umum", "kategori": "indonesia", "tipe": "isian", "pertanyaan": "Gunung tertinggi di Pulau Jawa adalah Gunung ...", "kunci": ["Semeru", "Gunung Semeru", "Mahameru", "Gunung Mahameru"]}
+]

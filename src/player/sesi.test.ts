@@ -25,7 +25,7 @@ let terlihat: () => void;
 const kini = () => dibuka.at(-1)!;
 const jawab = () => {
   const { id, nama, avatar } = sesi.ambil().identitas;
-  const state: StatePublik = { fase: 'lobby', kode: 'ABCD', masterId: id, pemain: [{ id, nama, avatar, skor: 0, tersambung: true }] };
+  const state: StatePublik = { fase: 'lobby', kode: 'ABCD', masterId: id, pemain: [{ id, nama, avatar, skor: 0, tersambung: true }], game: null };
   kini().pesan({ type: 'joined', playerIds: [id], state });
 };
 const sambung = async () => {
@@ -98,6 +98,17 @@ it('perintah master yang gagal terkirim diberitahukan', async () => {
   await sambung();
   jawab();
   gagalKirim = true;
-  await sesi.keluarkan('pemain-b');
+  await sesi.perintah({ jenis: 'keluarkan', targetId: 'pemain-b' });
   expect(sesi.ambil().galat).toMatch(/gagal terkirim/);
+});
+
+it('layar pergi: perintah dan jawaban ditolak di HP, pesannya hilang setelah pulih', async () => {
+  await sambung();
+  jawab();
+  kini().hadir(new Set());
+  await sesi.perintah({ jenis: 'batal' });
+  expect(sesi.ambil().galat).toMatch(/Layar belum tersambung/);
+  await expect(sesi.input('r', {})).rejects.toThrow();
+  kini().hadir(new Set(['host:h']));
+  expect(sesi.ambil()).toMatchObject({ sambungan: 'ok', galat: null });
 });

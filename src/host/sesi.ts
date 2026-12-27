@@ -2,12 +2,15 @@ import { z } from 'zod';
 import { buatId, buatKode } from '../core/kode';
 import { PesanHp, type PesanHost } from '../core/protokol';
 import { alihkanMaster, buatRoom, catatKehadiran, gabung, keluarkan, Room, statePublik } from '../core/room';
-import { baca, hapus, simpan } from '../core/simpanan';
+import { baca, KUNCI_HOST as KUNCI, simpan } from '../core/simpanan';
 import { Toko } from '../core/toko';
+import { GAME_HOST } from '../games/host';
+import type { Kejadian } from '../games/tipe';
+import { gamePublik, jalankan, periksaSnapshot, perintahMaster, terimaInput } from './permainan';
 import { AWALAN_HOST, buatTransport, type OpsiTransport, type Transport } from '../core/transport';
 
-const KUNCI = 'mabar:host';
-const Snapshot = z.object({ hostId: z.string(), room: Room });
+const Snapshot = z.object({ hostId: z.string(), room: Room, pada: z.number() });
+const cari = (id: string) => (Object.hasOwn(GAME_HOST, id) ? GAME_HOST[id]!.logika : undefined);
 const TUNGGU_SERVER = 10_000;
 /** Siaran pertama cepat, berikutnya paling sering sekali per detik (kuota dihitung per penerima). */
 const JEDA_SIARAN = 200;
@@ -15,10 +18,10 @@ const JARAK_SIARAN = 1000;
 const TUNGGU_PULIH = 8_000;
 /** Presence boleh datang sedikit setelah `join`. */
 const TENGGANG_PRESENCE = 2_000;
+const JEDA_TIK = 200;
+/** Host berhenti lebih lama dari ini (refresh, putus) dianggap jeda, bukan waktu bermain. */
+const BATAS_JEDA = 1_500;
 const storage = () => sessionStorage;
-
-/** Dipanggil dari beranda supaya "Buat Room" selalu menghasilkan room baru. */
-export const lupakanRoom = () => hapus(storage, KUNCI);
 
 export interface StateHost {
   room: Room;
@@ -40,11 +43,14 @@ export class SesiHost extends Toko<StateHost> {
   private idHadir: ReadonlySet<string> = new Set();
   private waktuJoin = new Map<string, number>();
   private kanalTab: BroadcastChannel | null = null;
+  private tik: ReturnType<typeof setInterval> | undefined;
+  private tikTerakhir: number;
 
   constructor(private buka: Buka = buatTransport) {
     const lama = baca(storage, KUNCI, Snapshot);
-    super({ room: lama?.room ?? buatRoom(buatKode()), status: 'menghubungkan', galat: null });
+    super({ room: lama ? periksaSnapshot(lama.room, cari) : buatRoom(buatKode()), status: 'menghubungkan', galat: null });
     this.hostId = lama?.hostId ?? buatId();
+    this.tikTerakhir = lama?.pada ?? Date.now();
   }
 
   mulai = () => {
@@ -54,10 +60,14 @@ export class SesiHost extends Toko<StateHost> {
     this.cegahTabKembar();
     this.sambungkan();
     this.detak = setInterval(this.tiapDetik, 1000);
+    this.tik = setInterval(this.tiapTik, JEDA_TIK);
+    globalThis.addEventListener?.('pagehide', this.simpan);
   };
 
   tutup = () => {
     clearInterval(this.detak);
+    clearInterval(this.tik);
+    globalThis.removeEventListener?.('pagehide', this.simpan);
     this.kanalTab?.close();
     this.kanalTab = null;
     this.putuskan();
@@ -131,6 +141,19 @@ export class SesiHost extends Toko<StateHost> {
     this.ganti(alihkanMaster(this.cocokkanKehadiran(this.ambil().room), Date.now()));
   };
 
+  private tiapTik = () => {
+    if (this.ambil().status !== 'siap') return;
+    const kini = Date.now();
+    const jeda = kini - this.tikTerakhir;
+    this.tikTerakhir = kini;
+    if (jeda > BATAS_JEDA) this.main({ jenis: 'geser', ms: jeda });
+    this.main({ jenis: 'detak' });
+  };
+
+  private main(kejadian: Kejadian<unknown>) {
+    this.ganti(jalankan(this.ambil().room, cari, kejadian, Date.now()));
+  }
+
   private cocokkanKehadiran(room: Room): Room {
     const kini = Date.now();
     const hadir = new Set(this.idHadir);
@@ -180,6 +203,15 @@ export class SesiHost extends Toko<StateHost> {
       return;
     }
 
+    if (pesan.type === 'input') {
+      this.ganti(terimaInput(room, cari, pesan, Date.now()));
+      return;
+    }
+    if (pesan.aksi.jenis !== 'keluarkan') {
+      this.ganti(perintahMaster(room, cari, pesan.playerId, pesan.aksi, Date.now()));
+      return;
+    }
+
     const baru = keluarkan(room, pesan.playerId, pesan.aksi.targetId);
     if (baru === room) return;
     this.ganti(baru);
@@ -187,26 +219,35 @@ export class SesiHost extends Toko<StateHost> {
   };
 
   private ganti(room: Room) {
-    if (room === this.ambil().room) return;
+    const lama = this.ambil().room;
+    if (room === lama) return;
     this.ubah({ room });
     this.simpan();
-    this.siarkan();
+    // Pergantian ronde harus terasa langsung; sisanya boleh digabung.
+    this.siarkan(this.tandaRonde(room) !== this.tandaRonde(lama));
   }
 
-  private simpan() {
-    simpan(storage, KUNCI, { hostId: this.hostId, room: this.ambil().room });
+  private tandaRonde({ fase, game }: Room) {
+    const logika = fase === 'main' && game ? cari(game.id) : undefined;
+    return logika && game ? `${logika.roundId(game.state)}:${logika.tahap(game.state)}` : fase;
   }
+
+  private simpan = () => {
+    simpan(storage, KUNCI, { hostId: this.hostId, room: this.ambil().room, pada: this.tikTerakhir });
+  };
 
   /** Perubahan yang berdekatan digabung jadi satu siaran. */
-  private siarkan() {
-    if (this.siaran !== undefined) return;
-    const jeda = Math.max(JEDA_SIARAN, this.siaranTerakhir + JARAK_SIARAN - Date.now());
+  private siarkan(segera = false) {
+    if (this.siaran !== undefined && !segera) return;
+    clearTimeout(this.siaran);
+    const jeda = segera ? 0 : Math.max(JEDA_SIARAN, this.siaranTerakhir + JARAK_SIARAN - Date.now());
     this.siaran = setTimeout(() => {
       this.siaran = undefined;
       // Selama putus tidak dikirim; begitu tersambung lagi, siaran dijadwalkan ulang.
       if (this.ambil().status !== 'siap') return;
       this.siaranTerakhir = Date.now();
-      const state = statePublik(this.ambil().room);
+      const { room } = this.ambil();
+      const state = statePublik(room, gamePublik(room, cari, Date.now()));
       const playerIds = [...this.baruMasuk];
       this.baruMasuk.clear();
       this.kirim(playerIds.length ? { type: 'joined', playerIds, state } : { type: 'state', state });

@@ -25,3 +25,8 @@ export function hapus(storage: () => Storage, kunci: string) {
     // sama seperti di atas
   }
 }
+
+export const KUNCI_HOST = 'mabar:host';
+
+/** Dipanggil dari beranda supaya "Buat room" selalu menghasilkan room baru. */
+export const lupakanRoom = () => hapus(() => sessionStorage, KUNCI_HOST);

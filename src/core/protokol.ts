@@ -8,17 +8,28 @@ export const AvatarSchema = z.enum(AVATAR_ID);
 
 const AksiMaster = z.discriminatedUnion('jenis', [
   z.object({ jenis: z.literal('keluarkan'), targetId: Id }),
+  z.object({ jenis: z.literal('pilih'), gameId: z.string().max(40) }),
+  z.object({ jenis: z.literal('batal') }),
+  // Isi `opsi` diperiksa skema milik game.
+  z.object({ jenis: z.literal('mulai'), opsi: z.unknown() }),
+  // `roundId` membuat ketukan ganda atau terlambat tidak berlaku untuk ronde berikutnya.
+  z.object({ jenis: z.enum(['lanjut', 'lewati', 'akhiri', 'menu']), roundId: z.string().max(80) }),
 ]);
+export type AksiMaster = z.infer<typeof AksiMaster>;
 
 /** HP → host */
 export const PesanHp = z.discriminatedUnion('type', [
   // Nama sengaja longgar: host yang memutuskan dan memberi alasan penolakan.
   z.object({ type: z.literal('join'), playerId: Id, nama: z.string().max(200), avatar: AvatarSchema }),
+  // Isi `data` diperiksa skema milik game.
+  z.object({ type: z.literal('input'), playerId: Id, roundId: z.string().max(80), data: z.unknown() }),
   z.object({ type: z.literal('master'), playerId: Id, aksi: AksiMaster }),
 ]);
 
+export const Fase = z.enum(['lobby', 'pengaturan', 'main']);
+
 export const StatePublik = z.object({
-  fase: z.literal('lobby'),
+  fase: Fase,
   kode: z.string(),
   masterId: z.string().nullable(),
   pemain: z.array(
@@ -30,6 +41,18 @@ export const StatePublik = z.object({
       tersambung: z.boolean(),
     }),
   ),
+  game: z
+    .discriminatedUnion('fase', [
+      z.object({ fase: z.literal('pengaturan'), id: z.string(), info: z.unknown() }),
+      z.object({
+        fase: z.literal('main'),
+        id: z.string(),
+        tahap: z.enum(['ronde', 'hasil', 'juara']),
+        roundId: z.string(),
+        data: z.unknown(),
+      }),
+    ])
+    .nullable(),
 });
 
 export const AlasanTolak = z.enum(['nama_kosong', 'nama_panjang', 'nama_kembar', 'penuh', 'dikeluarkan']);

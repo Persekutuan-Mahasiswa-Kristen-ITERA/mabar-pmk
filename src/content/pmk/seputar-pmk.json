@@ -1,0 +1,12 @@
+[
+  {"id": "pmk-pmk-001", "kelompok": "pmk", "kategori": "seputar-pmk", "tipe": "pilihan_ganda", "pertanyaan": "PMK adalah singkatan dari Persekutuan Mahasiswa ...", "opsi": ["Kedokteran", "Kampus", "Kristen", "Kreatif"], "kunci": 2, "sumber": "Logo PMK ITERA"},
+  {"id": "pmk-pmk-002", "kelompok": "pmk", "kategori": "seputar-pmk", "tipe": "pilihan_ganda", "pertanyaan": "ITERA adalah singkatan dari Institut Teknologi ...", "opsi": ["Surabaya", "Sulawesi", "Sumatera", "Semarang"], "kunci": 2, "sumber": "Logo PMK ITERA"},
+  {"id": "pmk-pmk-003", "kelompok": "pmk", "kategori": "seputar-pmk", "tipe": "pilihan_ganda", "pertanyaan": "Benda apa yang berada di tengah logo PMK ITERA?", "opsi": ["pohon", "salib", "perahu", "menara"], "kunci": 1, "sumber": "Logo PMK ITERA"},
+  {"id": "pmk-pmk-004", "kelompok": "pmk", "kategori": "seputar-pmk", "tipe": "benar_salah", "pertanyaan": "Pada logo PMK ITERA terdapat gambar merpati.", "kunci": true, "sumber": "Logo PMK ITERA"},
+  {"id": "pmk-pmk-005", "kelompok": "pmk", "kategori": "seputar-pmk", "tipe": "benar_salah", "pertanyaan": "Logo PMK ITERA berbentuk segitiga.", "kunci": false, "sumber": "Logo PMK ITERA"},
+  {"id": "pmk-pmk-006", "kelompok": "pmk", "kategori": "seputar-pmk", "tipe": "pilih_banyak", "pertanyaan": "Pilih 2 huruf Yunani yang ada pada logo PMK ITERA.", "opsi": ["Delta", "Beta", "Omega", "Alfa"], "kunci": [2, 3], "sumber": "Logo PMK ITERA"},
+  {"id": "pmk-pmk-007", "kelompok": "pmk", "kategori": "seputar-pmk", "tipe": "pilih_banyak", "pertanyaan": "Pilih 2 gambar yang ada pada logo PMK ITERA.", "opsi": ["jangkar", "hati", "mahkota", "Alkitab"], "kunci": [1, 3], "sumber": "Logo PMK ITERA"},
+  {"id": "pmk-pmk-008", "kelompok": "pmk", "kategori": "seputar-pmk", "tipe": "urutkan", "pertanyaan": "Susun kepanjangan PMK ITERA.", "item": ["Persekutuan", "Mahasiswa", "Kristen", "Institut Teknologi Sumatera"], "sumber": "Logo PMK ITERA"},
+  {"id": "pmk-pmk-009", "kelompok": "pmk", "kategori": "seputar-pmk", "tipe": "isian", "pertanyaan": "Kitab apa yang terbuka pada logo PMK ITERA?", "kunci": ["Alkitab", "Injil", "Kitab Suci"], "sumber": "Logo PMK ITERA"},
+  {"id": "pmk-pmk-010", "kelompok": "pmk", "kategori": "seputar-pmk", "tipe": "isian", "pertanyaan": "Siapa yang disebut Alfa dan Omega dalam kitab Wahyu 22?", "kunci": ["Yesus", "Yesus Kristus", "Tuhan Yesus", "Kristus", "Tuhan Yesus Kristus", "Yesus Kristus Tuhan", "Tuhan", "Allah", "Tuhan Allah"], "sumber": "Wahyu 22:12-16"}
+]

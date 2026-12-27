@@ -1,8 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
-import '@fontsource-variable/fredoka';
-import '@fontsource-variable/nunito';
+import '@fontsource-variable/oxanium';
+import '@fontsource-variable/exo-2';
 import './gaya.css';
 
 createRoot(document.getElementById('root')!).render(

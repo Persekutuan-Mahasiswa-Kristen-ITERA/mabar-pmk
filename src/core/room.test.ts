@@ -76,7 +76,7 @@ it('catatKehadiran mengembalikan objek yang sama kalau tidak ada perubahan', () 
 });
 
 it('state publik tidak memuat daftar blokir', () => {
-  expect(Object.keys(statePublik(bertiga())).sort()).toEqual(['fase', 'kode', 'masterId', 'pemain']);
+  expect(Object.keys(statePublik(bertiga())).sort()).toEqual(['fase', 'game', 'kode', 'masterId', 'pemain']);
 });
 
 it('pesan rusak ditolak skema', () => {

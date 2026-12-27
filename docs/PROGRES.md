@@ -5,20 +5,37 @@ Diperbarui 28 Desember 2026.
 |---|---|
 | 0 Setup, deploy kosong | Selesai: https://mabar-pmk.vercel.app |
 | 1 Room, join, lobby, master, reconnect | Kode selesai dan lolos di Supabase, **menunggu uji 3 HP asli** |
-| 2a Adu Kuis | Belum |
+| 2a Adu Kuis | Selesai dan lolos di Supabase, **menunggu uji HP asli** |
 | 2b Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | Belum |
 | 3 Sprite, suara, Balap Bahtera | Belum |
 | 4 Game joystick | Belum (pilih server dulu, PRD bagian 6) |
 
 ## Tampilan
-Mengikuti brand kit PMK ITERA (28 Desember 2026), kecuali font: Fredoka dan Nunito. Aturannya ada di skill `ui-layar-dan-hp`. Avatar emoji menunggu karakter asli di Tahap 3.
+Gaya futuristik (28 Desember 2026) dengan warna dan logo brand kit PMK ITERA; font Oxanium dan Exo 2. Aturannya ada di skill `ui-layar-dan-hp`. Avatar emoji menunggu karakter asli di Tahap 3.
+
+## Tahap 2a
+**Jadi:** master memilih game dan mengatur kuis (kelompok, jenjang, kategori, jumlah soal, waktu); lima tipe jawaban; poin dengan bonus cepat; hasil dan peringkat tiap soal; podium; lewati, lanjut, akhiri, kembali ke menu; tombol layar penuh; 260 soal (26 sub-kategori, masing-masing 10).
+
+**Belum**
+- Baru 10 soal per sub-kategori. Pilihan 20 soal memainkan 10 dan memberi tahu master.
+- Soal PMK sudah diperiksa agen, belum oleh manusia. Izin mengutip Terjemahan Baru (LAI) belum dicek.
+- Mengeluarkan pemain hanya bisa di lobby, tidak saat game berjalan (SKPL tidak menyebut fasenya).
+
+**Keputusan**
+- Kode game dipisah: `host.ts` (logika, soal, kunci) hanya dimuat laptop, `player.ts` hanya dimuat HP. Kunci tidak ada di berkas maupun pesan yang diterima HP selama ronde.
+- `core/` berubah untuk semua game, bukan khusus kuis: pesan `input`, perintah master, fase room, dan peringkat.
+- "Terkirim" baru tampil setelah laptop mengakui jawaban. Tanpa pengakuan 4 detik, pemain bisa mengirim ulang; jawaban pertama yang dihitung.
+- Pemain yang terputus ditunggu 8 detik sebelum ronde boleh selesai tanpa dia.
+- Tombol master mengabaikan ketukan 0,7 detik setelah berganti, supaya ketukan ganda tidak melompati soal.
+- Refresh laptop menjeda waktu soal.
+
+**Hasil uji (browser, Supabase asli):** 30 HP main 10 soal, tidak ada jawaban hilang, soal muncul di semua HP dalam 0,3 detik (pada satu putaran, dua soal butuh 2–3 detik).
 
 ## Tahap 1
 **Jadi:** room dan QR, ketik kode, nama dan avatar, lobby, tolak nama kembar dan pemain ke-31, alih master setelah 10 detik, sambung ulang, refresh laptop, master mengeluarkan pemain.
 
 **Belum**
 - Uji 3 HP asli: scan QR, refresh, layar mati 30 detik, pindah WiFi ke data seluler.
-- Daftar game untuk master, tombol layar penuh: Tahap 2a, saat game pertama ada.
 - Avatar masih emoji. Karakter asli dibuat di Tahap 3.
 
 **Keputusan**

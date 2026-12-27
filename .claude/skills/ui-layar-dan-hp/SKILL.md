@@ -6,19 +6,23 @@ description: >-
 ---
 # UI layar dan HP
 
-## Warna (brand kit PMK ITERA)
+## Gaya
+Futuristik (permintaan pemilik proyek, 28 Desember 2026) dengan warna dan logo PMK: latar gelap di laptop dan HP, kisi tipis, sudut terpotong, cincin bersegmen.
+
+## Warna (dari brand kit PMK ITERA)
 Token ada di `:root` pada `src/gaya.css`; jangan menulis hex langsung di komponen.
-`--deep:#3D2A13` `--title:#482D0A` `--walnut:#62431F` `--ink:#2C1E11` `--body:#5F4627` `--gold:#C9A227` `--gold-soft:#FAF1D6` `--cream:#F8F6F2` `--on-deep:#FBF5E4` benar `#2E7D4F` salah `--negative:#B3412F`
-- Layar laptop: latar deep, teks on-deep, aksen gold. HP: latar cream, kartu putih, tombol walnut.
-- Gold tidak dipakai untuk teks di latar terang. Benar/salah selalu dengan ikon.
+- `--deep` latar, `--panel` kartu dan isian, `--panel-terang` kartu terpilih dan baris daftar, `--garis` bingkai, `--gold` aksi utama, `--gold-terang` kode room, `--on-deep` teks, `--redup` teks pendamping, `--ink` teks di atas emas, `--positive`/`--negative` benar/salah.
+- Benar/salah selalu dengan ikon.
 - Empat jawaban: emas, cokelat, hijau, merah bata, masing-masing dengan bentuk (segitiga, belah ketupat, lingkaran, persegi).
-- Warna datar: tanpa gradasi, bayangan hias, dan confetti neon.
+- Warna datar. Cahaya hanya pada kode room; tanpa neon biru/ungu, gradasi, atau confetti.
 
 ## Font
-Fredoka (judul, tombol, kode, nama di layar) dan Nunito (teks lain). Jangan memakai Playfair Display atau Plus Jakarta Sans dari brand kit; pemilik proyek menolaknya untuk Mabar PMK.
+Oxanium (judul, tombol, kode, angka) dan Exo 2 (teks lain). Playfair Display, Plus Jakarta Sans, Fredoka, dan Nunito sudah diganti atas permintaan pemilik proyek; jangan dipakai lagi.
 
 ## Ciri khas
-Segel: cincin emas bertulisan melingkar membingkai hal terpenting di layar (QR di lobby, `src/host/SegelQr.tsx`). Pemain duduk di kiri dan kanannya. Logo resmi tidak diubah dan tidak dipotong.
+- Segel: cincin emas bersegmen yang berputar pelan membingkai QR di lobby (`src/host/SegelQr.tsx`); timer memakai segmen yang sama. Pemain duduk di kiri dan kanannya.
+- Sudut terpotong memakai `corner-shape: bevel`; browser yang belum mendukung menampilkan sudut membulat.
+- Logo resmi tidak diubah dan tidak dipotong.
 
 ## Layar laptop
 16:9, pertanyaan minimal 48 px, satu fokus per layar, timer besar, kode room selalu terlihat di lobby.

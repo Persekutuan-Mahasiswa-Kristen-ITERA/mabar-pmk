@@ -1,0 +1,12 @@
+[
+  {"id": "pmk-tokoh-001", "kelompok": "pmk", "kategori": "tokoh-alkitab", "tipe": "pilihan_ganda", "pertanyaan": "Siapa yang mengalahkan Goliat?", "opsi": ["Saul", "Daud", "Yonatan", "Samuel"], "kunci": 1, "sumber": "1 Samuel 17"},
+  {"id": "pmk-tokoh-002", "kelompok": "pmk", "kategori": "tokoh-alkitab", "tipe": "pilihan_ganda", "pertanyaan": "Siapa yang dimasukkan ke gua singa karena tetap berdoa?", "opsi": ["Elisa", "Daniel", "Yeremia", "Yunus"], "kunci": 1, "sumber": "Daniel 6"},
+  {"id": "pmk-tokoh-003", "kelompok": "pmk", "kategori": "tokoh-alkitab", "tipe": "pilihan_ganda", "pertanyaan": "Siapa ibu Yesus?", "opsi": ["Hana", "Elisabet", "Marta", "Maria"], "kunci": 3, "sumber": "Matius 1:18"},
+  {"id": "pmk-tokoh-004", "kelompok": "pmk", "kategori": "tokoh-alkitab", "tipe": "pilihan_ganda", "pertanyaan": "Raja Israel yang terkenal meminta hikmat kepada Tuhan adalah ...", "opsi": ["Saul", "Hizkia", "Salomo", "Ahab"], "kunci": 2, "sumber": "1 Raja-raja 3:9-12"},
+  {"id": "pmk-tokoh-005", "kelompok": "pmk", "kategori": "tokoh-alkitab", "tipe": "benar_salah", "pertanyaan": "Rut adalah menantu Naomi.", "kunci": true, "sumber": "Rut 1:4, 22"},
+  {"id": "pmk-tokoh-006", "kelompok": "pmk", "kategori": "tokoh-alkitab", "tipe": "benar_salah", "pertanyaan": "Ester menjadi ratu di Kerajaan Mesir.", "kunci": false, "sumber": "Ester 1:3; 2:17"},
+  {"id": "pmk-tokoh-007", "kelompok": "pmk", "kategori": "tokoh-alkitab", "tipe": "pilih_banyak", "pertanyaan": "Pilih 2 anak Adam dan Hawa.", "opsi": ["Nuh", "Habel", "Ishak", "Kain"], "kunci": [1, 3], "sumber": "Kejadian 4:1-2"},
+  {"id": "pmk-tokoh-008", "kelompok": "pmk", "kategori": "tokoh-alkitab", "tipe": "urutkan", "pertanyaan": "Urutkan silsilah dari yang paling tua.", "item": ["Abraham", "Ishak", "Yakub", "Yusuf"], "sumber": "Matius 1:2; Kejadian 30:22-24"},
+  {"id": "pmk-tokoh-009", "kelompok": "pmk", "kategori": "tokoh-alkitab", "tipe": "isian", "pertanyaan": "Nabi yang berada tiga hari di dalam perut ikan adalah ...", "kunci": ["Yunus", "Nabi Yunus"], "sumber": "Yunus 1:17"},
+  {"id": "pmk-tokoh-010", "kelompok": "pmk", "kategori": "tokoh-alkitab", "tipe": "isian", "pertanyaan": "Di awal kisahnya dalam Kisah Para Rasul, Paulus dipanggil dengan nama ...", "kunci": ["Saulus", "Saul"], "sumber": "Kisah Para Rasul 7:58; 13:9"}
+]

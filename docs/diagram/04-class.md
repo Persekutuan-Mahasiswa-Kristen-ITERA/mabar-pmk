@@ -27,13 +27,13 @@ classDiagram
   }
   class TransportSupabase
   class TransportAntarTab
-  class GameModule {
+  class LogikaGame {
     <<interface>>
     +string id
     +int minPemain
-    +init(players, opts)
-    +reduce(state, event)
-    +publicState(state, playerId)
+    +init(opsi)
+    +reduce(state, kejadian, konteks)
+    +publicState(state, konteks)
   }
   class KuisGame
   class TebakAngkaGame
@@ -57,13 +57,13 @@ classDiagram
 
   Room "1" *-- "0..30" Player
   Room --> Transport
-  Room --> "0..1" GameModule
+  Room --> "0..1" LogikaGame
   Transport <|.. TransportSupabase
   Transport <|.. TransportAntarTab
-  GameModule <|.. KuisGame
-  GameModule <|.. TebakAngkaGame
-  GameModule <|.. GambarTebakGame
-  GameModule <|.. NgibulGame
+  LogikaGame <|.. KuisGame
+  LogikaGame <|.. TebakAngkaGame
+  LogikaGame <|.. GambarTebakGame
+  LogikaGame <|.. NgibulGame
   KuisGame "1" o-- "1..*" Soal
   KuisGame ..> Skor
   Soal <|-- BenarSalah
