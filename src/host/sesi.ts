@@ -6,7 +6,7 @@ import { baca, KUNCI_HOST as KUNCI, simpan } from '../core/simpanan';
 import { Toko } from '../core/toko';
 import { GAME_HOST } from '../games/host';
 import type { Kejadian } from '../games/tipe';
-import { gamePublik, jalankan, periksaSnapshot, perintahMaster, terimaInput } from './permainan';
+import { gamePublik, jalankan, periksaSnapshot, perintahMaster, rahasiaGame, terimaInput } from './permainan';
 import { AWALAN_HOST, buatTransport, type OpsiTransport, type Transport } from '../core/transport';
 
 const Snapshot = z.object({ hostId: z.string(), room: Room, pada: z.number() });
@@ -39,6 +39,7 @@ export class SesiHost extends Toko<StateHost> {
   private siaran: ReturnType<typeof setTimeout> | undefined;
   private pernahSiap = false;
   private siaranTerakhir = 0;
+  private isiTerakhir = '';
   private baruMasuk = new Set<string>();
   private idHadir: ReadonlySet<string> = new Set();
   private waktuJoin = new Map<string, number>();
@@ -99,6 +100,7 @@ export class SesiHost extends Toko<StateHost> {
       } else {
         clearTimeout(this.batas);
         this.ubah({ status: 'siap' });
+        this.isiTerakhir = '';
         this.siarkan();
       }
     });
@@ -146,7 +148,10 @@ export class SesiHost extends Toko<StateHost> {
     const kini = Date.now();
     const jeda = kini - this.tikTerakhir;
     this.tikTerakhir = kini;
-    if (jeda > BATAS_JEDA) this.main({ jenis: 'geser', ms: jeda });
+    if (jeda > BATAS_JEDA) {
+      this.isiTerakhir = '';
+      this.main({ jenis: 'geser', ms: jeda });
+    }
     this.main({ jenis: 'detak' });
   };
 
@@ -200,6 +205,7 @@ export class SesiHost extends Toko<StateHost> {
       if (!this.idHadir.has(pesan.playerId)) this.waktuJoin.set(pesan.playerId, Date.now());
       this.baruMasuk.add(pesan.playerId);
       this.ganti(alihkanMaster(jawaban.room, Date.now()));
+      this.bagikanRahasia([pesan.playerId]);
       return;
     }
 
@@ -225,11 +231,24 @@ export class SesiHost extends Toko<StateHost> {
     this.simpan();
     // Pergantian ronde harus terasa langsung; sisanya boleh digabung.
     this.siarkan(this.tandaRonde(room) !== this.tandaRonde(lama));
+    const rahasia = rahasiaGame(room, cari);
+    if (rahasia && rahasia.roundId !== rahasiaGame(lama, cari)?.roundId) this.bagikanRahasia(Object.keys(rahasia.isi));
+  }
+
+  /** HP yang tidak menerimanya akan mengirim `join` lagi, jadi kegagalan di sini cukup diabaikan. */
+  private bagikanRahasia(ids: readonly string[]) {
+    const { room } = this.ambil();
+    const rahasia = rahasiaGame(room, cari);
+    if (!rahasia) return;
+    for (const { id, token } of room.pemain) {
+      if (!ids.includes(id) || !Object.hasOwn(rahasia.isi, id)) continue;
+      this.transport?.sendRahasia(token, { type: 'secret', roundId: rahasia.roundId, data: rahasia.isi[id] }).catch(() => {});
+    }
   }
 
   private tandaRonde({ fase, game }: Room) {
     const logika = fase === 'main' && game ? cari(game.id) : undefined;
-    return logika && game ? `${logika.roundId(game.state)}:${logika.tahap(game.state)}` : fase;
+    return logika && game ? `${logika.roundId(game.state)}:${logika.tahap(game.state)}:${logika.langkah?.(game.state) ?? ''}` : fase;
   }
 
   private simpan = () => {
@@ -245,10 +264,14 @@ export class SesiHost extends Toko<StateHost> {
       this.siaran = undefined;
       // Selama putus tidak dikirim; begitu tersambung lagi, siaran dijadwalkan ulang.
       if (this.ambil().status !== 'siap') return;
-      this.siaranTerakhir = Date.now();
       const { room } = this.ambil();
       const state = statePublik(room, gamePublik(room, cari, Date.now()));
       const playerIds = [...this.baruMasuk];
+      // Goresan gambar hanya tampil di laptop, jadi HP tidak perlu disiari kalau isinya sama.
+      const isi = JSON.stringify(state, (k, v) => (k === 'sisa' ? undefined : v));
+      if (isi === this.isiTerakhir && playerIds.length === 0) return;
+      this.isiTerakhir = isi;
+      this.siaranTerakhir = Date.now();
       this.baruMasuk.clear();
       this.kirim(playerIds.length ? { type: 'joined', playerIds, state } : { type: 'state', state });
     }, jeda);

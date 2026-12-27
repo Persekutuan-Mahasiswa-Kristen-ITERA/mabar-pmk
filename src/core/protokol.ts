@@ -20,7 +20,8 @@ export type AksiMaster = z.infer<typeof AksiMaster>;
 /** HP → host */
 export const PesanHp = z.discriminatedUnion('type', [
   // Nama sengaja longgar: host yang memutuskan dan memberi alasan penolakan.
-  z.object({ type: z.literal('join'), playerId: Id, nama: z.string().max(200), avatar: AvatarSchema }),
+  // `token` menamai kanal rahasia HP ini. Host tidak pernah menyiarkannya.
+  z.object({ type: z.literal('join'), playerId: Id, nama: z.string().max(200), avatar: AvatarSchema, token: Id }),
   // Isi `data` diperiksa skema milik game.
   z.object({ type: z.literal('input'), playerId: Id, roundId: z.string().max(80), data: z.unknown() }),
   z.object({ type: z.literal('master'), playerId: Id, aksi: AksiMaster }),
@@ -50,6 +51,8 @@ export const StatePublik = z.object({
         tahap: z.enum(['ronde', 'hasil', 'juara']),
         roundId: z.string(),
         data: z.unknown(),
+        /** Pemain yang mendapat pesan rahasia di ronde ini, supaya HP tahu kalau pesannya hilang. */
+        punyaRahasia: z.array(z.string()),
       }),
     ])
     .nullable(),
@@ -63,6 +66,8 @@ export const PesanHost = z.discriminatedUnion('type', [
   z.object({ type: z.literal('joined'), playerIds: z.array(Id), state: StatePublik }),
   z.object({ type: z.literal('rejected'), playerId: Id, alasan: AlasanTolak }),
   z.object({ type: z.literal('state'), state: StatePublik }),
+  // Hanya lewat kanal rahasia milik satu pemain.
+  z.object({ type: z.literal('secret'), roundId: z.string(), data: z.unknown() }),
 ]);
 
 export type PesanHp = z.infer<typeof PesanHp>;

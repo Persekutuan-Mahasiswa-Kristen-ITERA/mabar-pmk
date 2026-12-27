@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BANK, BERKAS_SOAL, hitungTersedia } from './bank';
 import { KATEGORI, kunciKategori } from './kategori';
-import { hitungPoin, nilai, normalkan, publikkan, siapkan, Soal, type SoalTampil } from './soal';
+import { hitungPoin, normalkan } from '../alat';
+import { nilai, publikkan, siapkan, Soal, type SoalTampil } from './soal';
 
 const dasar = { id: 'x', kelompok: 'umum' as const, kategori: 'dunia', pertanyaan: '?' };
 const tampil = (isi: object, urutan: number[] = []): SoalTampil => ({ soal: Soal.parse({ ...dasar, ...isi }), urutan });

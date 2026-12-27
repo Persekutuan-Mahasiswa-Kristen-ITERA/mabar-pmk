@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Pilihan } from '../Pilihan';
 import type { PropsPengaturan } from '../tipe';
 import { Jenjang, KATEGORI, Kelompok, kunciKategori, NAMA_JENJANG } from './kategori';
 import { InfoKuis, JUMLAH_SOAL, WAKTU_SOAL, type OpsiKuis } from './tipe';
@@ -48,30 +49,5 @@ export function KuisPengaturan({ info, mulai, batal }: PropsPengaturan) {
         <button type="button" className="tombol kedua" onClick={batal}>Batal</button>
       </div>
     </form>
-  );
-}
-
-interface PropsPilihan<T> {
-  judul: string;
-  nama: string;
-  nilai: T | null;
-  opsi: { nilai: NoInfer<T>; teks: string; mati?: boolean }[];
-  ubah(nilai: NoInfer<T>): void;
-  kolom?: number;
-}
-
-function Pilihan<T extends string | number>({ judul, nama, nilai, opsi, ubah, kolom = 3 }: PropsPilihan<T>) {
-  return (
-    <fieldset>
-      <legend>{judul}</legend>
-      <div className="pilihan" style={{ gridTemplateColumns: `repeat(${kolom}, 1fr)` }}>
-        {opsi.map((o) => (
-          <label key={o.nilai}>
-            <input type="radio" name={nama} checked={o.nilai === nilai} disabled={o.mati} onChange={() => ubah(o.nilai)} />
-            {o.teks}
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }

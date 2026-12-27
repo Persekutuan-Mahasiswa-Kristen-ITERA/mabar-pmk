@@ -76,7 +76,7 @@ export function perintahMaster(
       const logika = room.fase === 'pengaturan' && room.game ? cari(room.game.id) : undefined;
       if (!logika || jumlahTersambung(room) < logika.minPemain) return room;
       const opsi = logika.opsiSchema.safeParse(aksi.opsi);
-      const state = opsi.success ? logika.init(opsi.data) : null;
+      const state = opsi.success ? logika.init(opsi.data, konteks(room, kini)) : null;
       return state === null ? room : jalankan(pasang(room, logika, state), cari, { jenis: 'detak' }, kini);
     }
     default: {
@@ -100,7 +100,13 @@ export function gamePublik(room: Room, cari: CariLogika, kini: number): StatePub
     tahap: logika.tahap(state),
     roundId: logika.roundId(state),
     data: logika.publicState(state, konteks(room, kini)),
+    punyaRahasia: Object.keys(logika.rahasia?.(state) ?? {}),
   };
+}
+
+export function rahasiaGame(room: Room, cari: CariLogika): { roundId: string; isi: Readonly<Record<string, unknown>> } | null {
+  const g = aktif(room, cari);
+  return g?.logika.rahasia ? { roundId: g.logika.roundId(g.state), isi: g.logika.rahasia(g.state) } : null;
 }
 
 /** Snapshot dari versi lama bisa tidak cocok lagi: kembali ke menu, pemain tetap ada. */

@@ -34,6 +34,7 @@ classDiagram
     +init(opsi)
     +reduce(state, kejadian, konteks)
     +publicState(state, konteks)
+    +rahasia(state) opsional
   }
   class KuisGame
   class TebakAngkaGame

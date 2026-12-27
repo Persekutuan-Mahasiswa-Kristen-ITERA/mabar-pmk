@@ -11,6 +11,8 @@ class Palsu implements Transport<PesanHost> {
   status!: (s: StatusSambungan) => void;
   constructor(readonly id: string) {}
   send = async (p: PesanHost) => void this.terkirim.push(p);
+  rahasia: { token: string; pesan: PesanHost }[] = [];
+  sendRahasia = async (token: string, pesan: PesanHost) => void this.rahasia.push({ token, pesan });
   onMessage = (cb: (m: unknown) => void) => ((this.pesan = cb), () => {});
   onHadir = (cb: (ids: ReadonlySet<string>) => void) => ((this.hadir = cb), () => {});
   onStatus = (cb: (s: StatusSambungan) => void) => ((this.status = cb), () => {});
@@ -20,7 +22,7 @@ class Palsu implements Transport<PesanHost> {
 let dibuka: Palsu[];
 let sesi: SesiHost;
 const kini = () => dibuka.at(-1)!;
-const join = (id: string, nama: string) => kini().pesan({ type: 'join', playerId: id, nama, avatar: 'leo' });
+const join = (id: string, nama: string) => kini().pesan({ type: 'join', playerId: id, nama, avatar: 'leo', token: `token-${id}` });
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -86,4 +88,30 @@ it('master yang pergi tepat setelah masuk tetap diganti sekitar 10 detik, bukan 
   expect(sesi.ambil().room.masterId).toBe('pemain-a');
   vi.advanceTimersByTime(3_000);
   expect(sesi.ambil().room.masterId).toBe('pemain-b');
+});
+
+it('kata rahasia lewat kanal pemilik saja dan tidak pernah ikut siaran umum', () => {
+  const ids = ['pemain-a', 'pemain-b', 'pemain-c', 'pemain-d'];
+  ids.forEach((id, i) => join(id, `N${i}`));
+  kini().hadir(new Set([kini().id, ...ids]));
+  const aksi = (a: object) => kini().pesan({ type: 'master', playerId: 'pemain-a', aksi: a });
+  aksi({ jenis: 'pilih', gameId: 'ngibul' });
+  aksi({ jenis: 'mulai', opsi: { jumlah: 1, waktu: 15 } });
+  vi.advanceTimersByTime(3000);
+  expect(kini().rahasia.map((r) => r.token).sort()).toEqual(ids.map((id) => `token-${id}`));
+  const kata = kini().rahasia.map((r) => (r.pesan as { data: { kata: string } }).data.kata);
+  const siaran = JSON.stringify(kini().terkirim);
+  for (const k of kata) expect(siaran).not.toContain(`"${k}"`);
+  expect(siaran).not.toContain('token-');
+
+  // HP yang masuk lagi mendapat katanya lagi, di kanal barunya.
+  kini().rahasia = [];
+  kini().pesan({ type: 'join', playerId: 'pemain-b', nama: 'N1', avatar: 'leo', token: 'token-baru' });
+  expect(kini().rahasia).toMatchObject([{ token: 'token-baru', pesan: { data: { kata: kata[1] } } }]);
+
+  // Tidak ada yang berubah selain sisa waktu: tidak perlu siaran.
+  vi.advanceTimersByTime(2000);
+  const awal = kini().terkirim.length;
+  vi.advanceTimersByTime(5000);
+  expect(kini().terkirim).toHaveLength(awal);
 });

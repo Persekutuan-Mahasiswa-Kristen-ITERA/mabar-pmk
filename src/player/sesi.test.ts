@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { PesanHp, StatePublik } from '../core/protokol';
+import type { PesanHost, PesanHp, StatePublik } from '../core/protokol';
 import type { StatusSambungan, Transport } from '../core/transport';
 import { SesiPemain } from './sesi';
 
@@ -12,6 +12,8 @@ class Palsu implements Transport<PesanHp> {
     if (gagalKirim) throw new Error('429');
     this.terkirim.push(p);
   };
+  rahasia: { token: string; pesan: PesanHost }[] = [];
+  sendRahasia = async (token: string, pesan: PesanHost) => void this.rahasia.push({ token, pesan });
   onMessage = (cb: (m: unknown) => void) => ((this.pesan = cb), () => {});
   onHadir = (cb: (ids: ReadonlySet<string>) => void) => ((this.hadir = cb), () => {});
   onStatus = (cb: (s: StatusSambungan) => void) => ((this.status = cb), () => {});
@@ -111,4 +113,24 @@ it('layar pergi: perintah dan jawaban ditolak di HP, pesannya hilang setelah pul
   await expect(sesi.input('r', {})).rejects.toThrow();
   kini().hadir(new Set(['host:h']));
   expect(sesi.ambil()).toMatchObject({ sambungan: 'ok', galat: null });
+});
+
+it('pesan rahasia yang tidak sampai diminta lagi', async () => {
+  await sambung();
+  jawab();
+  const { id, nama, avatar } = sesi.ambil().identitas;
+  const state: StatePublik = {
+    fase: 'main', kode: 'ABCD', masterId: id, pemain: [{ id, nama, avatar, skor: 0, tersambung: true }],
+    game: { fase: 'main', id: 'ngibul', tahap: 'ronde', roundId: 'r1', data: {}, punyaRahasia: [id] },
+  };
+  const join = () => kini().terkirim.filter((p) => p.type === 'join').length;
+  const awal = join();
+  kini().pesan({ type: 'state', state });
+  await vi.advanceTimersByTimeAsync(2600);
+  expect(join()).toBe(awal + 1);
+  kini().pesan({ type: 'secret', roundId: 'r1', data: { kata: 'kopi' } });
+  kini().pesan({ type: 'joined', playerIds: [id], state });
+  expect(sesi.ambil().rahasia).toEqual({ roundId: 'r1', data: { kata: 'kopi' } });
+  await vi.advanceTimersByTimeAsync(10_000);
+  expect(join()).toBe(awal + 1);
 });

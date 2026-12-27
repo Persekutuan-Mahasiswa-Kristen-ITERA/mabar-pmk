@@ -9,6 +9,7 @@ import { Pendengar } from './pendengar';
 export class TransportAntarTab implements Transport<PesanHost | PesanHp> {
   private masuk: BroadcastChannel;
   private keluar: BroadcastChannel;
+  private rahasia: BroadcastChannel | null = null;
   private pesan = new Pendengar<unknown>();
   private hadir = new Pendengar<ReadonlySet<string>>();
   private status = new Pendengar<StatusSambungan>();
@@ -17,11 +18,15 @@ export class TransportAntarTab implements Transport<PesanHost | PesanHp> {
   private jeda: ReturnType<typeof setInterval>;
   private terakhir: string | null = null;
 
-  constructor(opsi: OpsiTransport) {
+  constructor(private opsi: OpsiTransport) {
     const nama = (arah: string) => `room:${opsi.kode}:${arah}`;
     this.masuk = new BroadcastChannel(nama(opsi.peran === 'host' ? 'input' : 'state'));
     this.keluar = new BroadcastChannel(nama(opsi.peran === 'host' ? 'state' : 'input'));
     this.masuk.onmessage = (e) => this.pesan.panggil(e.data);
+    if (opsi.token) {
+      this.rahasia = new BroadcastChannel(nama(`p:${opsi.token}`));
+      this.rahasia.onmessage = (e) => this.pesan.panggil(e.data);
+    }
 
     const awalan = nama('hadir:');
     const tahan = new Promise<void>((r) => (this.selesai = r));
@@ -44,6 +49,11 @@ export class TransportAntarTab implements Transport<PesanHost | PesanHp> {
   async send(pesan: PesanHost | PesanHp) {
     this.keluar.postMessage(pesan);
   }
+  async sendRahasia(token: string, pesan: PesanHost) {
+    const kanal = new BroadcastChannel(`room:${this.opsi.kode}:p:${token}`);
+    kanal.postMessage(pesan);
+    kanal.close();
+  }
   onMessage(cb: (mentah: unknown) => void) {
     return this.pesan.tambah(cb);
   }
@@ -61,6 +71,7 @@ export class TransportAntarTab implements Transport<PesanHost | PesanHp> {
     this.hadir.kosongkan();
     this.status.kosongkan();
     this.masuk.close();
+    this.rahasia?.close();
     this.keluar.close();
   }
 }

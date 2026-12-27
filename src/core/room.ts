@@ -19,6 +19,8 @@ export const Room = z.object({
       bergabungPada: z.number(),
       /** null berarti tersambung. */
       terputusSejak: z.number().nullable(),
+      /** Nama kanal rahasianya. Jangan ikut `statePublik`. */
+      token: z.string(),
     }),
   ),
   diblokir: z.array(z.string()),
@@ -50,7 +52,7 @@ export function gabung(room: Room, pesan: Join, kini: number): { room: Room } | 
     return {
       room: {
         ...room,
-        pemain: room.pemain.map((p) => (p.id === pesan.playerId ? { ...p, terputusSejak: null } : p)),
+        pemain: room.pemain.map((p) => (p.id === pesan.playerId ? { ...p, terputusSejak: null, token: pesan.token } : p)),
       },
     };
   }
@@ -67,7 +69,7 @@ export function gabung(room: Room, pesan: Join, kini: number): { room: Room } | 
       masterId: room.masterId ?? pesan.playerId,
       pemain: [
         ...room.pemain,
-        { id: pesan.playerId, nama, avatar: pesan.avatar, skor: 0, bergabungPada: kini, terputusSejak: null },
+        { id: pesan.playerId, nama, avatar: pesan.avatar, skor: 0, bergabungPada: kini, terputusSejak: null, token: pesan.token },
       ],
     },
   };

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PesanHp } from './protokol';
 import { alihkanMaster, buatRoom, catatKehadiran, gabung, keluarkan, statePublik, type Room } from './room';
 
-const join = (id: string, nama: string) => ({ type: 'join' as const, playerId: id, nama, avatar: 'leo' as const });
+const join = (id: string, nama: string) => ({ type: 'join' as const, playerId: id, nama, avatar: 'leo' as const, token: `token-${id}` });
 const masuk = (room: Room, id: string, nama: string, kini = 0): Room => {
   const h = gabung(room, join(id, nama), kini);
   if ('tolak' in h) throw new Error(h.tolak);
@@ -80,7 +80,7 @@ it('state publik tidak memuat daftar blokir', () => {
 });
 
 it('pesan rusak ditolak skema', () => {
-  for (const p of [null, 'x', {}, { type: 'join', playerId: 'pendek', nama: 'A', avatar: 'leo' },
+  for (const p of [null, 'x', {}, { type: 'join', playerId: 'pendek', nama: 'A', avatar: 'leo', token: 'token-abc' },
     { type: 'join', playerId: '12345678', nama: 'A', avatar: 'setan' },
     { type: 'master', playerId: '12345678', aksi: { jenis: 'hapus' } }]) {
     expect(PesanHp.safeParse(p).success).toBe(false);

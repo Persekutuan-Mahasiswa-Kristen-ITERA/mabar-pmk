@@ -17,6 +17,7 @@ export type Identitas = z.infer<typeof Identitas>;
 const TUNGGU_SERVER = 10_000;
 const TUNGGU_BALASAN = 5_000;
 const JEDA_COBA_MAKS = 15_000;
+const TUNGGU_RAHASIA = 2_500;
 const storage = () => localStorage;
 
 /** Khusus dev: `?p=2` memberi identitas lain, supaya beberapa tab bisa jadi beberapa pemain. */
@@ -31,6 +32,7 @@ export interface StatePemain {
   tolak: Exclude<AlasanTolak, 'dikeluarkan'> | null;
   galat: string | null;
   room: StatePublik | null;
+  rahasia: { roundId: string; data: unknown } | null;
   /** Setelah masuk: apakah HP ini dan layar sama-sama tersambung. */
   sambungan: 'ok' | 'hp-putus' | 'layar-putus';
 }
@@ -46,6 +48,9 @@ export class SesiPemain extends Toko<StatePemain> {
   private dijawab = false;
   private batas: ReturnType<typeof setTimeout> | undefined;
   private kunci = kunciIdentitas();
+  /** Cukup baru tiap halaman dibuka: host memakai yang terakhir dikirim. */
+  private token = buatId();
+  private tagih: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     readonly kode: string,
@@ -57,6 +62,7 @@ export class SesiPemain extends Toko<StatePemain> {
       tolak: null,
       galat: null,
       room: null,
+      rahasia: null,
       sambungan: 'ok',
     });
   }
@@ -82,7 +88,7 @@ export class SesiPemain extends Toko<StatePemain> {
     this.putuskan();
     if (this.ambil().tahap !== 'masuk') this.ubah({ tahap: 'menghubungkan', tolak: null, galat: null });
     try {
-      this.transport = this.buka({ peran: 'hp', kode: this.kode, id: this.ambil().identitas.id });
+      this.transport = this.buka({ peran: 'hp', kode: this.kode, id: this.ambil().identitas.id, token: this.token });
     } catch (e) {
       this.ubah({ tahap: 'server-gagal', galat: e instanceof Error ? e.message : String(e) });
       return;
@@ -132,6 +138,8 @@ export class SesiPemain extends Toko<StatePemain> {
 
   private putuskan() {
     clearTimeout(this.batas);
+    clearTimeout(this.tagih);
+    this.tagih = undefined;
     this.tersambung = false;
     this.adaLayar = null;
     this.transport?.close();
@@ -152,7 +160,7 @@ export class SesiPemain extends Toko<StatePemain> {
     this.dijawab = false;
     let terkirim = true;
     try {
-      await transport?.send({ type: 'join', playerId: id, nama, avatar });
+      await transport?.send({ type: 'join', playerId: id, nama, avatar, token: this.token });
     } catch {
       terkirim = false;
     }
@@ -186,6 +194,20 @@ export class SesiPemain extends Toko<StatePemain> {
     this.batas = setTimeout(this.sambungkan, jeda);
   }
 
+  /** Pesan rahasia bisa hilang di jalan. `join` ulang membuat host mengirimnya lagi. */
+  private tagihRahasia() {
+    const kurang = () => {
+      const { room, rahasia, identitas } = this.ambil();
+      const game = room?.game;
+      return game?.fase === 'main' && game.tahap === 'ronde' && game.punyaRahasia.includes(identitas.id) && rahasia?.roundId !== game.roundId;
+    };
+    if (this.tagih !== undefined || !kurang()) return;
+    this.tagih = setTimeout(() => {
+      this.tagih = undefined;
+      if (kurang()) void this.kirimJoin();
+    }, TUNGGU_RAHASIA);
+  }
+
   private terima = (mentah: unknown) => {
     const hasil = PesanHost.safeParse(mentah);
     if (!hasil.success) return;
@@ -200,6 +222,11 @@ export class SesiPemain extends Toko<StatePemain> {
       return;
     }
 
+    if (pesan.type === 'secret') {
+      this.ubah({ rahasia: { roundId: pesan.roundId, data: pesan.data } });
+      return;
+    }
+
     const saya = pesan.state.pemain.find((p) => p.id === identitas.id);
     if (pesan.type === 'joined' && pesan.playerIds.includes(identitas.id) && saya) {
       clearTimeout(this.batas);
@@ -208,10 +235,12 @@ export class SesiPemain extends Toko<StatePemain> {
       const baru = { ...identitas, nama: saya.nama, avatar: saya.avatar, kode: this.kode };
       simpan(storage, this.kunci, baru);
       this.ubah({ tahap: 'masuk', identitas: baru, room: pesan.state, sambungan: 'ok', tolak: null, galat: null });
+      this.tagihRahasia();
       return;
     }
     if (tahap !== 'masuk') return;
     this.ubah({ room: pesan.state });
+    this.tagihRahasia();
     // Host tidak mengenal kita lagi (misalnya room dibuat ulang): minta masuk lagi.
     if (!saya) void this.kirimJoin();
   };

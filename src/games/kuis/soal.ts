@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { Jenjang, Kelompok } from './kategori';
+import { acakDaftar, normalkan } from '../alat';
 import type { Jawaban, SoalPublik } from './tipe';
 
 const dasar = {
@@ -26,15 +27,6 @@ export type Soal = z.infer<typeof Soal>;
 /** `urutan[posisi tampil]` = nomor asli opsi. Dipakai untuk menerjemahkan jawaban HP. */
 export const SoalTampil = z.object({ soal: Soal, urutan: z.array(z.number()) });
 export type SoalTampil = z.infer<typeof SoalTampil>;
-
-export function acakDaftar<T>(daftar: readonly T[], acak: () => number): T[] {
-  const hasil = [...daftar];
-  for (let i = hasil.length - 1; i > 0; i--) {
-    const j = Math.floor(acak() * (i + 1));
-    [hasil[i], hasil[j]] = [hasil[j]!, hasil[i]!];
-  }
-  return hasil;
-}
 
 const teksOpsi = (soal: Soal): string[] => {
   if (soal.tipe === 'urutkan') return soal.item;
@@ -74,9 +66,6 @@ export function teksKunci(soal: Soal): string {
   }
 }
 
-export const normalkan = (teks: string) =>
-  teks.normalize('NFKC').toLowerCase().replace(/[\p{P}\p{S}\p{C}]/gu, '').replace(/\s+/g, ' ').trim();
-
 /** Ketepatan 0–1. Jawaban yang bentuknya tidak cocok dengan soal bernilai null (ditolak). */
 export function nilai({ soal, urutan }: SoalTampil, jawaban: Jawaban): number | null {
   if (jawaban.tipe !== soal.tipe) return null;
@@ -99,9 +88,4 @@ export function nilai({ soal, urutan }: SoalTampil, jawaban: Jawaban): number | 
   }
   const benar = asli.filter((n) => soal.kunci.includes(n!)).length;
   return Math.max(0, (benar - (asli.length - benar)) / soal.kunci.length);
-}
-
-export function hitungPoin(ketepatan: number, sisa: number, durasi: number): number {
-  const bonus = ketepatan === 1 ? (500 * Math.min(Math.max(sisa, 0), durasi)) / durasi : 0;
-  return Math.round(500 * ketepatan + bonus);
 }

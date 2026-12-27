@@ -1,0 +1,51 @@
+import type { CSSProperties } from 'react';
+import { peringkat } from '../core/room';
+import { Avatar } from '../ui';
+import type { PropsHost } from './tipe';
+import { pakaiSisa } from './waktu';
+
+/** Bagian layar laptop yang dipakai beberapa game. */
+
+type Pemain = PropsHost<unknown>['pemain'];
+
+export const ukuran = (teks: string) => (teks.length <= 50 ? 'pendek' : teks.length <= 90 ? 'sedang' : 'panjang');
+
+/** `mulaiPada` 0 berarti belum mulai. */
+export function Timer({ kunci, mulaiPada, durasi }: { kunci: string; mulaiPada: number; durasi: number }) {
+  const sisa = pakaiSisa(kunci, mulaiPada ? mulaiPada + durasi - Date.now() : durasi, true);
+  const detik = Math.ceil(sisa / 1000);
+  return (
+    <div className={`timer ${detik <= 5 ? 'genting' : ''}`} role="timer" aria-label={`Sisa ${detik} detik`}>
+      <svg viewBox="0 0 100 100" aria-hidden>
+        <circle cx="50" cy="50" r="44" className="timer-rel" />
+        <circle cx="50" cy="50" r="44" className="timer-sisa" pathLength={1} style={{ strokeDashoffset: 1 - sisa / durasi } as CSSProperties} />
+      </svg>
+      <span>{detik}</span>
+    </div>
+  );
+}
+
+/** "3 dari 5": pemain terputus yang belum mengirim tidak ikut dihitung. */
+export function hitungSudah(pemain: Pemain, sudah: (id: string) => boolean): string {
+  const kirim = pemain.filter((p) => sudah(p.id)).length;
+  return `${kirim} dari ${pemain.filter((p) => p.terputusSejak === null || sudah(p.id)).length}`;
+}
+
+export function Papan({ pemain, tambah }: { pemain: Pemain; tambah(id: string): number | undefined }) {
+  return (
+    <div className="papan">
+      <h3>Peringkat</h3>
+      <ol>
+        {peringkat(pemain).slice(0, 5).map((p) => (
+          <li key={p.id} className={p.posisi === 1 && p.skor > 0 ? 'teratas' : ''}>
+            <b>{p.posisi}</b>
+            <Avatar id={p.avatar} />
+            <span className="nama">{p.nama}</span>
+            {(tambah(p.id) ?? 0) > 0 && <span className="tambah">+{tambah(p.id)}</span>}
+            <strong>{p.skor}</strong>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}

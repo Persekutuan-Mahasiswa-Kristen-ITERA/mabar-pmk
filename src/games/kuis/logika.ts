@@ -1,13 +1,11 @@
 import { z } from 'zod';
 import { buatId } from '../../core/kode';
+import { acakDaftar, hitungPoin, TENGGANG_JARINGAN } from '../alat';
 import type { LogikaGame } from '../tipe';
 import { BANK, hitungTersedia } from './bank';
 import { kunciKategori, namaKategori } from './kategori';
-import { acakDaftar, hitungPoin, nilai, publikkan, siapkan, SoalTampil, teksKunci, type Soal } from './soal';
+import { nilai, publikkan, siapkan, SoalTampil, teksKunci, type Soal } from './soal';
 import { Jawaban, OpsiKuis, type KuisPublik } from './tipe';
-
-/** Jawaban yang dikirim di detik terakhir masih punya waktu menempuh jaringan. */
-export const TENGGANG_JARINGAN = 800;
 
 const StateKuis = z.object({
   sesi: z.string(),

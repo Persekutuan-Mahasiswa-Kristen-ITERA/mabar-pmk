@@ -1,13 +1,10 @@
-import { useEffect, useState } from 'react';
-import { peringkat } from '../../core/room';
-import { Galat, IkonBenar, IkonSalah } from '../../ui';
+import { useState } from 'react';
+import { IkonBenar, IkonSalah } from '../../ui';
+import { BelumTerkirim, Kepala, pakaiKirim, SkorSaya, Terkirim, WaktuHabis } from '../Hp';
 import type { PropsPemain } from '../tipe';
 import { pakaiSisa } from '../waktu';
 import { Bentuk, HURUF } from './Bentuk';
 import { KuisPublik, type Jawaban, type SoalPublik } from './tipe';
-
-/** Kalau layar belum mengakui jawaban selama ini, pemain boleh mengirim ulang. */
-const TUNGGU_BUKTI = 4_000;
 
 export function KuisPlayer(props: PropsPemain) {
   const hasil = KuisPublik.safeParse(props.data);
@@ -20,49 +17,24 @@ export function KuisPlayer(props: PropsPemain) {
 type Props = PropsPemain & { kuis: KuisPublik };
 
 function Ronde({ kuis, roundId, saya, kirim }: Props) {
-  const [status, setStatus] = useState<'pilih' | 'mengirim' | 'gagal'>('pilih');
-  const sisa = pakaiSisa(roundId, kuis.sisa, true);
-  const detik = Math.ceil(sisa / 1000);
-
-  const jawab = async (jawaban: Jawaban) => {
-    if (status === 'mengirim') return;
-    setStatus('mengirim');
-    try {
-      await kirim(jawaban);
-    } catch {
-      setStatus('gagal');
-    }
-  };
-
-  useEffect(() => {
-    if (status !== 'mengirim') return;
-    const t = setTimeout(() => setStatus('gagal'), TUNGGU_BUKTI);
-    return () => clearTimeout(t);
-  }, [status]);
-
+  const detik = Math.ceil(pakaiSisa(roundId, kuis.sisa, true) / 1000);
   // Hanya layar yang tahu jawaban sudah diterima.
   const sudah = kuis.sudah.includes(saya);
+  const { mengirim, gagal, kirimkan } = pakaiKirim(kirim, sudah);
+  const jawab = (jawaban: Jawaban) => void kirimkan(jawaban);
+
   return (
     <>
-      <p className="kuis-kepala">
-        <span role="status">{!sudah && status === 'mengirim' ? 'Mengirim…' : `Soal ${kuis.nomor}/${kuis.total}`}</span>
-        <strong role="timer" aria-label={`Sisa ${detik} detik`} className={detik <= 5 ? 'genting' : ''}>{detik}</strong>
-      </p>
+      <Kepala mengirim={mengirim} detik={detik}>Soal {kuis.nomor}/{kuis.total}</Kepala>
       {sudah ? (
-        <section className="status-besar" role="status">
-          <IkonBenar />
-          <h1>Terkirim</h1>
-          <p>Tunggu yang lain, lihat layar.</p>
-        </section>
-      ) : detik === 0 && status !== 'mengirim' ? (
-        <section className="status-besar" role="status">
-          <h1>Waktu habis</h1>
-        </section>
+        <Terkirim />
+      ) : detik === 0 && !mengirim ? (
+        <WaktuHabis />
       ) : (
         <>
           <h1 className="pertanyaan">{kuis.soal.pertanyaan}</h1>
-          {status === 'gagal' && <Galat>Belum terkirim. Coba kirim lagi.</Galat>}
-          <Jawab soal={kuis.soal} jawab={jawab} mati={status === 'mengirim'} />
+          {gagal && <BelumTerkirim />}
+          <Jawab soal={kuis.soal} jawab={jawab} mati={mengirim} />
         </>
       )}
     </>
@@ -166,7 +138,6 @@ function Isian({ jawab, mati }: { jawab(j: Jawaban): void; mati: boolean }) {
 
 function Hasil({ kuis, saya, pemain }: Props) {
   const nilai = kuis.hasil[saya];
-  const aku = peringkat(pemain).find((p) => p.id === saya);
   const [kelas, judul] = !nilai
     ? ['kosong', 'Tidak menjawab']
     : nilai.ketepatan === 1
@@ -180,7 +151,7 @@ function Hasil({ kuis, saya, pemain }: Props) {
       <h1>{judul}</h1>
       <p className="poin">+{nilai?.poin ?? 0}</p>
       <p>Jawaban: <strong>{kuis.kunci}</strong></p>
-      {aku && <p>Skor {aku.skor}, peringkat {aku.posisi} dari {pemain.length}</p>}
+      <SkorSaya pemain={pemain} saya={saya} />
     </section>
   );
 }

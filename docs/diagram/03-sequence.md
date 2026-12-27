@@ -32,4 +32,18 @@ sequenceDiagram
   H->>H: hitung poin
   H-->>P: state(kunci, poin, peringkat)
 ```
+## Kata rahasia (Gambar dan Tebak, Siapa Ngibul?)
+```mermaid
+sequenceDiagram
+  actor P as Pemain
+  participant H as Host
+  P->>H: join(..., token acak)
+  Note over P,H: P mendengarkan kanal p:{token}
+  H-->>P: state(soal tanpa kata, punyaRahasia)
+  H->>P: secret(roundId, kata) lewat kanal p:{token}
+  opt secret tidak sampai dalam 2,5 detik
+    P->>H: join(token)
+    H->>P: secret(roundId, kata)
+  end
+```
 Pesan antara HP dan Host selalu melewati Supabase Realtime.

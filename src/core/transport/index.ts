@@ -7,6 +7,8 @@ export type StatusSambungan = 'tersambung' | 'putus';
 /** `Kirim` adalah pesan milik sisi ini; yang diterima masih mentah dan wajib divalidasi. */
 export interface Transport<Kirim> {
   send(pesan: Kirim): Promise<void>;
+  /** Host ke satu pemain saja. */
+  sendRahasia(token: string, pesan: PesanHost): Promise<void>;
   onMessage(cb: (mentah: unknown) => void): () => void;
   /** Daftar id yang sedang hadir. Id host diawali `host:`. */
   onHadir(cb: (ids: ReadonlySet<string>) => void): () => void;
@@ -18,6 +20,8 @@ export interface OpsiTransport {
   peran: 'host' | 'hp';
   kode: string;
   id: string;
+  /** HP mendengarkan kanal rahasia dengan nama ini. */
+  token?: string;
 }
 
 export const AWALAN_HOST = 'host:';

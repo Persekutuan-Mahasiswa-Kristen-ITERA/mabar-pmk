@@ -12,7 +12,7 @@ export class TransportSupabase implements Transport<PesanHost | PesanHp> {
   private pesan = new Pendengar<unknown>();
   private hadir = new Pendengar<ReadonlySet<string>>();
   private status = new Pendengar<StatusSambungan>();
-  private siap = { input: false, state: false };
+  private siap = { input: false, state: false, rahasia: true };
   private ditutup = false;
 
   constructor(
@@ -46,18 +46,29 @@ export class TransportSupabase implements Transport<PesanHost | PesanHp> {
       this.dengar(this.kanalState);
     }
     this.pantau('state', this.kanalState);
+    if (opsi.token) {
+      // Baru dianggap tersambung kalau kanal rahasia siap, supaya balasan `join` tidak terlewat.
+      this.siap.rahasia = false;
+      const kanal = this.kanalRahasia(opsi.token);
+      this.dengar(kanal);
+      this.pantau('rahasia', kanal);
+    }
+  }
+
+  private kanalRahasia(token: string) {
+    return this.klien.channel(`room:${this.opsi.kode}:p:${token}`);
   }
 
   private dengar(kanal: RealtimeChannel) {
     kanal.on('broadcast', { event: EVENT }, ({ payload }) => this.pesan.panggil(payload));
   }
 
-  private pantau(nama: 'input' | 'state', kanal: RealtimeChannel) {
+  private pantau(nama: 'input' | 'state' | 'rahasia', kanal: RealtimeChannel) {
     kanal.subscribe((status) => {
       if (this.ditutup) return;
       this.siap[nama] = status === 'SUBSCRIBED';
       if (nama === 'state' && status === 'SUBSCRIBED') void kanal.track({});
-      this.status.panggil(this.siap.input && this.siap.state ? 'tersambung' : 'putus');
+      this.status.panggil(this.siap.input && this.siap.state && this.siap.rahasia ? 'tersambung' : 'putus');
     });
   }
 
@@ -67,6 +78,12 @@ export class TransportSupabase implements Transport<PesanHost | PesanHp> {
       return;
     }
     const hasil = await this.kanalInput.httpSend(EVENT, pesan, { timeout: 5000 });
+    if (!hasil.success) throw new Error(hasil.error);
+  }
+
+  async sendRahasia(token: string, pesan: PesanHost) {
+    // Host tidak ikut subscribe: cukup sekali kirim lewat REST.
+    const hasil = await this.kanalRahasia(token).httpSend(EVENT, pesan, { timeout: 5000 });
     if (!hasil.success) throw new Error(hasil.error);
   }
 

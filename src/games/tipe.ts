@@ -28,14 +28,19 @@ export interface LogikaGame<S = unknown, I = unknown, O = unknown> {
   /** Data umum untuk halaman pengaturan di HP master. */
   infoPengaturan(): unknown;
   /** null kalau pengaturannya tidak bisa dimainkan. */
-  init(opsi: O): S | null;
+  init(opsi: O, konteks: Konteks): S | null;
   /** Mengembalikan objek yang sama kalau tidak ada yang berubah. */
   reduce(state: S, kejadian: Kejadian<I>, konteks: Konteks): S;
   tahap(state: S): Tahap;
   roundId(state: S): string;
   skor(state: S): Readonly<Record<string, number>>;
-  /** Dibaca semua HP: jangan pernah memuat kunci atau rahasia sebelum ronde selesai. */
+  /** Sisa waktu diberi nama `sisa`: perubahannya saja tidak memicu siaran.
+   * Dibaca semua HP: jangan pernah memuat kunci atau rahasia sebelum ronde selesai. */
   publicState(state: S, konteks: Konteks): unknown;
+  /** Isi pesan rahasia per pemain, dikirim saat ronde dibuka dan saat pemain masuk lagi. */
+  rahasia?(state: S): Readonly<Record<string, unknown>>;
+  /** Langkah di dalam satu ronde yang harus langsung terasa di HP, misalnya ganti giliran. */
+  langkah?(state: S): string;
 }
 
 export interface PropsHost<S> {
@@ -51,10 +56,14 @@ export interface PropsPengaturan {
 
 export interface PropsPemain {
   data: unknown;
+  /** Isi pesan rahasia ronde ini, null kalau tidak ada atau belum sampai. */
+  rahasia: unknown;
   tahap: Tahap;
   roundId: string;
   saya: string;
   pemain: StatePublik['pemain'];
+  /** HP dan layar sama-sama tersambung. */
+  tersambung: boolean;
   /** Menolak (reject) kalau tidak terkirim. Sukses belum berarti diterima layar: tunggu buktinya di `data`. */
   kirim(input: unknown): Promise<void>;
 }

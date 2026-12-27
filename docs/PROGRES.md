@@ -6,12 +6,28 @@ Diperbarui 28 Desember 2026.
 | 0 Setup, deploy kosong | Selesai: https://mabar-pmk.vercel.app |
 | 1 Room, join, lobby, master, reconnect | Kode selesai dan lolos di Supabase, **menunggu uji 3 HP asli** |
 | 2a Adu Kuis | Selesai dan lolos di Supabase, **menunggu uji HP asli** |
-| 2b Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | Belum |
+| 2b Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | Selesai dan lolos di Supabase, **menunggu uji HP asli** |
 | 3 Sprite, suara, Balap Bahtera | Belum |
 | 4 Game joystick | Belum (pilih server dulu, PRD bagian 6) |
 
 ## Tampilan
 Gaya futuristik (28 Desember 2026) dengan warna dan logo brand kit PMK ITERA; font Oxanium dan Exo 2. Aturannya ada di skill `ui-layar-dan-hp`. Avatar emoji menunggu karakter asli di Tahap 3.
+
+## Tahap 2b
+**Jadi:** Tebak Angka (40 pertanyaan), Gambar dan Tebak (80 kata), Siapa Ngibul? (45 pasangan kata), dan kanal rahasia per pemain. Aturan poin ada di skill `modul-game`.
+
+**Keputusan**
+- PRD tidak merinci aturan ketiga game, jadi ini pilihan kami: poin, jumlah ronde, waktu, dan sumber angka (pertanyaan pengetahuan, bukan angka acak).
+- `core/` berubah: `join` membawa token kanal rahasia, ada pesan `secret`, dan `Transport.sendRahasia`. Ini fondasi yang memang dirancang di skill `realtime-room`, bukan khusus satu game.
+- Petunjuk di Siapa Ngibul? diucapkan, tidak diketik. Pemain yang masuk di tengah ronde ikut mulai ronde berikutnya.
+- Goresan hanya tampil di laptop. Kalau penggambar pergi lebih dari 8 detik, gilirannya selesai.
+- Tebakan yang memuat jawaban ("gambar ular") tampil di laptop sebagai "hampir benar!".
+
+**Hasil uji:** 77 test dan build lolos. `qa-tester` menemukan 9 hal, 8 diperbaiki dan diuji ulang. Di Supabase asli, 30 HP simulasi menerima kata rahasia dalam 0,9 detik dan 29 tebakan serentak masuk semua.
+
+**Dibiarkan:** Siapa Ngibul? tetap berjalan sampai waktu habis kalau pemain berkurang di bawah minimal; master bisa menekan Akhiri. PRD belum mengatur ini.
+
+**Belum:** uji di HP asli (papan ketik, sentuhan, layar mati), dan pemeriksaan pertanyaan Alkitab di Tebak Angka ke teks TB oleh manusia.
 
 ## Tahap 2a
 **Jadi:** master memilih game dan mengatur kuis (kelompok, jenjang, kategori, jumlah soal, waktu); lima tipe jawaban; poin dengan bonus cepat; hasil dan peringkat tiap soal; podium; lewati, lanjut, akhiri, kembali ke menu; tombol layar penuh; 260 soal (26 sub-kategori, masing-masing 10).

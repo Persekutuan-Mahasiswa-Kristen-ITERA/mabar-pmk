@@ -2,13 +2,12 @@ import { useEffect, useState } from 'react';
 import type { StatePublik } from '../core/protokol';
 import { peringkat } from '../core/room';
 import { infoGame } from '../games/daftar';
+import { JEDA_KETUK } from '../games/Hp';
 import { GAME_HP } from '../games/player';
 import { Avatar, Galat, IkonMahkota, Pita } from '../ui';
 import { Lobby } from './Lobby';
 import type { SesiPemain, StatePemain } from './sesi';
 
-/** Ketukan sesaat setelah tombol berganti dianggap sisa ketukan ganda. */
-const JEDA_KETUK = 700;
 /** Layar yang tidak kembali selama ini mungkin sudah ditutup. */
 const TUNGGU_LAYAR = 20_000;
 
@@ -16,7 +15,7 @@ type Main = Extract<NonNullable<StatePublik['game']>, { fase: 'main' }>;
 
 /** Isi HP setelah masuk: lobby, pengaturan, atau game. Kendali master berlaku untuk semua game. */
 export function RuangMain({ sesi, state }: { sesi: SesiPemain; state: StatePemain }) {
-  const { room, identitas, sambungan } = state;
+  const { room, identitas, sambungan, rahasia } = state;
   if (!room) return null;
   const master = room.masterId === identitas.id;
   const game = room.game;
@@ -32,8 +31,8 @@ export function RuangMain({ sesi, state }: { sesi: SesiPemain; state: StatePemai
             <Akhir room={room} saya={identitas.id} />
           ) : (
             <modul.PlayerView
-              data={game.data} tahap={game.tahap} roundId={game.roundId} saya={identitas.id} pemain={room.pemain}
-              kirim={(input) => sesi.input(game.roundId, input)}
+              data={game.data} rahasia={rahasia?.roundId === game.roundId ? rahasia.data : null} tahap={game.tahap} roundId={game.roundId} saya={identitas.id} pemain={room.pemain}
+              tersambung={sambungan === 'ok'} kirim={(input) => sesi.input(game.roundId, input)}
             />
           )}
           {master
@@ -81,17 +80,17 @@ function Kendali({ sesi, game }: { sesi: SesiPemain; game: Main }) {
   const kirim = (jenis: 'lanjut' | 'lewati' | 'akhiri' | 'menu') =>
     ketuk(() => void sesi.perintah({ jenis, roundId: game.roundId }));
 
-  if (game.tahap === 'juara') return <button className="tombol" onClick={kirim('menu')}>Kembali ke menu game</button>;
+  if (game.tahap === 'juara') return <button className="tombol baru-muncul" onClick={kirim('menu')}>Kembali ke menu game</button>;
   if (yakin) {
     return (
-      <div className="kendali" role="group" aria-label="Akhiri game?">
+      <div key="yakin" className="kendali baru-muncul" role="group" aria-label="Akhiri game?">
         <button className="tombol bahaya" onClick={kirim('akhiri')}>Ya, akhiri</button>
         <button className="tombol kedua" onClick={ganti(false)}>Batal</button>
       </div>
     );
   }
   return (
-    <div className="kendali" role="group" aria-label="Kendali master">
+    <div key="biasa" className="kendali baru-muncul" role="group" aria-label="Kendali master">
       <button className="tombol kedua" onClick={ganti(true)}>Akhiri</button>
       {game.tahap === 'ronde'
         ? <button className="tombol kedua" onClick={kirim('lewati')}>Lewati</button>

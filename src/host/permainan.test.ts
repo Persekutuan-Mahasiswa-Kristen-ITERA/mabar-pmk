@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { AksiMaster } from '../core/protokol';
 import { buatRoom, catatKehadiran, gabung, peringkat, type Room } from '../core/room';
-import { buatLogikaKuis, TENGGANG_JARINGAN, type StateKuis } from '../games/kuis/logika';
+import { TENGGANG_JARINGAN } from '../games/alat';
+import { buatLogikaKuis, type StateKuis } from '../games/kuis/logika';
 import { Soal } from '../games/kuis/soal';
 import type { LogikaGame } from '../games/tipe';
 import { gamePublik, jalankan, periksaSnapshot, perintahMaster, TENGGANG_KEMBALI, terimaInput } from './permainan';
@@ -15,7 +16,7 @@ const opsi = { kelompok: 'umum', kategori: 'dunia', jumlah: 5, waktu: 10 };
 
 const lobby = () =>
   ['a', 'b'].reduce<Room>((r, id) => {
-    const h = gabung(r, { type: 'join', playerId: id, nama: id, avatar: 'leo' }, 0);
+    const h = gabung(r, { type: 'join', playerId: id, nama: id, avatar: 'leo', token: `token-${id}` }, 0);
     return 'room' in h ? h.room : r;
   }, buatRoom('ABCD'));
 type Perintah = Exclude<AksiMaster, { jenis: 'keluarkan' }>;

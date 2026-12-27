@@ -17,6 +17,7 @@ Game tidak memanggil Supabase langsung. Semua lewat:
 ```ts
 interface Transport<Kirim> {
   send(pesan: Kirim): Promise<void>;
+  sendRahasia(token: string, pesan: PesanHost): Promise<void>;  // host ke satu pemain
   onMessage(cb: (mentah: unknown) => void): () => void;  // belum divalidasi
   onHadir(cb: (ids: ReadonlySet<string>) => void): () => void;  // presence
   onStatus(cb: (status: 'tersambung' | 'putus') => void): () => void;
@@ -28,14 +29,14 @@ Dengan begitu game joystick nanti bisa memakai Socket.IO lokal tanpa mengubah ga
 ## Pesan
 | Arah | type | Isi |
 |---|---|---|
-| HP → host | `join` | playerId, nama, avatar |
+| HP → host | `join` | playerId, nama, avatar, token kanal rahasia |
 | HP → host | `input` | playerId, roundId, data |
 | HP → host | `master` | playerId, aksi: `pilih`, `batal`, `mulai`, `keluarkan`, dan `lanjut`/`lewati`/`akhiri`/`menu` yang membawa roundId supaya ketukan ganda tidak melompati ronde |
 | host → HP | `joined` / `rejected` | `joined` membawa state dan `playerIds` semua yang baru masuk (digabung, maksimal 1 siaran per detik); `rejected` membawa alasan |
 | host → HP | `state` | fase, master, pemain, game, data publik ronde |
-| host → HP | `secret` | per pemain, hanya untuk peran/kata rahasia |
+| host → HP | `secret` | roundId, data; per pemain, hanya untuk peran/kata rahasia |
 
-Untuk `secret`, pakai channel per pemain `room:{KODE}:p:{token}` dengan token acak panjang.
+Untuk `secret`, pakai channel per pemain `room:{KODE}:p:{token}` dengan token acak panjang. HP membuat token baru tiap halaman dibuka dan mengirimnya di `join`; token tidak boleh ikut `state`. Isi rahasia dikirim saat ronde dibuka dan tiap `join`. HP yang tercatat di `punyaRahasia` tapi belum menerimanya dalam 2,5 detik mengirim `join` lagi.
 
 ## Aturan
 - HP mengirim lewat `httpSend` (REST) tanpa subscribe kanal input. Kalau subscribe, semua HP ikut menerima jawaban.
@@ -51,4 +52,4 @@ Untuk `secret`, pakai channel per pemain `room:{KODE}:p:{token}` dengan token ac
 - Tambahkan rewrite SPA di `vercel.json` supaya `/play/ABCD` tidak 404.
 
 ## Kuota (Free: 100 pesan/detik, dihitung per penerima)
-Kirim state hanya saat berubah. Hitung mundur dijalankan di HP dari sisa waktu, bukan dikirim tiap detik.
+Kirim state hanya saat berubah (selain `sisa`). Hitung mundur dijalankan di HP dari sisa waktu, bukan dikirim tiap detik.
