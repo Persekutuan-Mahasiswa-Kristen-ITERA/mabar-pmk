@@ -46,7 +46,7 @@ export const buatPengaturan = (nama: string, cara: string, jumlah: Isian, waktu:
         <h1>{nama}</h1>
         <p>{cara}</p>
         <Pilihan judul={jumlah.judul} nama="jumlah" nilai={n} ubah={setN} opsi={opsi(jumlah)} kolom={jumlah.pilihan.length} />
-        <Pilihan judul={waktu.judul} nama="waktu" nilai={w} ubah={setW} opsi={opsi(waktu)} kolom={waktu.pilihan.length} />
+        {waktu.pilihan.length > 1 && <Pilihan judul={waktu.judul} nama="waktu" nilai={w} ubah={setW} opsi={opsi(waktu)} kolom={waktu.pilihan.length} />}
         <div className="aksi-bawah">
           <button className="tombol">Mulai</button>
           <button type="button" className="tombol kedua" onClick={batal}>Batal</button>

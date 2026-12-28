@@ -7,7 +7,7 @@ description: >-
 # Aset visual
 
 ## Gaya
-Semi-realistis yang hangat: bentuk sederhana dan bulat, bahan nyata (kayu, batu pasir, kain, air), cahaya senja. Hindari campuran model kotak berwarna datar dengan tekstur foto.
+Anime: bentuk sederhana dan bulat, warna bertingkat tegas, garis tepi cokelat gelap, mata besar berkilau. Jangan memakai tekstur foto. Buatan sendiri diutamakan, karena paket luar jarang cocok.
 
 Siluet harus terbaca dari 5 meter. Karakter lebih terang daripada latarnya.
 
@@ -21,19 +21,19 @@ Siluet harus terbaca dari 5 meter. Karakter lebih terang daripada latarnya.
 - Langsung catat di `public/CREDITS.md`: berkas, nama aset, pembuat, tautan, lisensi, perubahan.
 
 ## Karakter
-Dombi, Pati, Iko, Leo, Uta, Kedo, buatan sendiri. Sumbernya skrip Blender di `scripts/3d/`, bukan berkas hasil yang diubah tangan. Ciri tiap karakter mengikuti skill `sprite-karakter`. Satu kerangka gerak: diam, jalan, dayung, senang, jatuh.
+Dombi, Pati, Iko, Leo, Uta, Kedo, buatan sendiri. Sumbernya `scripts/3d/buat-model.py`, bukan berkas hasil yang diubah tangan. Bentuk kulit disatukan dengan `lebur`, bagian yang bergerak (`badan`, `kepala`, `tanganKi`, `tanganKa`) dipisah. Ciri tiap karakter mengikuti skill `sprite-karakter`. Satu kerangka gerak: diam, jalan, dayung, senang, jatuh.
 
 ## Mengolah
 | Jenis | Bentuk akhir | Batas |
 |---|---|---|
-| Model utama | GLB terkompresi | 15 ribu segitiga, 500 KB |
+| Model utama | GLB, warna per bahan, tanpa tekstur | 9 ribu segitiga, 200 KB |
 | Benda kecil | GLB | 3 ribu segitiga |
 | Tekstur | WebP 1K, tanah maks. 2K | 400 KB per berkas |
 | Langit | HDR 1K untuk cahaya | 2 MB |
 | Suara | OGG/MP3 mono | 100 KB |
 | Thumbnail | WebP 640×360 | 40 KB |
 
-- Simpan di `public/3d/{game atau umum}/`. Unduhan pertama satu game maks. 12 MB.
+- Simpan di `public/3d/`. Unduhan pertama satu game maks. 12 MB.
 - Asal skala, titik pusat, dan arah hadap diperiksa di adegan game, bukan di penampil model.
 - Setelah menambah aset, ambil screenshot layar game dan lihat. Kalau tidak menyatu dengan yang lain, ganti.
 

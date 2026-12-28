@@ -4,7 +4,7 @@ export const DAFTAR_GAME = [
   { id: 'angka', nama: 'Tebak Angka', ringkas: 'Yang paling dekat menang.', minPemain: 2 },
   { id: 'gambar', nama: 'Gambar dan Tebak', ringkas: 'Satu menggambar, yang lain menebak.', minPemain: 3 },
   { id: 'ngibul', nama: 'Siapa Ngibul?', ringkas: 'Satu orang dapat kata yang berbeda.', minPemain: 4 },
-  { id: 'bahtera', nama: 'Balap Bahtera', ringkas: 'Ketuk secepat mungkin bersama timmu.', minPemain: 2 },
+  { id: 'bahtera', nama: 'Balap Bahtera', ringkas: 'Satu menyetir, yang lain mendayung.', minPemain: 2 },
   { id: 'manna', nama: 'Tangkap Manna', ringkas: 'Rebutan manna yang jatuh, pakai joystick.', minPemain: 2 },
   { id: 'sumo', nama: 'Sumo Bola', ringkas: 'Dorong yang lain keluar arena.', minPemain: 2 },
   { id: 'labirin', nama: 'Labirin Kompak', ringkas: 'Satu tim menggerakkan satu bola.', minPemain: 4 },

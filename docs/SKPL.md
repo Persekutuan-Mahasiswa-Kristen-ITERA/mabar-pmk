@@ -29,7 +29,7 @@ Aplikasi satu halaman di Vercel. Host dan HP bertukar pesan lewat Supabase Realt
 ### 2.3 Lingkungan operasi
 Browser modern di laptop (Ubuntu, Chrome/Firefox) dan HP Android/iOS. Membutuhkan internet.
 ### 2.4 Batasan
-- TypeScript, React, Vite, Supabase, Vercel; Phaser 4 untuk game 2D. Direncanakan pindah ke Three.js (`RENCANA-3D.md`).
+- TypeScript, React, Vite, Supabase, Vercel; Three.js untuk game 3D; Phaser 4 untuk game yang belum pindah (`RENCANA-3D.md`).
 - Supabase Free: 200 koneksi, 100 pesan per detik.
 - Versi pertama tanpa database; soal berupa berkas JSON.
 ### 2.5 Asumsi
@@ -62,7 +62,7 @@ Prioritas: W = wajib (MVP), P = penting (tahap 2), T = tambahan.
 | F-14 | Kembali ke menu game tanpa scan ulang | W | UC03 |
 | F-15 | Layar bisa membisukan suara dan layar penuh | P | UC11 |
 | F-16 | Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | P | UC06 |
-| F-17 | Game 2D berbasis Phaser (Balap Bahtera, joystick) | T | UC06 |
+| F-17 | Game arena: Balap Bahtera 3D (nakhoda menyetir, pendayung mengetuk, layar terbagi per tim) dan game joystick | T | UC06 |
 
 ## 5. Spesifikasi use case
 ### UC01 Buat Room

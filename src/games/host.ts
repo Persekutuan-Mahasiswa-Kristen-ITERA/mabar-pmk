@@ -22,7 +22,7 @@ export const GAME_HOST: Record<string, SisiHost> = {
   angka: { logika: logikaAngka, HostView: AngkaHost } as unknown as SisiHost,
   gambar: { logika: logikaGambar, HostView: GambarHost } as unknown as SisiHost,
   ngibul: { logika: logikaNgibul, HostView: NgibulHost } as unknown as SisiHost,
-  bahtera: { logika: logikaBahtera, HostView: BahteraHost, JuaraView: BahteraJuara, siapkan: siapkanBahtera } as unknown as SisiHost,
+  bahtera: { logika: logikaBahtera, HostView: BahteraHost, JuaraView: BahteraJuara, siapkan: siapkanBahtera, tigaD: true } as unknown as SisiHost,
   manna: { logika: logikaManna, HostView: MannaHost, siapkan: siapkanManna } as unknown as SisiHost,
   sumo: { logika: logikaSumo, HostView: SumoHost, siapkan: siapkanSumo } as unknown as SisiHost,
   labirin: { logika: logikaLabirin, HostView: LabirinHost, JuaraView: LabirinJuara, siapkan: siapkanLabirin } as unknown as SisiHost,

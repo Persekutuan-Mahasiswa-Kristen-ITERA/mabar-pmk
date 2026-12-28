@@ -1,78 +1,104 @@
 import { useEffect, useRef, useState } from 'react';
-import { Timer } from '../Layar';
+import { pakaiToko } from '../../core/toko';
+import { kualitasGambar } from '../../grafis/kualitas';
+import { Avatar } from '../../ui';
 import { HitungMundur, JuaraTim, UrutanTim } from '../LayarTim';
 import type { PropsHost } from '../tipe';
-import type { Arena, KeadaanArena } from './arena';
-import { JARAK_FINIS, WAKTU_BALAP, type StateBahtera } from './logika';
+import { pakaiSisaSampai } from '../waktu';
+import { Balapan, type Kabar } from './balapan';
+import { FINIS, MULAI, SAMPEL } from './lintasan';
+import type { StateBahtera } from './logika';
 import { TIM } from './tipe';
+import { WARNA_TIM } from './warna';
 
-type PropsState = Pick<PropsHost<StateBahtera>, 'state' | 'pemain'>;
+export { siapkanBahtera } from './balapan';
 
-const muatArena = () => import('./arena');
-/** Phaser cukup besar, jadi diunduh sejak master membuka pengaturan. */
-export const siapkanBahtera = () => void muatArena().catch(() => {});
+export function BahteraHost(props: PropsHost<StateBahtera>) {
+  const { state, pemain } = props;
+  const wadah = useRef<HTMLDivElement>(null);
+  const terkini = useRef(props);
+  useEffect(() => { terkini.current = props; });
+  const balapan = useRef<Balapan | null>(null);
+  const [kabar, setKabar] = useState<Kabar | null>(null);
+  const [gambar, setGambar] = useState<'memuat' | 'siap' | 'gagal'>('memuat');
+  const { kualitas } = pakaiToko(kualitasGambar);
 
-export function BahteraHost({ state, pemain }: PropsState) {
+  useEffect(() => {
+    const b = new Balapan(() => terkini.current, setKabar);
+    balapan.current = b;
+    return () => b.tutup();
+  }, []);
+  useEffect(() => {
+    let batal = false;
+    setGambar('memuat');
+    balapan.current!.pasangAdegan(wadah.current!, kualitas).then(() => !batal && setGambar('siap'), () => !batal && setGambar('gagal'));
+    return () => { batal = true; };
+  }, [kualitas]);
+
   const selesai = state.tahap === 'hasil';
+  const nama = (id: string) => pemain.find((p) => p.id === id);
   return (
-    <section className={`kuis balap ${selesai ? 'selesai' : ''}`}>
-      <p className="kuis-info">
-        <strong>Balapan {state.indeks + 1} dari {state.jumlah}</strong>
-        <span>{selesai ? 'Tunggu master melanjutkan.' : 'Ketuk HP secepat mungkin!'}</span>
-      </p>
-      <div className="balap-isi">
-        <div className="arena-bingkai">
-          <Lintasan state={state} pemain={pemain} />
-          {!selesai && state.langkah === 'siap' && <HitungMundur mulaiPada={state.mulaiPada} aba="Ketuk!" />}
+    <section className="adegan" data-tim={state.tim.length}>
+      <div ref={wadah} className="adegan-kanvas" role="img" aria-label={`Balapan ${state.tim.length} bahtera`} />
+      {gambar === 'memuat' && <p className="adegan-pesan" role="status">Menyiapkan sungai…</p>}
+      {gambar === 'gagal' && <p className="adegan-pesan gagal" role="alert">Gambar 3D tidak bisa tampil di laptop ini. Balapan tetap jalan, ikuti lewat peta.</p>}
+      <ul className="bilah-tim">
+        {state.tim.map((anggota, t) => {
+          const b = kabar?.bahtera[t];
+          const nakhoda = nama(state.nakhoda[t]!);
+          const pendayung = anggota.length - 1;
+          return (
+            <li key={t} className={`tim-${t}`}>
+              {!selesai && state.langkah !== 'siap' && b && <strong className="posisi" key={b.posisi} aria-label={`Posisi ${b.posisi}`}>{b.posisi}</strong>}
+              <div className="papan-tim">
+                <b>{TIM[t]!.nama}</b>
+                {nakhoda && <span className="nakhoda"><Avatar id={nakhoda.avatar} /> <span className="nama">{nakhoda.nama}</span></span>}
+                <span className="pendayung">{pendayung ? `${pendayung} pendayung` : 'berlayar sendiri'}</span>
+              </div>
+              {!selesai && b && (b.finis !== null
+                ? <p className="finis">Finis! {b.finis.toFixed(1).replace('.', ',')} detik</p>
+                : state.langkah !== 'siap' && <div className="tenaga" role="meter" aria-label="Tenaga" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(b.tenaga * 100)}><i style={{ transform: `scaleX(${b.tenaga})` }} /></div>)}
+            </li>
+          );
+        })}
+      </ul>
+      {!selesai && state.langkah !== 'siap' && <Peta kabar={kabar} />}
+      {!selesai && state.langkah === 'siap' && <HitungMundur mulaiPada={state.mulaiPada} aba="Dayung!" />}
+      {!selesai && state.langkah === 'akhir' && <SisaAkhir sampai={state.tutupPada} />}
+      {!selesai && <p className="nomor-balapan">Balapan {state.indeks + 1} dari {state.jumlah}</p>}
+      {!selesai && kabar?.tersendat && kualitas === 'tinggi' && (
+        <p className="tawar-rendah" role="status">Gambarnya tersendat. <button className="tombol" onClick={() => kualitasGambar.ganti('rendah')}>Pakai kualitas rendah</button></p>
+      )}
+      {selesai && (
+        <div className="hasil-balap">
+          <h2>{TIM[state.hasil.findIndex((h) => h.urutan === 1)]!.nama} menang!</h2>
+          <UrutanTim poin={state.hasil.map((h) => h.poin)} skorTim={state.skorTim} />
+          <p>Tunggu master melanjutkan.</p>
         </div>
-        {selesai
-          ? <UrutanTim poin={state.hasil.map((h) => h.poin)} skorTim={state.skorTim} />
-          : <Timer mulaiPada={state.langkah === 'balap' ? state.mulaiPada : 0} durasi={WAKTU_BALAP} />}
-      </div>
+      )}
     </section>
   );
 }
 
-function Lintasan({ state, pemain }: PropsState) {
-  const wadah = useRef<HTMLDivElement>(null);
-  const arena = useRef<Arena | null>(null);
-  const [gagal, setGagal] = useState(false);
-  const keadaan: KeadaanArena = {
-    posisi: state.jarak.map((j) => j / JARAK_FINIS),
-    awak: state.tim.map((t) => t.flatMap((id) => pemain.find((p) => p.id === id)?.avatar ?? [])),
-    menang: state.tim.map((_, t) => state.tahap === 'hasil' && state.hasil[t]!.urutan === 1 && state.hasil[t]!.poin > 0),
-  };
-  const terkini = useRef(keadaan);
-  useEffect(() => {
-    terkini.current = keadaan;
-    arena.current?.atur(keadaan);
-  });
+function SisaAkhir({ sampai }: { sampai: number }) {
+  return <p className="sisa-akhir" role="timer">Ditutup dalam <strong>{Math.ceil(pakaiSisaSampai(sampai) / 1000)}</strong></p>;
+}
 
-  useEffect(() => {
-    let batal = false;
-    muatArena().then(
-      ({ buatArena }) => {
-        if (!batal && wadah.current) arena.current = buatArena(wadah.current, terkini.current);
-      },
-    ).catch(() => setGagal(true));
-    return () => {
-      batal = true;
-      arena.current?.tutup();
-      arena.current = null;
-    };
-  }, []);
+const JALUR = SAMPEL.filter((_, i) => i * 2 >= MULAI && i * 2 <= FINIS && i % 5 === 0).map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(0)} ${p.z.toFixed(0)}`).join('');
+const [AWAL, AKHIR] = [SAMPEL[MULAI / 2]!, SAMPEL[FINIS / 2]!];
 
-  if (gagal) {
-    return (
-      <ul className="arena-cadangan">
-        {keadaan.posisi.map((p, t) => <li key={t}>{TIM[t]!.nama} <progress max={1.3} value={Math.min(p, 1.3)} aria-label={TIM[t]!.nama} /></li>)}
-      </ul>
-    );
-  }
-  return <div ref={wadah} className="arena" role="img" aria-label={`Balapan ${state.tim.length} bahtera`} />;
+function Peta({ kabar }: { kabar: Kabar | null }) {
+  return (
+    <svg className="peta" viewBox={`-125 ${AKHIR.z - 55} 240 ${AWAL.z - AKHIR.z + 110}`} role="img" aria-label="Peta sungai">
+      <path d={JALUR} className="peta-tepi" />
+      <path d={JALUR} className="peta-air" />
+      <path d={`M${AKHIR.x - 38} ${AKHIR.z}h76`} className="peta-finis" />
+      {kabar?.bahtera.map((b, t) => <circle key={t} r={25} fill={WARNA_TIM[t]!.kain} style={{ transform: `translate(${b.x + (t - (kabar.bahtera.length - 1) / 2) * 34}px, ${b.z}px)` }} />)}
+    </svg>
+  );
 }
 
 /** Podium per tim. */
-export const BahteraJuara = ({ state, pemain }: PropsState) => (
+export const BahteraJuara = ({ state, pemain }: Pick<PropsHost<StateBahtera>, 'state' | 'pemain'>) => (
   <JuaraTim tim={state.tim} skorTim={state.skorTim} pemain={pemain} gambar={(t) => <img src={`/sprites/bahtera/${TIM[t]!.gambar}.svg`} alt="" width={260} height={150} />} />
 );

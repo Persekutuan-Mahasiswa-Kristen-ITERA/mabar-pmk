@@ -1,9 +1,16 @@
 import { z } from 'zod';
 import { acakDaftar } from '../alat';
-import { nilaiBalapan } from '../bahtera/logika';
+import { POIN_URUTAN } from '../bahtera/logika';
 import { buatLogikaArena } from '../gerak/logika';
 import { TIM_LABIRIN } from '../gerak/tipe';
 import { buatLabirin } from './simulasi';
+
+/** Poin per tim menurut jarak yang ditempuh. Yang belum bergerak tidak mendapat poin. */
+export function nilaiJarak(jarak: readonly number[]) {
+  // Penjumlahan pecahan bisa meleset sangat kecil, padahal jaraknya seri.
+  const bulat = jarak.map((j) => Math.round(j * 1000));
+  return bulat.map((j) => (j > 0 ? POIN_URUTAN[bulat.filter((lain) => lain > j).length]! : 0));
+}
 
 export const DURASI_LABIRIN = 90;
 /** Setelah tim pertama sampai, yang lain masih punya waktu sebanyak ini. */
@@ -45,7 +52,7 @@ export const buatLogikaLabirin = (acak?: () => number) =>
     },
     nilai({ benih, jauh, finis }) {
       const awal = buatLabirin(benih).jauh[0]!;
-      return nilaiBalapan(jauh.map((j, t) => (finis[t] != null ? 1_000_000 - finis[t]! : awal - j))).map((h) => h.poin);
+      return nilaiJarak(jauh.map((j, t) => (finis[t] != null ? 1_000_000 - finis[t]! : awal - j)));
     },
     ikutDiTengah: true,
   }, acak);

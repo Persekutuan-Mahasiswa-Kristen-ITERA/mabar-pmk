@@ -14,11 +14,17 @@ Rencana dan alasan: `docs/RENCANA-3D.md`. Aset: skill `aset-visual`.
 - Teks yang harus dibaca memakai HTML di atas kanvas, dengan panel gelap di belakangnya.
 - Versi Three.js berubah cepat. Cek contoh di `node_modules/three/examples/jsm/` sebelum memakai API dari ingatan.
 
+## Gaya anime
+- Bahan dari `src/grafis/toon.ts`: `buatBentuk` menggabungkan geometri berwarna jadi satu, `pasang` dan `pasangBanyak` menambah garis tepinya. Jangan memakai `MeshStandardMaterial` atau tekstur foto.
+- Warna permukaan besar (air, tanah) dihitung di shader dengan batas tegas (`toonDunia` di `bahtera/dunia.ts`), bukan gradasi.
+- Derau shader dibaca dari tekstur acak bersama. Menghitungnya per piksel pernah membuat satu bingkai 21 ms, padahal dengan tekstur 13 ms.
+- Detail muka tidak diberi garis tepi: nama bahannya di Blender diawali `muka_`. Bahan bernama `tim` diganti warna tim.
+
 ## Dunia dan cahaya
-- Satu tempat: pesisir tanah Alkitab, matahari rendah. Satu `DirectionalLight` hangat yang membuat bayangan, ditambah cahaya dari HDRI. Cahaya lain tanpa bayangan.
+- Satu tempat: pesisir tanah Alkitab, matahari rendah. Satu `DirectionalLight` hangat yang membuat bayangan, ditambah `HemisphereLight` kebiruan. Letakkan matahari di belakang kamera: dari depan, karakter jadi gelap. Cahaya lain tanpa bayangan.
 - 1 satuan = 1 meter, Y ke atas, model menghadap -Z.
-- `ACESFilmicToneMapping`, keluaran sRGB, kabut sewarna cakrawala.
-- Bahan `MeshStandardMaterial`, dipakai bersama. Warna tim hanya di kain, bendera, dan garis lambung.
+- Tanpa tone mapping supaya warnanya tetap cerah, keluaran sRGB, kabut sewarna cakrawala.
+- Urutan gambar: benda, tanah, air, langit. Warna tim hanya di kain, bendera, dan garis lambung.
 
 ## Kamera
 - Mengikuti dari belakang dengan peredam yang tidak tergantung fps: `1 - exp(-k * dt)`.
@@ -26,19 +32,19 @@ Rencana dan alasan: `docs/RENCANA-3D.md`. Aset: skill `aset-visual`.
 - Guncangan kecil dan singkat. Dengan `prefers-reduced-motion`: tanpa guncangan, tanpa miring, tanpa perubahan FOV.
 
 ## Layar terbagi
-Satu renderer dengan `setViewport` dan `setScissor`. Bayangan dihitung sekali per frame, bukan per layar. Kotak HTML untuk nama tim, posisi, dan item mengikuti pembagian yang sama.
+Satu renderer dengan `setViewport` dan `setScissor`. Bayangan dihitung per layar, hanya di sekitar bahtera layar itu. Kotak HTML untuk nama tim, posisi, dan item mengikuti pembagian yang sama.
 
 ## Kualitas
 | | Tinggi | Rendah |
 |---|---|---|
-| Bayangan | 2048 | Bercak sederhana |
-| Air | Memantul, kecuali 3–4 layar | Tanpa pantulan |
+| Bayangan | 2048 | Tidak ada |
+| Tumbuhan | Penuh | Separuh |
 | Resolusi | Penuh, maks. 1920×1080 | 70% |
 | Partikel | Penuh | Seperempat |
 
 ## Anggaran per frame
 - 60 fps = 16,7 ms, sasaran gambar ≤ 12 ms di Radeon 680M, p95 di bawah 16 ms.
-- ≤ 300 panggilan gambar per layar, ≤ 750 ribu segitiga total (300 ribu untuk 3–4 layar), ≤ 60 tekstur.
+- ≤ 300 panggilan gambar per layar. Jumlah segitiga ikut menghitung garis tepi dan bayangan; 2,5 juta untuk 2 layar masih 60 fps.
 - Benda berulang memakai `InstancedMesh`. Jangan membuat objek baru di dalam putaran frame.
 
 ## Keluar dari game

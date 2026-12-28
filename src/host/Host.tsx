@@ -4,6 +4,7 @@ import { infoGame } from '../games/daftar';
 import { GAME_HOST } from '../games/host';
 import { pakaiToko } from '../core/toko';
 import { Avatar, HalamanPesan, IkonBisu, IkonLayarPenuh, IkonMahkota, IkonPutus, IkonSuara, Logo, Pita } from '../ui';
+import { kualitasGambar } from '../grafis/kualitas';
 import { Juara } from './Juara';
 import { SegelQr } from './SegelQr';
 import { SesiHost } from './sesi';
@@ -45,6 +46,7 @@ export function Host() {
           <Logo />
           <h1>{infoGame(room.game.id)?.nama}</h1>
           <p className="kode-kecil">Kode <strong>{room.kode}</strong></p>
+          {modul.tigaD && modul.logika.tahap(state) !== 'juara' && <TombolKualitas />}
           <TombolSuara />
           <LayarPenuh />
         </header>
@@ -143,6 +145,16 @@ function TombolSuara() {
     <button className={`tombol-ikon ${tertahan && !bisu ? 'ajak' : ''}`} aria-label={mati ? 'Nyalakan suara' : 'Matikan suara'} data-suara onClick={suara.ganti}>
       {mati ? <IkonBisu /> : <IkonSuara />}
       {tertahan && !bisu && <span>Nyalakan suara</span>}
+    </button>
+  );
+}
+
+function TombolKualitas() {
+  const { kualitas } = pakaiToko(kualitasGambar);
+  const tinggi = kualitas === 'tinggi';
+  return (
+    <button className="tombol-ikon ajak" onClick={() => kualitasGambar.ganti(tinggi ? 'rendah' : 'tinggi')}>
+      <span>Gambar: {kualitas}</span>
     </button>
   );
 }

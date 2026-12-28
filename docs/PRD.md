@@ -51,7 +51,7 @@ Tipe soal: benar/salah, pilihan ganda, pilih 2 atau lebih, mengurutkan, isian. A
 | 2 | Tebak Angka (paling dekat menang) | 2 | Angka |
 | 2 | Gambar dan Tebak | 3 | Kanvas, teks |
 | 2 | Siapa Ngibul? (satu orang dapat kata beda) | 4 | Voting |
-| 3 | Balap Bahtera (tap per tim) | 2 | Tap |
+| 3 | Balap Bahtera (3D, tim: nakhoda menyetir, pendayung mengetuk) | 2 | Setir dan tap |
 | 4 | Tangkap Manna, Sumo Bola, Labirin Kompak | 2–4 | Joystick |
 | Nanti | Bom Waktu, Ular Tangga Kuis, Tebak Gambar, Survei ala Family 100 | — | — |
 
@@ -60,7 +60,8 @@ Tipe soal: benar/salah, pilihan ganda, pilih 2 atau lebih, mengurutkan, isian. A
 - **Alamat:** `mabar.pmkitera.web.id` (domain di Vercel, record CNAME `mabar`).
 - **Rute:** `/` (beranda), `/host` (layar), `/play/:kode` (HP), `/tes` dan `/tes/:kode` (cek sambungan langsung).
 - **Komunikasi:** Supabase Realtime (Broadcast + Presence), dibungkus antarmuka `Transport`.
-- **Game 2D:** Phaser 4, hanya dimuat di layar laptop.
+- **Game 3D:** Three.js bergaya anime, hanya dimuat di layar laptop, dengan pilihan kualitas rendah. Sasaran 60 fps, minimal 30.
+- **Game 2D lama:** Phaser 4, sampai semuanya pindah ke 3D.
 - **Data:** soal berupa JSON di repo. Versi pertama tanpa database dan tanpa login.
 
 **Batas yang perlu diperhatikan (Supabase paket Free):** 200 koneksi bersamaan dan 100 pesan per detik. Satu broadcast ke banyak HP dihitung per penerima. Kuis aman untuk 30 pemain kalau HP hanya mengirim saat menjawab. **Game joystick bisa melewati batas** (8 pemain × 10 pesan/detik = sekitar 160 kejadian/detik). Untuk tahap 4 dipakai WebRTC (HP langsung ke laptop, Supabase hanya untuk perkenalan awal). Kalau jaringan memblokir, HP otomatis memakai Supabase dengan irama lebih jarang: tetap bisa dimainkan, tetapi gerakannya kurang halus. Halaman `/tes` menunjukkan jalur mana yang didapat.
@@ -83,5 +84,5 @@ Tipe soal: benar/salah, pilihan ganda, pilih 2 atau lebih, mengurutkan, isian. A
 
 ## 9. Belum diputuskan
 - Siapa yang menulis dan memeriksa bank soal PMK.
-- Upgrade visual 3D sedang direncanakan di branch `visual-3d`: lihat `AUDIT-VISUAL.md` dan `RENCANA-3D.md`. Bagian 5 dan 6 diperbarui saat tiap game selesai.
+- Upgrade visual 3D sedang dikerjakan di branch `visual-3d`: lihat `AUDIT-VISUAL.md` dan `RENCANA-3D.md`. Bagian 5 dan 6 diperbarui saat tiap game selesai.
 - Apakah jalur cadangan cukup nyaman di WiFi kampus: menunggu hasil `/tes` dan uji main di sana.

@@ -13,7 +13,7 @@ export const GAME_HP: Record<string, SisiHp> = {
   angka: { Pengaturan: AngkaPengaturan, PlayerView: AngkaPlayer },
   gambar: { Pengaturan: GambarPengaturan, PlayerView: GambarPlayer },
   ngibul: { Pengaturan: NgibulPengaturan, PlayerView: NgibulPlayer },
-  bahtera: { Pengaturan: BahteraPengaturan, PlayerView: BahteraPlayer, AkhirView: BahteraAkhir, yakinLewati: true },
+  bahtera: { Pengaturan: BahteraPengaturan, PlayerView: BahteraPlayer, AkhirView: BahteraAkhir, yakinLewati: true, gerak: true },
   manna: { Pengaturan: MannaPengaturan, PlayerView: buatPemainArena('Kejar mannanya!'), yakinLewati: true, gerak: true },
   sumo: { Pengaturan: SumoPengaturan, PlayerView: buatPemainArena('Dorong mereka keluar!', true), yakinLewati: true, gerak: true },
   labirin: { Pengaturan: LabirinPengaturan, PlayerView: buatPemainArena('tarik bareng!'), AkhirView: LabirinAkhir, yakinLewati: true, gerak: true },

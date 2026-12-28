@@ -1,21 +1,25 @@
-import { useEffect, useRef, useState } from 'react';
-import { buatId } from '../../core/kode';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Avatar } from '../../ui';
+import { Joystick } from '../gerak/Joystick';
 import { DataRusak, Kepala, WaktuHabis } from '../Hp';
 import { AkhirTim, posisiTim } from '../HpTim';
 import { buatPengaturan } from '../Pilihan';
 import type { PropsPemain } from '../tipe';
 import { pakaiSisa } from '../waktu';
 import { BahteraPublik, JUMLAH_BALAPAN, JUMLAH_TIM, TIM } from './tipe';
+import { WARNA_TIM } from './warna';
 
-/** 30 HP mengirim tiap detik masih di bawah kuota Supabase; lebih cepat dari ini tidak. */
-const JEDA_KIRIM = 1_000;
+/** Ketukan per detik yang dihitung sebagai tenaga penuh. */
+const KETUK_PENUH = 8;
+/** Irama di jalur cadangan. Hitungan kuotanya ada di `docs/AUDIT-VISUAL.md`. */
+export const iramaNakhoda = (tim: number) => (tim >= 4 ? 250 : 200);
+export const IRAMA_PENDAYUNG = 2_000;
 
 export const BahteraPengaturan = buatPengaturan(
   'Balap Bahtera',
-  'Ketuk HP secepat mungkin supaya bahtera timmu sampai duluan. Tim dibagi acak.',
-  { judul: 'Jumlah balapan', pilihan: JUMLAH_BALAPAN },
-  { judul: 'Jumlah tim', pilihan: JUMLAH_TIM, awal: 2, satuan: ' tim' },
+  'Satu nakhoda menyetir, yang lain mengetuk HP untuk mendayung. Tim dan nakhoda dipilih acak.',
+  { judul: 'Jumlah balapan', pilihan: JUMLAH_BALAPAN, awal: 1 },
+  { judul: 'Jumlah tim', pilihan: JUMLAH_TIM, satuan: ' tim' },
 );
 
 export function BahteraPlayer(props: PropsPemain) {
@@ -26,89 +30,102 @@ export function BahteraPlayer(props: PropsPemain) {
   if (t < 0) return <section className="status-besar" role="status"><h1>Sebentar</h1><p>{game.hasil ? 'Kamu ikut di balapan berikutnya.' : 'Kamu sedang dimasukkan ke tim.'}</p></section>;
   return game.hasil
     ? <Hasil {...props} game={game} t={t} />
-    : <Dayung key={props.roundId} {...props} game={game} t={t} />;
+    : <Main key={props.roundId} {...props} game={game} t={t} />;
 }
 
 type Props = PropsPemain & { game: BahteraPublik; t: number };
 
-function Dayung({ game, t, roundId, saya, pemain, kirim }: Props) {
+function Main(props: Props) {
+  const { game, t, roundId, saya, gerak } = props;
   const detik = Math.ceil(pakaiSisa(`${roundId}:${game.langkah}`, game.sisa, true) / 1000);
-  const [ketukan, setKetukan] = useState(0);
-  const total = useRef(0);
-  // Hitung mundur habis di HP sedikit lebih dulu daripada kabar dari laptop: ketukan langsung diterima.
-  const jalan = game.langkah === 'balap' || detik === 0;
-  const habis = game.langkah === 'balap' && detik === 0;
-  pakaiKirimKetukan(total, kirim, habis);
-
-  const ketuk = () => setKetukan(++total.current);
-  const teman = game.tim[t]!.filter((id) => id !== saya).map((id) => pemain.find((p) => p.id === id)?.nama).filter(Boolean);
-  const aku = pemain.find((p) => p.id === saya);
+  const habis = game.langkah !== 'siap' && detik === 0;
+  const Peran = game.nakhoda[t] === saya ? Nakhoda : Pendayung;
   return (
     <>
       <Kepala detik={detik}>Balapan {game.nomor}/{game.total}</Kepala>
-      {habis ? <WaktuHabis /> : (
-        <>
-        <h1 className="dayung-tim">{TIM[t]!.nama}</h1>
-        <button
-          className={`dayung tim-${t} ${jalan ? '' : 'menunggu'}`}
-          aria-disabled={!jalan}
-          // pointerdown, bukan click: dua jempol bergantian semuanya terhitung.
-          onPointerDown={() => { if (jalan) ketuk(); }}
-          onKeyDown={(e) => { if (jalan && !e.repeat && (e.key === ' ' || e.key === 'Enter')) ketuk(); }}
-          onContextMenu={(e) => e.preventDefault()}
-        >
-          {aku && <span className={`dayung-avatar ${ketukan ? `ketuk-${ketukan % 2}` : ''}`}><Avatar id={aku.avatar} rasa={jalan ? 'senang' : 'biasa'} /></span>}
-          <strong>{jalan ? 'Ketuk!' : 'Siap-siap'}</strong>
-          <span>{jalan ? `${ketukan} ketukan` : teman.length ? `Bersama ${sebut(teman as string[])}` : 'Kamu sendirian di tim ini'}</span>
-        </button>
-        </>
-      )}
+      {habis ? <WaktuHabis /> : <Peran {...props} jalan={game.langkah !== 'siap' || detik === 0} />}
+      {gerak.jalur === 'cadangan' && !habis && <p className="joystick-jalur" role="status">Lewat internet, gerakan bisa sedikit telat.</p>}
     </>
   );
 }
 
-const sebut = (nama: string[]) => (nama.length <= 3 ? nama.join(', ') : `${nama.slice(0, 2).join(', ')}, dan ${nama.length - 2} lainnya`);
+function Nakhoda({ game, t, saya, pemain, gerak }: Props) {
+  const aku = pemain.find((p) => p.id === saya);
+  const irama = iramaNakhoda(game.tim.length);
+  const { atur, lepas } = gerak;
+  // Harus tetap sama, juga saat jalurnya berganti: joystick kembali ke tengah kalau ini berganti.
+  const setir = useMemo(() => ({ atur: (x: number) => atur(x, 0, irama), lepas }), [atur, lepas, irama]);
+  return (
+    <>
+      <h1 className="dayung-tim">Kamu nakhoda {TIM[t]!.nama}</h1>
+      <p className="peran">Geser jempol ke kiri dan kanan untuk menyetir.</p>
+      <Joystick mendatar gerak={setir} warna={WARNA_TIM[t]!.ui}>
+        {aku && <Avatar id={aku.avatar} />}
+      </Joystick>
+    </>
+  );
+}
 
-function pakaiKirimKetukan(total: { current: number }, kirim: PropsPemain['kirim'], habis: boolean) {
-  const [sesi] = useState(buatId);
-  const terkirim = useRef(0);
-  const kirimTerkini = useRef(kirim);
-  useEffect(() => { kirimTerkini.current = kirim; });
+function Pendayung({ game, t, saya, pemain, gerak, jalan }: Props & { jalan: boolean }) {
+  const [ketukan, setKetukan] = useState(0);
+  const saat = useRef<number[]>([]);
+  pakaiKirimKetukan(saat, gerak, jalan);
+  const ketuk = () => {
+    saat.current.push(performance.now());
+    setKetukan((n) => n + 1);
+  };
+  const aku = pemain.find((p) => p.id === saya);
+  const nakhoda = pemain.find((p) => p.id === game.nakhoda[t])?.nama;
+  return (
+    <>
+      <h1 className="dayung-tim">Kamu pendayung {TIM[t]!.nama}</h1>
+      <button
+        className={`dayung tim-${t} ${jalan ? '' : 'menunggu'}`}
+        aria-disabled={!jalan}
+        // pointerdown, bukan click: dua jempol bergantian semuanya terhitung.
+        onPointerDown={() => { if (jalan) ketuk(); }}
+        onKeyDown={(e) => { if (jalan && !e.repeat && (e.key === ' ' || e.key === 'Enter')) ketuk(); }}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        {aku && <span className={`dayung-avatar ${ketukan ? `ketuk-${ketukan % 2}` : ''}`}><Avatar id={aku.avatar} rasa={jalan ? 'senang' : 'biasa'} /></span>}
+        <strong>{jalan ? 'Ketuk!' : 'Siap-siap'}</strong>
+        <span>{jalan ? 'Makin cepat, makin kencang' : `Nakhodamu ${nakhoda ?? 'sedang dipilih'}`}</span>
+      </button>
+    </>
+  );
+}
 
+/** Yang dikirim kecepatan mengetuk, bukan tiap ketukan: pesan yang hilang tidak merusak apa pun. */
+function pakaiKirimKetukan(saat: { current: number[] }, gerak: PropsPemain['gerak'], jalan: boolean) {
+  const { atur, lepas, jalur } = gerak;
   useEffect(() => {
-    const setor = () => {
-      const n = total.current;
-      if (n === terkirim.current) return;
-      const lama = terkirim.current;
-      terkirim.current = n;
-      // Gagal terkirim tidak apa-apa: putaran berikutnya membawa jumlah keseluruhan lagi.
-      kirimTerkini.current({ sesi, total: n }).catch(() => { terkirim.current = Math.min(terkirim.current, lama); });
-    };
-    if (habis) {
-      setor();
-      return;
-    }
-    // Mulai di saat yang berbeda-beda supaya 30 HP tidak mengirim serentak.
-    let id: ReturnType<typeof setInterval>;
-    const awal = setTimeout(() => {
-      setor();
-      id = setInterval(setor, JEDA_KIRIM);
-    }, Math.random() * JEDA_KIRIM);
+    if (!jalan) return;
+    const lama = jalur === 'langsung' ? 1_000 : IRAMA_PENDAYUNG;
+    let terakhir = -1;
+    const id = setInterval(() => {
+      const kini = performance.now();
+      saat.current = saat.current.filter((p) => kini - p < lama);
+      const laju = document.hidden ? 0 : Math.min(1, saat.current.length / (lama / 1000) / KETUK_PENUH);
+      const bulat = Math.round(laju * 20) / 20;
+      if (bulat === terakhir) return;
+      terakhir = bulat;
+      atur(0, -bulat, IRAMA_PENDAYUNG);
+    }, 150);
     return () => {
-      clearTimeout(awal);
       clearInterval(id);
+      lepas();
     };
-  }, [habis, sesi, total]);
+  }, [jalan, jalur, atur, lepas, saat]);
 }
 
 function Hasil({ game, t, saya, pemain }: Props) {
   const { urutan, poin } = game.hasil![t]!;
-  const menang = urutan === 1 && poin > 0;
+  const menang = urutan === 1;
   const aku = pemain.find((p) => p.id === saya);
   return (
     <section className={`status-besar ${menang ? 'menang' : ''}`} role="status">
-      {aku && <Avatar id={aku.avatar} rasa={menang ? 'senang' : poin > 0 ? 'biasa' : 'sedih'} />}
-      <h1>{menang ? 'Timmu menang!' : poin > 0 ? `${TIM[t]!.nama} urutan ${urutan}` : 'Bahteranya belum jalan'}</h1>
+      {aku && <Avatar id={aku.avatar} rasa={menang ? 'senang' : 'biasa'} />}
+      <h1>{menang ? 'Timmu menang!' : `${TIM[t]!.nama} urutan ${urutan}`}</h1>
       <p className="poin">+{poin}</p>
       <p>Skor tim {game.skorTim[t]}, posisi {posisiTim(game.skorTim, t)} dari {game.tim.length} tim</p>
     </section>

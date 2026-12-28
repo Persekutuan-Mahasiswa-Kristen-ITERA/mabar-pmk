@@ -9,7 +9,22 @@ Diperbarui 28 Desember 2026.
 | 2b Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | Selesai dan lolos di Supabase, **menunggu uji HP asli** |
 | 3 Sprite, suara, Balap Bahtera | Selesai dan lolos di Supabase, **menunggu uji main bareng teman PMK** |
 | 4 Game joystick | Tiga game jadi, **menunggu uji nyata di HP dan WiFi kampus** |
-| Visual 3D (branch `visual-3d`) | Langkah 1 selesai: audit, rencana, daftar aset. **Menunggu persetujuan** |
+| Visual 3D (branch `visual-3d`) | Langkah 1 disetujui. Langkah 2: prototipe Balap Bahtera jadi, **menunggu dicoba pemilik proyek** |
+
+## Visual 3D, langkah 2: prototipe Balap Bahtera
+**Jadi:** sungai 3D bergaya anime dengan kamera di belakang bahtera, 2 tim dengan layar terbagi, nakhoda menyetir, pendayung mengetuk, peta kecil, posisi, hitung mundur, dan kualitas tinggi atau rendah. Dombi dan Leo sudah 3D.
+
+**Keputusan**
+- Simulasi (`simulasi.ts`) terpisah dari gambar (`adegan.ts`), jadi bisa dites dan balapan tetap jalan lewat peta kalau WebGL gagal.
+- Setir dan ketukan lewat jalur joystick yang sudah ada. Pendayung mengirim kecepatan mengetuk.
+- Letak bahtera disimpan tiap setengah detik, jadi refresh laptop tidak mengulang balapan.
+- Karakter dan bahtera dibuat `scripts/3d/buat-model.py` (Blender). Pemandangan dibuat di kode, tanpa aset luar.
+
+**Hasil uji:** 123 test dan build lolos, 60 fps di 1920×1080 dengan 5 HP simulasi. `qa-tester` menemukan 3 hal (0 kritis), 2 diperbaiki.
+
+**Dibiarkan:** sentuhan setir yang sangat singkat (di bawah 0,2 detik) bisa tidak sampai di jalur cadangan; pendayung yang mengubah kode halamannya bisa mengaku mengetuk penuh.
+
+**Belum:** item, rintangan, 3–4 tim, empat karakter lain, thumbnail, efek menang, suara air.
 
 ## Tampilan
 Gaya futuristik (28 Desember 2026) dengan warna dan logo brand kit PMK ITERA; font Oxanium dan Exo 2. Aturannya ada di skill `ui-layar-dan-hp`.

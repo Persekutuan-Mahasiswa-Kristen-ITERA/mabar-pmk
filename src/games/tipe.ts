@@ -49,8 +49,8 @@ export interface LogikaGame<S = unknown, I = unknown, O = unknown> {
 export interface PropsHost<S> {
   state: S;
   pemain: Room['pemain'];
-  /** Arah joystick terkini, null kalau HP-nya tidak memberi kabar. */
-  gerak(id: string): Arah | null;
+  /** Arah joystick terkini, null kalau HP-nya tidak memberi kabar selama `basi` ms. */
+  gerak(id: string, basi?: number): Arah | null;
   lapor(roundId: string, laporan: unknown): void;
   /** Laptop sedang terputus: arena ikut berhenti, dan waktunya digeser setelah tersambung. */
   jeda: boolean;
@@ -73,7 +73,7 @@ export interface PropsPemain {
   /** HP dan layar sama-sama tersambung. */
   tersambung: boolean;
   /** Joystick. Hanya berfungsi untuk game yang memasang `gerak` di `player.ts`. */
-  gerak: { atur(x: number, y: number): void; lepas(): void; jalur: 'menyambung' | 'langsung' | 'cadangan' };
+  gerak: { /** `irama`: jeda kirim di jalur cadangan dalam ms, kalau game punya hitungan kuota sendiri. */ atur(x: number, y: number, irama?: number): void; lepas(): void; jalur: 'menyambung' | 'langsung' | 'cadangan' };
   /** Menolak (reject) kalau tidak terkirim. Sukses belum berarti diterima layar: tunggu buktinya di `data`. */
   kirim(input: unknown): Promise<void>;
 }
@@ -83,6 +83,8 @@ export interface SisiHost {
   HostView: ComponentType<PropsHost<never>>;
   /** Pengganti podium umum, misalnya untuk game per tim. */
   JuaraView?: ComponentType<Pick<PropsHost<never>, 'state' | 'pemain'>>;
+  /** Digambar 3D: laptop menampilkan pilihan kualitas gambar. */
+  tigaD?: boolean;
   /** Dipanggil saat master membuka pengaturan, untuk mengunduh bagian yang besar lebih awal. */
   siapkan?(): void;
 }

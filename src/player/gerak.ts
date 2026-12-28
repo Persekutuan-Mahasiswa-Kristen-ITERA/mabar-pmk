@@ -32,6 +32,7 @@ export class GerakHp extends Toko<{ jalur: Jalur }> {
   private arah = { x: 0, y: 0 };
   private terkirim = { x: 0, y: 0, pada: 0 };
   private ke = 0;
+  private irama: number | undefined;
   /** Hanya mengirim selama joystick tampil, supaya kuota tidak terpakai di layar lain. */
   private aktif = false;
 
@@ -65,8 +66,9 @@ export class GerakHp extends Toko<{ jalur: Jalur }> {
     terima?.(sdp).catch(() => this.gagal());
   };
 
-  atur = (x: number, y: number) => {
+  atur = (x: number, y: number, irama?: number) => {
     this.aktif = true;
+    this.irama = irama;
     this.arah = { x: Math.round(x * 100), y: Math.round(y * 100) };
     // HP yang baru disembunyikan mungkin tidak sempat menunggu putaran berikutnya.
     if (x === 0 && y === 0) this.kirim();
@@ -132,8 +134,8 @@ export class GerakHp extends Toko<{ jalur: Jalur }> {
     const lewat = kini - terkirim.pada;
     // Berhenti harus lebih cepat sampai, tetapi tetap berjeda supaya kuota aman.
     const berhenti = !sama && arah.x === 0 && arah.y === 0;
-    const jeda = langsung ? 0 : jedaCadangan(this.pengirim.jumlahPemain()) * (berhenti ? 0.5 : 1);
-    if (lewat < (sama ? (langsung ? ULANG_LANGSUNG : ULANG_CADANGAN) : jeda)) return;
+    const jeda = langsung ? 0 : this.irama ?? jedaCadangan(this.pengirim.jumlahPemain()) * (berhenti ? 0.5 : 1);
+    if (lewat < (sama ? (langsung ? ULANG_LANGSUNG : Math.max(ULANG_CADANGAN, this.irama ?? 0)) : jeda)) return;
     this.ke = Math.max(this.ke + 1, Date.now());
     this.terkirim = { ...arah, pada: kini };
     const isi: PesanGerak = [this.ke, arah.x, arah.y];

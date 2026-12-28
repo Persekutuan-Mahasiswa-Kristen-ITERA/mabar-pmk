@@ -4,7 +4,7 @@
 ```mermaid
 flowchart LR
   subgraph Laptop
-    H["Browser Host: state, skor, Phaser, soal JSON"]
+    H["Browser Host: state, skor, Three.js, Phaser, soal JSON"]
   end
   subgraph HP["HP Pemain"]
     P["Browser Controller"]

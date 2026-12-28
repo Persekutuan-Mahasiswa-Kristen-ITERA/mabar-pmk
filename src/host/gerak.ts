@@ -41,9 +41,9 @@ export class GerakHost {
   }
 
   /** null kalau HP-nya tidak memberi kabar. */
-  arah = (id: string): Arah | null => {
+  arah = (id: string, basi = BASI): Arah | null => {
     const a = this.arahTerkini.get(id);
-    return a && this.jam() - a.pada < BASI ? a.arah : null;
+    return a && this.jam() - a.pada < basi ? a.arah : null;
   };
 
   putus(id: string) {

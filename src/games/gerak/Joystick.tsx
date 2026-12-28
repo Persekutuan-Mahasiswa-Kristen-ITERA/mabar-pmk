@@ -6,18 +6,19 @@ const ZONA_DIAM = 0.14;
 const TOMBOL: Record<string, readonly [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 /** Bidang sentuh besar: jempol tidak harus tepat di kenopnya. Tombol panah juga bisa, untuk mencoba dari laptop. */
-export function Joystick({ gerak, warna, children }: { gerak: PropsPemain['gerak']; warna: string; children: ReactNode }) {
+export function Joystick({ gerak, warna, mendatar = false, children }: { gerak: Pick<PropsPemain['gerak'], 'atur' | 'lepas'>; warna: string; /** Hanya kiri dan kanan, untuk menyetir. */ mendatar?: boolean; children: ReactNode }) {
   const bidang = useRef<HTMLDivElement>(null);
   const kenop = useRef<HTMLDivElement>(null);
   const jari = useRef<number | null>(null);
   const panah = useRef(new Set<string>());
 
-  const atur = (x: number, y: number) => {
+  const atur = (x: number, tegak: number) => {
+    const y = mendatar ? 0 : tegak;
     const panjang = Math.hypot(x, y);
     const k = panjang > 1 ? 1 / panjang : 1;
     const [ax, ay] = [x * k, y * k];
     if (kenop.current && bidang.current) {
-      const r = bidang.current.querySelector('.joystick-rel')!.clientWidth / 2;
+      const r = bidang.current.querySelector('.joystick-rel')!.clientWidth / 2 - (mendatar ? kenop.current.offsetWidth / 2 : 0);
       kenop.current.style.transform = `translate(${ax * r}px, ${ay * r}px)`;
     }
     if (panjang < ZONA_DIAM) gerak.atur(0, 0);
@@ -62,7 +63,7 @@ export function Joystick({ gerak, warna, children }: { gerak: PropsPemain['gerak
 
   return (
     <div
-      ref={bidang} className="joystick" role="application" aria-label="Joystick. Geser jempol, atau pakai tombol panah." tabIndex={0}
+      ref={bidang} className={`joystick ${mendatar ? 'mendatar' : ''}`} role="application" aria-label={mendatar ? 'Setir. Geser jempol ke kiri dan kanan, atau pakai tombol panah.' : 'Joystick. Geser jempol, atau pakai tombol panah.'} tabIndex={0}
       onPointerDown={(e) => {
         if (jari.current !== null) return;
         jari.current = e.pointerId;

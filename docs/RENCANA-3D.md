@@ -2,7 +2,7 @@
 Branch `visual-3d`. Dasarnya `AUDIT-VISUAL.md`. Main tidak disentuh sampai pemilik proyek setuju.
 
 ## Arah
-Satu dunia yang sama untuk semua game: **pesisir tanah Alkitab menjelang matahari terbenam**. Cahaya keemasan dari satu matahari rendah, bayangan kebiruan, air hijau toska, kayu, batu pasir, dan kain warna tim. Warna emas dan cokelat PMK muncul sebagai cahaya dan bahan, bukan sebagai bidang datar.
+Satu dunia yang sama untuk semua game: **pesisir tanah Alkitab menjelang matahari terbenam**. **Gayanya anime** (permintaan pemilik proyek, 29 Desember 2026): warna bertingkat tegas, garis tepi gelap, langit berawan menggumpal, dan air bergaris buih, bukan tekstur foto. Cahaya hangat dari satu matahari, bayangan kebiruan, air hijau toska, kayu, batu pasir, dan kain warna tim. Warna emas dan cokelat PMK muncul sebagai cahaya dan bahan, bukan sebagai bidang datar.
 
 | Game | Tempat |
 |---|---|
@@ -20,6 +20,7 @@ Teks tetap HTML di atas panel gelap, bukan 3D, supaya tajam dan terbaca dari 5 m
 ## Teknik
 - **Three.js 0.188** (MIT) dengan WebGL. Dimuat terpisah, hanya di laptop, mulai saat pengaturan dibuka. HP tidak mengunduhnya.
 - Logika game tetap murni dan dites tanpa grafis seperti sekarang; hanya lapisan gambar yang diganti.
+- **Gaya anime:** `MeshToonMaterial` dengan tiga tingkat terang, dan garis tepi dari bentuk yang digembungkan. Air, tanah, dan awan diwarnai shader, tanpa berkas gambar.
 - Phaser dihapus setelah game terakhir pindah; saat itu bagian stack di `AGENTS.md` dan SKPL ikut diganti.
 - Kalau WebGL gagal, game tetap bisa dimainkan dengan tampilan sederhana.
 
@@ -32,21 +33,32 @@ Teks tetap HTML di atas panel gelap, bukan 3D, supaya tajam dan terbaca dari 5 m
 | 4, air memantul | 12,5 ms | 14,2 ms |
 | 4, kualitas rendah (60 ribu segitiga, tanpa bayangan) | 3,1 ms | 5,4 ms |
 
-Batas 60 fps adalah 16,7 ms. Ini adegan uji sederhana tanpa karakter, partikel, dan logika, dengan segitiga di bawah anggaran penuh. Untuk 4 layar sisanya tipis, jadi pantulan air dimatikan otomatis di 3–4 layar dan anggarannya 300 ribu segitiga. Diukur lagi di prototipe.
+Batas 60 fps adalah 16,7 ms. **Pengukuran prototipe** (adegan Balap Bahtera sebenarnya, 2 layar, 1920×1016, laptop yang sama):
+
+| Kualitas | Waktu gambar (tengah) | p95 |
+|---|---|---|
+| Tinggi | 12–14 ms | 15–19 ms |
+| Rendah | 8 ms | 10 ms |
+
+Game utuh di 1920×1080 dengan 5 HP simulasi: 60 fps. Mesinnya sudah bisa 4 layar, tetapi belum dirapikan dan butuh 17 ms di 1366×700; itu dikerjakan di langkah 3.
+
+Tabel di atas dari adegan uji sederhana sebelum gaya anime dipilih. Air anime tidak memantulkan pemandangan, jadi kolom itu tidak dipakai lagi.
 
 | Kualitas | Bayangan | Air | Resolusi | Sasaran |
 |---|---|---|---|---|
-| Tinggi | 2048 | Memantul | Penuh, maks. 1920×1080 | 60 fps |
-| Rendah | Bercak sederhana | Tanpa pantulan | 70% | Minimal 30 fps di laptop lebih lemah |
+| Tinggi | 2048 | Pola bergerak | Penuh, maks. 1920×1080 | 60 fps |
+| Rendah | Tanpa bayangan jatuh | Sama | 70%, tumbuhan separuh | Minimal 30 fps di laptop lebih lemah |
 
 Tombolnya di laptop, di sebelah tombol suara, dan pilihannya diingat. Bawaannya Tinggi; kalau fps lama di bawah 35, laptop menawarkan pindah ke Rendah.
 
 **Anggaran:** unduhan pertama sebuah game maks. 12 MB, tekstur 1K (maks. 2K untuk tanah), model GLB terkompresi.
 
 ## Karakter
-Enam avatar yang sama (Dombi, Pati, Iko, Leo, Uta, Kedo) dibuat ulang sebagai 3D **buatan sendiri** di Blender lewat skrip. Tidak ada paket CC0 yang memuat keenamnya dengan gaya yang sama. Gerakannya: diam, jalan, dayung, senang, jatuh. Gambar thumbnail dan ikon HP dirender dari model yang sama. Skill `sprite-karakter` (gaya datar, tanpa software 3D) diperbarui di langkah 2, begitu karakternya disetujui.
+Enam avatar yang sama (Dombi, Pati, Iko, Leo, Uta, Kedo) dibuat ulang sebagai 3D **buatan sendiri** di Blender lewat skrip. Tidak ada paket CC0 yang memuat keenamnya dengan gaya yang sama. Gerakannya: diam, jalan, dayung, senang, jatuh. Gambar thumbnail dan ikon HP dirender dari model yang sama. Skill `sprite-karakter` (gaya datar, tanpa software 3D) diperbarui begitu karakternya disetujui. Selama prototipe, empat avatar lain tampil sebagai papan bergambar.
 
 ## Balap Bahtera
+![Prototipe: pembuka, awal balapan, tengah balapan, hasil](gambar/bahtera-prototipe.webp)
+
 - **Kamera** di belakang bahtera, sedikit di atas, ikut miring di belokan. Layar dibagi: 1 penuh, 2 kiri-kanan, 3–4 kisi 2×2 (3 tim: kotak keempat berisi minimap besar).
 - **Lintasan** sungai yang melebar ke laut, panjang sekitar 75 detik, dengan belokan, batu, batang kayu, arus cepat, dan gapura finis. Menabrak memperlambat, tidak menghentikan.
 - **Nakhoda** menyetir kiri-kanan dengan HP potret dan menekan tombol item. Dipilih acak dan berganti tiap balapan. Kalau terputus, anggota lain menggantikan.
@@ -57,7 +69,7 @@ Enam avatar yang sama (Dombi, Pati, Iko, Leo, Uta, Kedo) dibuat ulang sebagai 3D
 - **Pemain telat** masuk sebagai anggota tim yang paling sedikit orangnya.
 - **Item** dari peti terapung, satu per bahtera: *angin dorong* (cepat 2,5 detik), *ombak* (menggoyang bahtera di depan), *pelindung* (menahan satu ombak atau tabrakan). Tim di belakang lebih sering dapat angin.
 - **Layar** menampilkan posisi, minimap, item, dan hitung mundur dengan aba-aba.
-- **Pesan:** WebRTC dulu. Cadangan Supabase: nakhoda 5 per detik (4 kalau 4 tim), anggota tiap 2 detik dengan waktu mulai diacak. Irama joystick yang sekarang (sekitar 1 per detik dengan 30 pemain) terlalu jarang untuk menyetir, jadi nakhoda punya irama sendiri. Item yang didapat dikirim ke HP nakhoda lewat jalur langsung, atau kanal rahasianya di jalur cadangan.
+- **Pesan:** pendayung mengirim kecepatan mengetuk, bukan tiap ketukan, jadi pesan yang hilang tidak merusak apa pun. WebRTC dulu. Cadangan Supabase: nakhoda 5 per detik (4 kalau 4 tim), anggota tiap 2 detik dengan waktu mulai diacak. Irama joystick yang sekarang (sekitar 1 per detik dengan 30 pemain) terlalu jarang untuk menyetir, jadi nakhoda punya irama sendiri. Item yang didapat dikirim ke HP nakhoda lewat jalur langsung, atau kanal rahasianya di jalur cadangan.
 - Nama item, lintasan, dan bentuknya rancangan sendiri; tidak meniru game balap yang sudah ada.
 
 ## Game lain
@@ -73,20 +85,14 @@ Lisensi dicek di situs resminya pada 29 Desember 2026. Tiap aset yang jadi dipak
 | Kebutuhan | Kandidat | Lisensi |
 |---|---|---|
 | Karakter, bahtera, gapura, panggung, item | Buatan sendiri di Blender | Milik proyek |
-| Langit dan cahaya | Poly Haven HDRI: `qwantani_late_afternoon_puresky`, `qwantani_dusk_1_puresky`, `belfast_sunset_puresky` | CC0 |
-| Pasir | Poly Haven: `aerial_sand`, `coast_sand_01`, `damp_beach_sand` | CC0 |
-| Batu dan tembok | Poly Haven: `large_sandstone_blocks`, `castle_brick_01` | CC0 |
-| Kayu | Poly Haven: `brown_planks_03`, `dark_wooden_planks`; ambientCG: `Planks037A` | CC0 |
-| Barang kecil | Poly Haven: `wooden_barrels_01`, `brass_diya_lantern`, `ceramic_pot` | CC0 |
-| Batu tepi sungai | Poly Haven: `coast_rocks_01` (1,3 juta segitiga, harus disederhanakan) atau buatan sendiri | CC0 |
-| Tanaman | Quaternius: Stylized Nature MegaKit | CC0 |
-| Partikel | Kenney: Particle Pack | CC0 |
+| Langit, air, tanah, tumbuhan, bangunan, partikel | Buatan sendiri di kode (`src/grafis/`, `dunia.ts` tiap game) | Milik proyek |
 | Efek suara | Kenney: Impact Sounds, Interface Sounds | CC0 |
 | Musik pendek | Kenney: Music Jingles | CC0 |
 | Suara air dan angin | Dibangkitkan browser, seperti suara sekarang | Milik proyek |
 
 **Tidak dipakai**
-- Kenney Pirate Kit, Watercraft Kit, Cube Pets: CC0, tetapi bentuk kotak berwarna datar tidak cocok dengan tekstur semi-realistis.
+- Tekstur dan HDRI foto dari Poly Haven dan ambientCG: CC0, tetapi bertabrakan dengan gaya anime.
+- Kenney Pirate Kit, Watercraft Kit, Cube Pets: CC0, tetapi bentuk kotak berwarna datar tidak cocok dengan dunia ini.
 - Poly Haven `dutch_ship_*` dan `ship_pinnace`: kapal Eropa, 110–180 ribu segitiga, bukan bahtera.
 - Paket Quaternius berlisensi QAL: bukan CC0. Lisensi Quaternius harus dicek per paket.
 
@@ -104,12 +110,11 @@ Thumbnail tiap game dibuat bersama gamenya. Lobby, podium, dan beranda ikut di l
 | Risiko | Penanganan |
 |---|---|
 | Karakter buatan sendiri kurang bagus | Dua karakter dulu di prototipe, dinilai pemilik proyek sebelum yang lain dibuat |
-| 3–4 layar di bawah 60 fps | Pantulan air dimatikan dulu, lalu bayangan; ukur di tiap langkah |
+| 3–4 layar di bawah 60 fps | Garis tepi tumbuhan jauh dimatikan dulu, lalu bayangan; ukur di tiap langkah |
 | Menyetir terasa telat di jalur Supabase | Belokan lebar, setir dihaluskan di laptop; uji khusus dengan WebRTC dimatikan |
 | Laptop acara lebih lemah | Kualitas rendah dan tampilan sederhana |
 | Unduhan lambat di WiFi acara | Dimuat sejak pengaturan dibuka, ada tanda kemajuan |
 
-## Perlu keputusan pemilik proyek
-Kalau tidak ada jawaban, yang dipakai adalah usulannya.
+## Keputusan pemilik proyek (disetujui 29 Desember 2026)
 1. Tangkap Manna dengan lebih dari 4 pemain: satu kamera bersama dari belakang rombongan.
-2. Skill `ui-layar-dan-hp` melarang gradasi dan confetti. Usulan: larangan tetap untuk panel dan HP, tidak berlaku untuk adegan 3D dan efek menang.
+2. Skill `ui-layar-dan-hp` melarang gradasi dan confetti. Larangan tetap untuk panel dan HP, tidak berlaku untuk adegan 3D dan efek menang.

@@ -6,6 +6,8 @@ description: >-
 ---
 # Sprite dan karakter
 
+Untuk versi 3D di laptop, pakai skill `aset-visual`. Sprite di sini tetap dipakai HP dan daftar pemain.
+
 ## Karakter avatar
 | Nama | Hewan | Ciri |
 |---|---|---|
