@@ -51,7 +51,7 @@ function Petunjuk({ kini, berikut, timer }: { kini: Orang | undefined; berikut: 
   );
 }
 
-function Hasil({ state, pemain }: PropsHost<StateNgibul>) {
+function Hasil({ state, pemain }: Pick<PropsHost<StateNgibul>, 'state' | 'pemain'>) {
   const [kata, kataNgibul] = state.pasangan[state.indeks]!;
   const ngibul = pemain.find((p) => p.id === state.ngibul);
   const suara = Object.values(state.suara).filter((t) => t === state.ngibul).length;

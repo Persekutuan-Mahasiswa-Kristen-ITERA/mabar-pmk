@@ -6,8 +6,14 @@ import { GambarHost } from './gambar/HostView';
 import { logikaGambar } from './gambar/logika';
 import { KuisHost } from './kuis/HostView';
 import { logikaKuis } from './kuis/logika';
+import { LabirinHost, LabirinJuara, siapkanLabirin } from './labirin/HostView';
+import { logikaLabirin } from './labirin/logika';
+import { MannaHost, siapkanManna } from './manna/HostView';
+import { logikaManna } from './manna/logika';
 import { NgibulHost } from './ngibul/HostView';
 import { logikaNgibul } from './ngibul/logika';
+import { siapkanSumo, SumoHost } from './sumo/HostView';
+import { logikaSumo } from './sumo/logika';
 import type { SisiHost } from './tipe';
 
 /** Hanya untuk laptop: berisi soal, kunci, dan kata rahasia. Jangan diimpor dari `src/player`. */
@@ -17,4 +23,7 @@ export const GAME_HOST: Record<string, SisiHost> = {
   gambar: { logika: logikaGambar, HostView: GambarHost } as unknown as SisiHost,
   ngibul: { logika: logikaNgibul, HostView: NgibulHost } as unknown as SisiHost,
   bahtera: { logika: logikaBahtera, HostView: BahteraHost, JuaraView: BahteraJuara, siapkan: siapkanBahtera } as unknown as SisiHost,
+  manna: { logika: logikaManna, HostView: MannaHost, siapkan: siapkanManna } as unknown as SisiHost,
+  sumo: { logika: logikaSumo, HostView: SumoHost, siapkan: siapkanSumo } as unknown as SisiHost,
+  labirin: { logika: logikaLabirin, HostView: LabirinHost, JuaraView: LabirinJuara, siapkan: siapkanLabirin } as unknown as SisiHost,
 };

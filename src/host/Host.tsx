@@ -50,7 +50,7 @@ export function Host() {
         </header>
         {modul.logika.tahap(state) === 'juara'
           ? modul.JuaraView ? <modul.JuaraView state={state as never} pemain={room.pemain} /> : <Juara pemain={room.pemain} />
-          : <modul.HostView state={state as never} pemain={room.pemain} />}
+          : <modul.HostView state={state as never} pemain={room.pemain} gerak={sesi.gerak.arah} lapor={sesi.lapor} jeda={status !== 'siap'} />}
       </main>
     );
   }

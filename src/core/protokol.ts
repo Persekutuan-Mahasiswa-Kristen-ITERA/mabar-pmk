@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AVATAR_ID } from './avatar';
+import { PesanGerak } from './gerak';
 
 export const MAKS_NAMA = 16;
 const Id = z.string().min(8).max(64);
@@ -29,6 +30,8 @@ export const PesanHp = z.discriminatedUnion('type', [
   z.object({ type: z.literal('input'), playerId: Id, roundId: z.string().max(80), data: z.unknown() }),
   z.object({ type: z.literal('master'), playerId: Id, aksi: AksiMaster }),
   // Perkenalan jalur langsung (WebRTC); jawabannya lewat kanal rahasia HP itu.
+  // Joystick selama jalur langsung tidak bisa dipakai.
+  z.object({ type: z.literal('gerak'), playerId: Id, token: Id, isi: PesanGerak }),
   z.object({ type: z.literal('tawaran'), playerId: Id, token: Id, sdp: Sdp }),
 ]);
 

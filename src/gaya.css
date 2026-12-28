@@ -489,3 +489,23 @@ svg.kertas { height: 100%; max-width: 50vw; aspect-ratio: 1; }
 .tes-laptop .lancar { background: var(--positive); color: var(--putih); }
 .tes-laptop .lumayan, .tes-laptop .tersendat { background: var(--gold); color: var(--ink); }
 .tes-laptop .gagal { background: var(--negative); color: var(--putih); }
+
+/* Game joystick */
+.arena-gagal { max-width: 30ch; font-size: 4vh; font-weight: 700; }
+.bola-tim { width: 26vh; height: 26vh; border: 1vh solid var(--ink); border-radius: 50%; corner-shape: round; background: var(--isi); }
+.padat .bola-tim { width: 16vh; height: 16vh; }
+.joystick-ajakan { font-size: 1.5rem; text-align: center; }
+.joystick {
+  flex: 1; min-height: 0; display: grid; place-items: center; margin-bottom: 12px; border: 2px solid var(--garis); border-radius: 32px; background: var(--panel);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.joystick:focus:not(:focus-visible) { outline: 0; }
+.joystick-rel { display: grid; place-items: center; width: min(62vw, 40dvh); aspect-ratio: 1; border: 4px solid var(--garis); border-radius: 50%; corner-shape: round; background: var(--deep); pointer-events: none; }
+.joystick-kenop { display: grid; place-items: center; width: 52%; aspect-ratio: 1; border-radius: 50%; corner-shape: round; font-size: 4rem; }
+.bermain:has(.joystick) { overscroll-behavior: none; }
+.joystick-jalur { text-align: center; font-size: 1rem; }
+.balap.selesai .balap-isi:has(.papan) { grid-template-columns: minmax(0, 1fr) 33vw; }
+.balap .papan { min-width: 0; }
+.balap .papan h2 { margin-bottom: 1.6vh; font-size: 4.4vh; }
+.balap .papan ol { margin: 0; padding: 0; }
+.balap .papan li { gap: 0.8vw; padding: 0 1.2vw; font-size: 3.2vh; }

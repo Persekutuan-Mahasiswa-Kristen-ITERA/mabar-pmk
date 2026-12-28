@@ -6,11 +6,14 @@ import { baca, KUNCI_HOST as KUNCI, simpan } from '../core/simpanan';
 import { Toko } from '../core/toko';
 import { GAME_HOST } from '../games/host';
 import type { Kejadian } from '../games/tipe';
+import { GerakHost } from './gerak';
 import { gamePublik, jalankan, periksaSnapshot, perintahMaster, rahasiaGame, terimaInput } from './permainan';
 import { AWALAN_HOST, buatTransport, type OpsiTransport, type Transport } from '../core/transport';
 
 const Snapshot = z.object({ hostId: z.string(), room: Room, pada: z.number() });
 const cari = (id: string) => (Object.hasOwn(GAME_HOST, id) ? GAME_HOST[id]!.logika : undefined);
+/** Id ronde yang sedang dimainkan. */
+const idRonde = ({ fase, game }: Room) => (fase === 'main' && game ? cari(game.id)?.roundId(game.state) : undefined);
 const TUNGGU_SERVER = 10_000;
 /** Siaran pertama cepat, berikutnya paling sering sekali per detik (kuota dihitung per penerima). */
 const JEDA_SIARAN = 200;
@@ -32,6 +35,7 @@ export interface StateHost {
 type Buka = (opsi: OpsiTransport & { peran: 'host' }) => Transport<PesanHost>;
 
 export class SesiHost extends Toko<StateHost> {
+  readonly gerak = new GerakHost();
   private hostId: string;
   private transport: Transport<PesanHost> | null = null;
   private detak: ReturnType<typeof setInterval> | undefined;
@@ -73,6 +77,12 @@ export class SesiHost extends Toko<StateHost> {
     this.kanalTab?.close();
     this.kanalTab = null;
     this.putuskan();
+    this.gerak.tutup();
+  };
+
+  /** Laporan arena game joystick. Yang terlambat dari ronde sebelumnya diabaikan. */
+  lapor = (roundId: string, laporan: unknown) => {
+    if (idRonde(this.ambil().room) === roundId) this.main({ jenis: 'laporan', laporan });
   };
 
   private putuskan() {
@@ -101,6 +111,8 @@ export class SesiHost extends Toko<StateHost> {
       } else {
         clearTimeout(this.batas);
         this.ubah({ status: 'siap' });
+        // Waktu selama putus digeser sekarang juga, sebelum arena sempat bergerak lagi.
+        this.tiapTik();
         this.isiTerakhir = '';
         this.siarkan();
       }
@@ -185,6 +197,7 @@ export class SesiHost extends Toko<StateHost> {
       this.pernahSiap = true;
       clearTimeout(this.batas);
       this.ubah({ status: 'siap', galat: null });
+      this.tiapTik();
       this.simpan();
       this.siarkan();
     }
@@ -214,8 +227,18 @@ export class SesiHost extends Toko<StateHost> {
       this.ganti(terimaInput(room, cari, pesan, Date.now()));
       return;
     }
-    // Jalur langsung baru dipakai halaman tes.
-    if (pesan.type === 'tawaran') return;
+    if (pesan.type === 'gerak' || pesan.type === 'tawaran') {
+      const { playerId, token } = pesan;
+      // Tanpa token yang cocok, orang lain bisa mengendalikan pemain ini.
+      if (!room.pemain.some((p) => p.id === playerId && p.token === token)) return;
+      if (pesan.type === 'gerak') {
+        this.gerak.terima(playerId, pesan.isi);
+        return;
+      }
+      const { sdp } = pesan;
+      this.gerak.terimaTawaran(playerId, sdp, async (jawaban) => this.transport?.sendRahasia(token, { type: 'jawaban', sdp: jawaban })).catch(() => {});
+      return;
+    }
     if (pesan.aksi.jenis !== 'keluarkan') {
       this.ganti(perintahMaster(room, cari, pesan.playerId, pesan.aksi, Date.now()));
       return;
@@ -223,6 +246,7 @@ export class SesiHost extends Toko<StateHost> {
 
     const baru = keluarkan(room, pesan.playerId, pesan.aksi.targetId);
     if (baru === room) return;
+    this.gerak.putus(pesan.aksi.targetId);
     this.ganti(baru);
     this.kirim({ type: 'rejected', playerId: pesan.aksi.targetId, alasan: 'dikeluarkan' });
   };

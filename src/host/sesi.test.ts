@@ -115,3 +115,12 @@ it('kata rahasia lewat kanal pemilik saja dan tidak pernah ikut siaran umum', ()
   vi.advanceTimersByTime(5000);
   expect(kini().terkirim).toHaveLength(awal);
 });
+
+it('joystick lewat jalur cadangan ditolak kalau tokennya bukan milik pemain itu', () => {
+  join('pemain-a', 'Ani');
+  const gerak = (token: string, x: number) => kini().pesan({ type: 'gerak', playerId: 'pemain-a', token, isi: [x, x, 0] });
+  gerak('token-orang-lain', 50);
+  expect(sesi.gerak.arah('pemain-a')).toBeNull();
+  gerak('token-pemain-a', 100);
+  expect(sesi.gerak.arah('pemain-a')).toEqual({ x: 1, y: 0 });
+});

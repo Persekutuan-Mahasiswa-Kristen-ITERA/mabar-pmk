@@ -36,10 +36,10 @@ export function hitungSudah(pemain: Pemain, sudah: (id: string) => boolean): str
   return `${kirim} dari ${pemain.filter((p) => p.terputusSejak === null || sudah(p.id)).length}`;
 }
 
-export function Papan({ pemain, tambah }: { pemain: Pemain; tambah(id: string): number | undefined }) {
+export function Papan({ pemain, tambah, judul: Judul = 'h3' }: { pemain: Pemain; tambah(id: string): number | undefined; judul?: 'h2' | 'h3' }) {
   return (
     <div className="papan">
-      <h3>Peringkat</h3>
+      <Judul>Peringkat</Judul>
       <ol>
         {peringkat(pemain).slice(0, 5).map((p) => (
           <li key={p.id} className={p.posisi === 1 && p.skor > 0 ? 'teratas' : ''}>

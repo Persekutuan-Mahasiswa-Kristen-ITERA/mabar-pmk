@@ -3,6 +3,7 @@ import { buatId } from '../core/kode';
 import { AvatarSchema, PesanHost, type AksiMaster, type AlasanTolak, type PesanHp, type StatePublik } from '../core/protokol';
 import { baca, simpan } from '../core/simpanan';
 import { Toko } from '../core/toko';
+import { GerakHp } from './gerak';
 import { AWALAN_HOST, buatTransport, type OpsiTransport, type Transport } from '../core/transport';
 
 const Identitas = z.object({
@@ -40,6 +41,11 @@ export interface StatePemain {
 type Buka = (opsi: OpsiTransport & { peran: 'hp' }) => Transport<PesanHp>;
 
 export class SesiPemain extends Toko<StatePemain> {
+  readonly gerak = new GerakHp({
+    tawaran: (sdp) => this.kirim({ type: 'tawaran', playerId: this.ambil().identitas.id, token: this.token, sdp }),
+    cadangan: (isi) => this.kirim({ type: 'gerak', playerId: this.ambil().identitas.id, token: this.token, isi }),
+    jumlahPemain: () => this.ambil().room?.pemain.length ?? 1,
+  });
   private transport: Transport<PesanHp> | null = null;
   private tersambung = false;
   /** null: presence belum diterima sejak sambungan ini dibuat. */
@@ -75,6 +81,7 @@ export class SesiPemain extends Toko<StatePemain> {
 
   tutup = () => {
     document.removeEventListener('visibilitychange', this.saatTerlihat);
+    this.gerak.tutup();
     this.putuskan();
   };
 
@@ -99,6 +106,7 @@ export class SesiPemain extends Toko<StatePemain> {
       if (this.ambil().tahap !== 'masuk') return;
       const pulih = this.adaLayar && this.ambil().sambungan !== 'ok';
       this.ubah({ sambungan: this.adaLayar ? 'ok' : 'layar-putus', ...(pulih && { galat: null }) });
+      if (pulih) this.gerak.ulang();
     });
     this.transport.onStatus((s) => {
       this.tersambung = s === 'tersambung';
@@ -227,7 +235,10 @@ export class SesiPemain extends Toko<StatePemain> {
       return;
     }
 
-    if (pesan.type === 'jawaban') return;
+    if (pesan.type === 'jawaban') {
+      this.gerak.jawaban(pesan.sdp);
+      return;
+    }
 
     const saya = pesan.state.pemain.find((p) => p.id === identitas.id);
     if (pesan.type === 'joined' && pesan.playerIds.includes(identitas.id) && saya) {

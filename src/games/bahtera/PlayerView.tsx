@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { buatId } from '../../core/kode';
-import { Avatar, IkonMahkota } from '../../ui';
+import { Avatar } from '../../ui';
 import { DataRusak, Kepala, WaktuHabis } from '../Hp';
+import { AkhirTim, posisiTim } from '../HpTim';
 import { buatPengaturan } from '../Pilihan';
 import type { PropsPemain } from '../tipe';
 import { pakaiSisa } from '../waktu';
@@ -114,25 +115,8 @@ function Hasil({ game, t, saya, pemain }: Props) {
   );
 }
 
-const posisiTim = (skorTim: readonly number[], t: number) => skorTim.filter((n) => n > skorTim[t]!).length + 1;
-
-/** Layar akhir mengikuti tim, supaya sama dengan yang tertulis di laptop. */
 export function BahteraAkhir({ data, saya, pemain }: Pick<PropsPemain, 'data' | 'saya' | 'pemain'>) {
   const baca = BahteraPublik.safeParse(data);
   if (!baca.success) return <DataRusak />;
-  const { tim, skorTim } = baca.data;
-  const t = tim.findIndex((anggota) => anggota.includes(saya));
-  const aku = pemain.find((p) => p.id === saya);
-  if (t < 0) return <section className="status-besar" role="status"><h1>Balapan selesai</h1><p>Kamu ikut di game berikutnya, ya.</p></section>;
-  const posisi = posisiTim(skorTim, t);
-  const juara = posisi === 1 && skorTim[t]! > 0;
-  return (
-    <section className={`status-besar ${juara ? 'menang' : ''}`} role="status">
-      {juara && <IkonMahkota />}
-      {aku && <Avatar id={aku.avatar} rasa={juara ? 'senang' : 'biasa'} />}
-      <h1>{juara ? 'Timmu juara!' : `${TIM[t]!.nama} posisi ${posisi}`}</h1>
-      <p className="poin">{skorTim[t]}</p>
-      <p>{juara ? `Selamat untuk ${TIM[t]!.nama}.` : `dari ${tim.length} tim. Terima kasih sudah main Balap Bahtera!`}</p>
-    </section>
-  );
+  return <AkhirTim tim={baca.data.tim} skorTim={baca.data.skorTim} saya={saya} pemain={pemain} nama="Balap Bahtera" />;
 }

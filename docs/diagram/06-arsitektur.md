@@ -15,6 +15,7 @@ flowchart LR
   V --> P
   H <-- WSS --> S
   P <-- WSS --> S
+  P -- "WebRTC: joystick" --> H
 ```
 
 ## Status room

@@ -3,6 +3,7 @@ import type { StatePublik } from '../core/protokol';
 import { peringkat } from '../core/room';
 import { infoGame } from '../games/daftar';
 import { JEDA_KETUK } from '../games/Hp';
+import { pakaiToko } from '../core/toko';
 import { GAME_HP } from '../games/player';
 import { Avatar, Galat, IkonMahkota, Pita } from '../ui';
 import { Lobby } from './Lobby';
@@ -16,6 +17,13 @@ type Main = Extract<NonNullable<StatePublik['game']>, { fase: 'main' }>;
 /** Isi HP setelah masuk: lobby, pengaturan, atau game. Kendali master berlaku untuk semua game. */
 export function RuangMain({ sesi, state }: { sesi: SesiPemain; state: StatePemain }) {
   const { room, identitas, sambungan, rahasia } = state;
+  const { jalur } = pakaiToko(sesi.gerak);
+  const perluGerak = GAME_HP[room?.game?.id ?? '']?.gerak ?? false;
+  useEffect(() => {
+    if (!perluGerak) return;
+    sesi.gerak.mulai();
+    return sesi.gerak.tutup;
+  }, [perluGerak, sesi]);
   if (!room) return null;
   const master = room.masterId === identitas.id;
   const game = room.game;
@@ -35,6 +43,7 @@ export function RuangMain({ sesi, state }: { sesi: SesiPemain; state: StatePemai
             <modul.PlayerView
               data={game.data} rahasia={rahasia?.roundId === game.roundId ? rahasia.data : null} tahap={game.tahap} roundId={game.roundId} saya={identitas.id} pemain={room.pemain}
               tersambung={sambungan === 'ok'} kirim={(input) => sesi.input(game.roundId, input)}
+              gerak={{ atur: sesi.gerak.atur, lepas: sesi.gerak.berhenti, jalur }}
             />
           )}
           {master

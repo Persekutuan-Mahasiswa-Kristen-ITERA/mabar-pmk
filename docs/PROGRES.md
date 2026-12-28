@@ -8,12 +8,28 @@ Diperbarui 28 Desember 2026.
 | 2a Adu Kuis | Selesai dan lolos di Supabase, **menunggu uji HP asli** |
 | 2b Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | Selesai dan lolos di Supabase, **menunggu uji HP asli** |
 | 3 Sprite, suara, Balap Bahtera | Selesai dan lolos di Supabase, **menunggu uji main bareng teman PMK** |
-| 4 Game joystick | Halaman tes WebRTC jadi, **menunggu hasil tes di WiFi kampus** |
+| 4 Game joystick | Tiga game jadi, **menunggu uji nyata di HP dan WiFi kampus** |
 
 ## Tampilan
 Gaya futuristik (28 Desember 2026) dengan warna dan logo brand kit PMK ITERA; font Oxanium dan Exo 2. Aturannya ada di skill `ui-layar-dan-hp`.
 
 ## Tahap 4
+**Jadi:** Tangkap Manna, Sumo Bola, dan Labirin Kompak, dengan joystick di HP (tombol panah juga bisa, untuk mencoba dari laptop).
+
+**Keputusan game**
+- Arah joystick lewat WebRTC tiap 50 ms. Selama belum tersambung atau diblokir, lewat Supabase paling cepat tiap 200 ms dan melambat kalau pemain banyak, supaya di bawah 100 kejadian per detik. HP mencoba jalur langsung lagi setelah 3 detik, lalu tiap 15 detik. Pesan `gerak` dan `tawaran` harus membawa token pemainnya.
+- Arah joystick tidak masuk state room. Arena di laptop menghitung gerakan 60 kali per detik, lalu melapor ke logika game (`src/games/gerak/`), yang mengurus ronde, waktu, dan poin.
+- Tangkap Manna: 50 poin, emas 150. Sumo: 1000 untuk yang bertahan terakhir, 0 untuk yang pertama jatuh, sisanya dibagi rata; arena menyusut. Labirin: arah bola adalah rata-rata tarikan anggota, poin tim 1000/600/300/100, dan setelah tim pertama sampai yang lain punya 15 detik.
+- Labirin butuh minimal 4 orang, dua per tim. Kalau orangnya kurang, jumlah tim dikurangi otomatis.
+- Laptop di-refresh: poin manna, urutan jatuh sumo, dan posisi bola labirin tetap; pemain sumo yang bertahan disusun ulang dari tepi.
+- Laptop terputus: arena berhenti dan waktunya digeser. Pemain sumo yang pergi lebih dari 8 detik dianggap jatuh. Sumo di atas 14 orang memakai nomor, bukan nama.
+
+**Hasil uji:** 119 test dan build lolos. `qa-tester` menemukan 11 hal (0 kritis), 8 diperbaiki.
+
+**Dibiarkan:** labirin 4 tim memang kecil di layar 1280x720; tim labirin yang ditinggal semua anggotanya baru terisi kalau ada pemain baru; podium labirin kosong kalau diakhiri tanpa poin; pesan `input` dan `master` belum memeriksa token (sudah begitu sejak Tahap 1).
+
+**Belum:** joystick di HP asli, WiFi kampus, dan kelancaran arena di laptop acara dengan 30 pemain.
+
 **Jadi:** halaman tes `/tes` (laptop) dan `/tes/KODE` (HP). HP mencoba tersambung langsung ke laptop, lalu mengukur jeda dan pesan hilang dengan irama joystick (10 pesan per detik).
 
 **Keputusan**

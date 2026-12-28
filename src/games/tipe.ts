@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { ZodType } from 'zod';
+import type { Arah } from '../core/gerak';
 import type { Room } from '../core/room';
 import type { StatePublik } from '../core/protokol';
 
@@ -16,7 +17,9 @@ export type Kejadian<I> =
   | { jenis: 'detak' }
   | { jenis: 'lanjut' | 'lewati' | 'akhiri' }
   /** Host sempat berhenti (refresh, putus): waktu ronde dimundurkan sebanyak ini. */
-  | { jenis: 'geser'; ms: number };
+  | { jenis: 'geser'; ms: number }
+  /** Dari arena game joystick di laptop. Isinya diperiksa game itu sendiri. */
+  | { jenis: 'laporan'; laporan: unknown };
 
 /** Logika game. Murni, tanpa DOM, dan hanya dimuat di laptop. */
 export interface LogikaGame<S = unknown, I = unknown, O = unknown> {
@@ -46,6 +49,11 @@ export interface LogikaGame<S = unknown, I = unknown, O = unknown> {
 export interface PropsHost<S> {
   state: S;
   pemain: Room['pemain'];
+  /** Arah joystick terkini, null kalau HP-nya tidak memberi kabar. */
+  gerak(id: string): Arah | null;
+  lapor(roundId: string, laporan: unknown): void;
+  /** Laptop sedang terputus: arena ikut berhenti, dan waktunya digeser setelah tersambung. */
+  jeda: boolean;
 }
 
 export interface PropsPengaturan {
@@ -64,6 +72,8 @@ export interface PropsPemain {
   pemain: StatePublik['pemain'];
   /** HP dan layar sama-sama tersambung. */
   tersambung: boolean;
+  /** Joystick. Hanya berfungsi untuk game yang memasang `gerak` di `player.ts`. */
+  gerak: { atur(x: number, y: number): void; lepas(): void; jalur: 'menyambung' | 'langsung' | 'cadangan' };
   /** Menolak (reject) kalau tidak terkirim. Sukses belum berarti diterima layar: tunggu buktinya di `data`. */
   kirim(input: unknown): Promise<void>;
 }
@@ -72,7 +82,7 @@ export interface SisiHost {
   logika: LogikaGame;
   HostView: ComponentType<PropsHost<never>>;
   /** Pengganti podium umum, misalnya untuk game per tim. */
-  JuaraView?: ComponentType<PropsHost<never>>;
+  JuaraView?: ComponentType<Pick<PropsHost<never>, 'state' | 'pemain'>>;
   /** Dipanggil saat master membuka pengaturan, untuk mengunduh bagian yang besar lebih awal. */
   siapkan?(): void;
 }
@@ -84,4 +94,6 @@ export interface SisiHp {
   AkhirView?: ComponentType<Pick<PropsPemain, 'data' | 'saya' | 'pemain'>>;
   /** Tombol Lewati minta konfirmasi, untuk game yang diketuk cepat. */
   yakinLewati?: boolean;
+  /** Buka jalur joystick sejak pengaturan. */
+  gerak?: boolean;
 }

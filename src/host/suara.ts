@@ -19,6 +19,9 @@ const BUNYI = {
   langkah: { bentuk: 'triangle', keras: 0.24, nada: [[880, 0, 0.3]] },
   detik: { bentuk: 'square', keras: 0.07, nada: [[660, 0, 0.07]] },
   hasil: { bentuk: 'triangle', keras: 0.26, nada: [[523, 0, 0.45], [659, 0.05, 0.45], [784, 0.1, 0.5]] },
+  ambil: { bentuk: 'triangle', keras: 0.18, nada: [[988, 0, 0.07], [1319, 0.06, 0.12]] },
+  bentur: { bentuk: 'sine', keras: 0.3, nada: [[140, 0, 0.12]] },
+  jatuh: { bentuk: 'triangle', keras: 0.24, nada: [[440, 0, 0.12], [330, 0.1, 0.12], [220, 0.2, 0.25]] },
   juara: {
     bentuk: 'triangle', keras: 0.28,
     nada: [[523, 0, 0.14], [523, 0.16, 0.1], [523, 0.28, 0.1], [698, 0.4, 0.3], [880, 0.4, 0.3], [784, 0.72, 0.2], [1047, 0.94, 0.8], [659, 0.94, 0.8], [784, 0.94, 0.8]],

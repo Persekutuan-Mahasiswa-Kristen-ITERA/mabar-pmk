@@ -63,7 +63,7 @@ Tipe soal: benar/salah, pilihan ganda, pilih 2 atau lebih, mengurutkan, isian. A
 - **Game 2D:** Phaser 4, hanya dimuat di layar laptop.
 - **Data:** soal berupa JSON di repo. Versi pertama tanpa database dan tanpa login.
 
-**Batas yang perlu diperhatikan (Supabase paket Free):** 200 koneksi bersamaan dan 100 pesan per detik. Satu broadcast ke banyak HP dihitung per penerima. Kuis aman untuk 30 pemain kalau HP hanya mengirim saat menjawab. **Game joystick bisa melewati batas** (8 pemain × 10 pesan/detik = sekitar 160 kejadian/detik). Untuk tahap 4 dipakai WebRTC (HP langsung ke laptop, Supabase hanya untuk perkenalan awal), dengan syarat lolos halaman tes `/tes` di jaringan acara. Cadangan kalau WiFi memblokir: hotspot, lalu paket berbayar.
+**Batas yang perlu diperhatikan (Supabase paket Free):** 200 koneksi bersamaan dan 100 pesan per detik. Satu broadcast ke banyak HP dihitung per penerima. Kuis aman untuk 30 pemain kalau HP hanya mengirim saat menjawab. **Game joystick bisa melewati batas** (8 pemain × 10 pesan/detik = sekitar 160 kejadian/detik). Untuk tahap 4 dipakai WebRTC (HP langsung ke laptop, Supabase hanya untuk perkenalan awal). Kalau jaringan memblokir, HP otomatis memakai Supabase dengan irama lebih jarang: tetap bisa dimainkan, tetapi gerakannya kurang halus. Halaman `/tes` menunjukkan jalur mana yang didapat.
 
 ## 7. Kebutuhan lain
 - HP: layar potret, tombol minimal 48 px, ringan di HP lama.
@@ -83,4 +83,4 @@ Tipe soal: benar/salah, pilihan ganda, pilih 2 atau lebih, mengurutkan, isian. A
 
 ## 9. Belum diputuskan
 - Siapa yang menulis dan memeriksa bank soal PMK.
-- Jaringan untuk game joystick: menunggu hasil `/tes` di WiFi kampus.
+- Apakah jalur cadangan cukup nyaman di WiFi kampus: menunggu hasil `/tes` dan uji main di sana.

@@ -35,6 +35,7 @@ Dengan begitu game joystick nanti bisa memakai Socket.IO lokal tanpa mengubah ga
 | host → HP | `joined` / `rejected` | `joined` membawa state dan `playerIds` semua yang baru masuk (digabung, maksimal 1 siaran per detik); `rejected` membawa alasan |
 | host → HP | `state` | fase, master, pemain, game, data publik ronde |
 | HP → host | `tawaran` | playerId, token, sdp: minta jalur langsung WebRTC (`transport/langsung.ts`) |
+| HP → host | `gerak` | playerId, isi `[ke, x, y]`: joystick lewat jalur cadangan |
 | host → HP | `jawaban` | sdp, lewat kanal rahasia HP itu |
 | host → HP | `secret` | roundId, data; per pemain, hanya untuk peran/kata rahasia |
 

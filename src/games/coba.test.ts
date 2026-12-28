@@ -14,6 +14,7 @@ const sendirian = (coba: boolean): Room => {
 const OPSI: Record<string, unknown> = {
   kuis: { kelompok: 'umum', kategori: 'dunia', jumlah: 5, waktu: 10 },
   angka: { jumlah: 5, waktu: 15 }, gambar: { jumlah: 3, waktu: 45 }, ngibul: { jumlah: 1, waktu: 15 }, bahtera: { jumlah: 1, waktu: 2 },
+  manna: { jumlah: 1, waktu: 30 }, sumo: { jumlah: 1, waktu: 30 }, labirin: { jumlah: 1, waktu: 2 },
 };
 
 it.each(DAFTAR_GAME)('mode coba: $nama tamat dengan 1 pemain', ({ id, minPemain }) => {
