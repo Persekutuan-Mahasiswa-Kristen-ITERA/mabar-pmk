@@ -9,6 +9,7 @@ Diperbarui 28 Desember 2026.
 | 2b Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | Selesai dan lolos di Supabase, **menunggu uji HP asli** |
 | 3 Sprite, suara, Balap Bahtera | Selesai dan lolos di Supabase, **menunggu uji main bareng teman PMK** |
 | 4 Game joystick | Tiga game jadi, **menunggu uji nyata di HP dan WiFi kampus** |
+| Visual 3D (branch `visual-3d`) | Langkah 1 selesai: audit, rencana, daftar aset. **Menunggu persetujuan** |
 
 ## Tampilan
 Gaya futuristik (28 Desember 2026) dengan warna dan logo brand kit PMK ITERA; font Oxanium dan Exo 2. Aturannya ada di skill `ui-layar-dan-hp`.

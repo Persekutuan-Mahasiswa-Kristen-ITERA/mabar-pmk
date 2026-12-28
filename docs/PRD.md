@@ -83,4 +83,5 @@ Tipe soal: benar/salah, pilihan ganda, pilih 2 atau lebih, mengurutkan, isian. A
 
 ## 9. Belum diputuskan
 - Siapa yang menulis dan memeriksa bank soal PMK.
+- Upgrade visual 3D sedang direncanakan di branch `visual-3d`: lihat `AUDIT-VISUAL.md` dan `RENCANA-3D.md`. Bagian 5 dan 6 diperbarui saat tiap game selesai.
 - Apakah jalur cadangan cukup nyaman di WiFi kampus: menunggu hasil `/tes` dan uji main di sana.

@@ -1,0 +1,115 @@
+# Rencana upgrade visual 3D
+Branch `visual-3d`. Dasarnya `AUDIT-VISUAL.md`. Main tidak disentuh sampai pemilik proyek setuju.
+
+## Arah
+Satu dunia yang sama untuk semua game: **pesisir tanah Alkitab menjelang matahari terbenam**. Cahaya keemasan dari satu matahari rendah, bayangan kebiruan, air hijau toska, kayu, batu pasir, dan kain warna tim. Warna emas dan cokelat PMK muncul sebagai cahaya dan bahan, bukan sebagai bidang datar.
+
+| Game | Tempat |
+|---|---|
+| Lobby, podium | Dermaga saat senja |
+| Balap Bahtera | Sungai berkelok menuju laut |
+| Sumo Bola | Panggung batu bundar di atas air |
+| Tangkap Manna | Perkemahan di padang gurun pagi hari |
+| Labirin Kompak | Lorong tembok kota batu pasir |
+| Kuis, Tebak Angka | Panggung dengan tirai dan lentera |
+| Gambar dan Tebak | Bengkel dengan kanvas di penyangga |
+| Siapa Ngibul? | Api unggun malam hari, karakter duduk melingkar |
+
+Teks tetap HTML di atas panel gelap, bukan 3D, supaya tajam dan terbaca dari 5 meter.
+
+## Teknik
+- **Three.js 0.188** (MIT) dengan WebGL. Dimuat terpisah, hanya di laptop, mulai saat pengaturan dibuka. HP tidak mengunduhnya.
+- Logika game tetap murni dan dites tanpa grafis seperti sekarang; hanya lapisan gambar yang diganti.
+- Phaser dihapus setelah game terakhir pindah; saat itu bagian stack di `AGENTS.md` dan SKPL ikut diganti.
+- Kalau WebGL gagal, game tetap bisa dimainkan dengan tampilan sederhana.
+
+**Pengukuran awal** di laptop pengembangan (Ryzen 5 6600H, Radeon 680M, Ubuntu), adegan uji 1080p, 300 ribu segitiga, bayangan 2048:
+
+| Layar | Waktu gambar (tengah) | p95 |
+|---|---|---|
+| 1, air memantul | 8,2 ms | 10,8 ms |
+| 2, air memantul | 10,0 ms | 12,4 ms |
+| 4, air memantul | 12,5 ms | 14,2 ms |
+| 4, kualitas rendah (60 ribu segitiga, tanpa bayangan) | 3,1 ms | 5,4 ms |
+
+Batas 60 fps adalah 16,7 ms. Ini adegan uji sederhana tanpa karakter, partikel, dan logika, dengan segitiga di bawah anggaran penuh. Untuk 4 layar sisanya tipis, jadi pantulan air dimatikan otomatis di 3–4 layar dan anggarannya 300 ribu segitiga. Diukur lagi di prototipe.
+
+| Kualitas | Bayangan | Air | Resolusi | Sasaran |
+|---|---|---|---|---|
+| Tinggi | 2048 | Memantul | Penuh, maks. 1920×1080 | 60 fps |
+| Rendah | Bercak sederhana | Tanpa pantulan | 70% | Minimal 30 fps di laptop lebih lemah |
+
+Tombolnya di laptop, di sebelah tombol suara, dan pilihannya diingat. Bawaannya Tinggi; kalau fps lama di bawah 35, laptop menawarkan pindah ke Rendah.
+
+**Anggaran:** unduhan pertama sebuah game maks. 12 MB, tekstur 1K (maks. 2K untuk tanah), model GLB terkompresi.
+
+## Karakter
+Enam avatar yang sama (Dombi, Pati, Iko, Leo, Uta, Kedo) dibuat ulang sebagai 3D **buatan sendiri** di Blender lewat skrip. Tidak ada paket CC0 yang memuat keenamnya dengan gaya yang sama. Gerakannya: diam, jalan, dayung, senang, jatuh. Gambar thumbnail dan ikon HP dirender dari model yang sama. Skill `sprite-karakter` (gaya datar, tanpa software 3D) diperbarui di langkah 2, begitu karakternya disetujui.
+
+## Balap Bahtera
+- **Kamera** di belakang bahtera, sedikit di atas, ikut miring di belokan. Layar dibagi: 1 penuh, 2 kiri-kanan, 3–4 kisi 2×2 (3 tim: kotak keempat berisi minimap besar).
+- **Lintasan** sungai yang melebar ke laut, panjang sekitar 75 detik, dengan belokan, batu, batang kayu, arus cepat, dan gapura finis. Menabrak memperlambat, tidak menghentikan.
+- **Nakhoda** menyetir kiri-kanan dengan HP potret dan menekan tombol item. Dipilih acak dan berganti tiap balapan. Kalau terputus, anggota lain menggantikan.
+- **Anggota** mengetuk untuk tenaga. Tenaga tim = rata-rata ketukan anggota, jadi jumlah anggota tidak membuat menang. Tanpa ketukan bahtera tetap melaju pelan.
+- **Tim tanpa pengetuk** (nakhoda sendirian) mendapat tenaga otomatis setara ketukan sedang. Kalau nakhodanya terputus, bahtera mengikuti arus di tengah sungai sampai ia kembali.
+- **Jumlah tim** paling banyak 4 dan dikurangi otomatis: 1 pemain 1 tim, 2–3 pemain 2 tim, mulai 4 pemain minimal dua orang per tim. Jadi 5 pemain bermain dalam 2 tim.
+- **Selesai** 30 detik setelah tim pertama finis, atau paling lama 150 detik. Yang belum finis diurutkan menurut jarak.
+- **Pemain telat** masuk sebagai anggota tim yang paling sedikit orangnya.
+- **Item** dari peti terapung, satu per bahtera: *angin dorong* (cepat 2,5 detik), *ombak* (menggoyang bahtera di depan), *pelindung* (menahan satu ombak atau tabrakan). Tim di belakang lebih sering dapat angin.
+- **Layar** menampilkan posisi, minimap, item, dan hitung mundur dengan aba-aba.
+- **Pesan:** WebRTC dulu. Cadangan Supabase: nakhoda 5 per detik (4 kalau 4 tim), anggota tiap 2 detik dengan waktu mulai diacak. Irama joystick yang sekarang (sekitar 1 per detik dengan 30 pemain) terlalu jarang untuk menyetir, jadi nakhoda punya irama sendiri. Item yang didapat dikirim ke HP nakhoda lewat jalur langsung, atau kanal rahasianya di jalur cadangan.
+- Nama item, lintasan, dan bentuknya rancangan sendiri; tidak meniru game balap yang sudah ada.
+
+## Game lain
+- **Sumo Bola:** kamera tetap, miring dari belakang. Karakter di dalam bola kaca, tepi panggung runtuh saat arena menyusut, cipratan saat jatuh.
+- **Tangkap Manna:** 1–4 pemain memakai layar terbagi dengan kamera di belakang tiap karakter. Lebih dari 4 pemain memakai satu kamera dari belakang rombongan, karena 30 kamera tidak mungkin terbaca.
+- **Labirin Kompak:** layar terbagi per tim, kamera belakang-atas mengikuti bola, dengan minimap kecil.
+- **Adu Kuis:** panggung di belakang panel soal; karakter pemain bereaksi. Field `gambar` opsional per soal: berkas lokal beserta teks alternatif dan sumbernya.
+- **Tebak Angka, Gambar dan Tebak, Siapa Ngibul?:** panggung masing-masing seperti tabel di atas.
+
+## Daftar aset
+Lisensi dicek di situs resminya pada 29 Desember 2026. Tiap aset yang jadi dipakai dicek lagi, lalu dicatat di `public/CREDITS.md`.
+
+| Kebutuhan | Kandidat | Lisensi |
+|---|---|---|
+| Karakter, bahtera, gapura, panggung, item | Buatan sendiri di Blender | Milik proyek |
+| Langit dan cahaya | Poly Haven HDRI: `qwantani_late_afternoon_puresky`, `qwantani_dusk_1_puresky`, `belfast_sunset_puresky` | CC0 |
+| Pasir | Poly Haven: `aerial_sand`, `coast_sand_01`, `damp_beach_sand` | CC0 |
+| Batu dan tembok | Poly Haven: `large_sandstone_blocks`, `castle_brick_01` | CC0 |
+| Kayu | Poly Haven: `brown_planks_03`, `dark_wooden_planks`; ambientCG: `Planks037A` | CC0 |
+| Barang kecil | Poly Haven: `wooden_barrels_01`, `brass_diya_lantern`, `ceramic_pot` | CC0 |
+| Batu tepi sungai | Poly Haven: `coast_rocks_01` (1,3 juta segitiga, harus disederhanakan) atau buatan sendiri | CC0 |
+| Tanaman | Quaternius: Stylized Nature MegaKit | CC0 |
+| Partikel | Kenney: Particle Pack | CC0 |
+| Efek suara | Kenney: Impact Sounds, Interface Sounds | CC0 |
+| Musik pendek | Kenney: Music Jingles | CC0 |
+| Suara air dan angin | Dibangkitkan browser, seperti suara sekarang | Milik proyek |
+
+**Tidak dipakai**
+- Kenney Pirate Kit, Watercraft Kit, Cube Pets: CC0, tetapi bentuk kotak berwarna datar tidak cocok dengan tekstur semi-realistis.
+- Poly Haven `dutch_ship_*` dan `ship_pinnace`: kapal Eropa, 110–180 ribu segitiga, bukan bahtera.
+- Paket Quaternius berlisensi QAL: bukan CC0. Lisensi Quaternius harus dicek per paket.
+
+## Urutan
+| Langkah | Isi | Selesai kalau |
+|---|---|---|
+| 1 | Audit, rencana, daftar aset | Pemilik proyek menulis "lanjut" |
+| 2 | Prototipe Balap Bahtera: 1 lintasan, 2 tim, menyetir, tap, 2 karakter 3D, minimap, posisi, dua kualitas | Dicoba dengan HP asli |
+| 3 | Balap Bahtera lengkap: 3–4 tim, item, rintangan, 6 karakter, efek menang, suara | Dicoba dan disetujui |
+| 4a–4g | Sumo, Manna, Labirin, Kuis, Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | Berhenti di tiap game |
+
+Thumbnail tiap game dibuat bersama gamenya. Lobby, podium, dan beranda ikut di langkah 4a karena memakai karakter yang sama.
+
+## Risiko
+| Risiko | Penanganan |
+|---|---|
+| Karakter buatan sendiri kurang bagus | Dua karakter dulu di prototipe, dinilai pemilik proyek sebelum yang lain dibuat |
+| 3–4 layar di bawah 60 fps | Pantulan air dimatikan dulu, lalu bayangan; ukur di tiap langkah |
+| Menyetir terasa telat di jalur Supabase | Belokan lebar, setir dihaluskan di laptop; uji khusus dengan WebRTC dimatikan |
+| Laptop acara lebih lemah | Kualitas rendah dan tampilan sederhana |
+| Unduhan lambat di WiFi acara | Dimuat sejak pengaturan dibuka, ada tanda kemajuan |
+
+## Perlu keputusan pemilik proyek
+Kalau tidak ada jawaban, yang dipakai adalah usulannya.
+1. Tangkap Manna dengan lebih dari 4 pemain: satu kamera bersama dari belakang rombongan.
+2. Skill `ui-layar-dan-hp` melarang gradasi dan confetti. Usulan: larangan tetap untuk panel dan HP, tidak berlaku untuk adegan 3D dan efek menang.
