@@ -4,10 +4,11 @@ import {
 } from 'three';
 import type { AvatarId } from '../../core/avatar';
 import type { Kualitas } from '../../grafis/kualitas';
-import { buang } from '../../grafis/toon';
+import { bahanGaris, buang } from '../../grafis/toon';
 import { GudangModel, tanpaBayangan, type Tokoh } from './awak';
 import { buatDunia, MATAHARI, WARNA_KABUT, type Dunia } from './dunia';
-import type { Bahtera, Benturan } from './simulasi';
+import { BendaLepas, GarisAngin, Konfeti, kubah, pitaArus } from './efek';
+import { LAMA_GOYAH, type Arena, type Bahtera, type Peristiwa } from './simulasi';
 import { WARNA_TIM } from './warna';
 
 /** Adegan 3D Balap Bahtera. Hanya membaca hasil simulasi, tidak pernah mengubahnya. */
@@ -17,7 +18,9 @@ export interface AwakBahtera {
   pendayung: { id: string; avatar: AvatarId }[];
 }
 export interface Bingkai {
-  bahtera: readonly Bahtera[];
+  arena: Arena;
+  /** Detik sejak mulai. */
+  waktu: number;
   /** Detik menuju mulai; negatif kalau sudah mulai. */
   menujuMulai: number;
   ketuk(id: string): number;
@@ -130,6 +133,11 @@ interface Kapal {
   arahKamera: number;
   dorong: number;
   guncang: number;
+  /** Garis tepi awak dan bahtera, dimatikan di layar yang melihatnya dari jauh. */
+  garis: Object3D[];
+  awak: Object3D[];
+  pelindung: Object3D;
+  angin: GarisAngin;
 }
 
 export async function buatAdegan(wadah: HTMLElement, jumlah: number, kualitas: Kualitas) {
@@ -152,12 +160,17 @@ class Adegan {
   private pengamat: ResizeObserver;
   private waktu = 0;
   private tandaAwak = '';
+  private lepas = new BendaLepas();
+  private konfeti: Konfeti;
+  private sejakMenang = 0;
+  /** Hanya layar pemenang yang tampil, memenuhi layar. */
+  private sorot: number | null = null;
   private tinggi: boolean;
   private diam = tenang();
 
   constructor(private wadah: HTMLElement, readonly renderer: WebGLRenderer, private gudang: GudangModel, jumlah: number, kualitas: Kualitas) {
     this.tinggi = kualitas === 'tinggi';
-    this.dunia = buatDunia(!this.tinggi);
+    this.dunia = buatDunia(!this.tinggi || jumlah > 2);
     renderer.toneMapping = NoToneMapping;
     renderer.shadowMap.enabled = this.tinggi;
     renderer.shadowMap.type = PCFShadowMap;
@@ -169,13 +182,15 @@ class Adegan {
     this.adegan.add(this.dunia.akar, new HemisphereLight('#a9c8ff', '#c79a78', 1.5), this.matahari, this.matahari.target);
     const { shadow } = this.matahari;
     this.matahari.castShadow = this.tinggi;
-    shadow.mapSize.set(2048, 2048);
+    // Tiga atau empat layar berarti bayangannya juga dihitung sebanyak itu.
+    shadow.mapSize.setScalar(jumlah > 2 ? 1024 : 2048);
     shadow.bias = -0.0006;
     shadow.normalBias = 0.05;
     Object.assign(shadow.camera, { left: -44, right: 44, top: 44, bottom: -44, near: 1, far: 170 });
 
     this.cipratan = new Cipratan(this.tinggi ? 260 : 70);
-    this.adegan.add(this.cipratan.mesh);
+    this.konfeti = new Konfeti(this.tinggi ? 170 : 60);
+    this.adegan.add(this.cipratan.mesh, this.konfeti.mesh, this.lepas.akar, pitaArus(this.dunia.waktu));
     this.kapal = Array.from({ length: jumlah }, (_, t) => this.buatKapal(t));
     this.pengamat = new ResizeObserver(this.ukur);
     this.pengamat.observe(wadah);
@@ -187,10 +202,11 @@ class Adegan {
     const warna = WARNA_TIM[t]!.kain;
     const [lambung, bendera, kemudi] = ['lambung', 'bendera', 'kemudi'].map((b) => this.gudang.ambil('bahtera', b, warna)) as [Object3D, Object3D, Object3D];
     goyang.add(lambung, bendera, kemudi);
-    akar.add(goyang);
+    const [pelindung, angin] = [kubah(), new GarisAngin()];
+    akar.add(goyang, pelindung, angin.mesh);
     const jejak = new Jejak(this.dunia.waktu);
     this.adegan.add(akar, jejak.mesh);
-    return { akar, goyang, bendera, kemudi, nakhoda: null, kursi: [], jejak, kamera: new PerspectiveCamera(60, 1, 0.3, 1500), arahKamera: 0, dorong: 0, guncang: 0 };
+    return { akar, goyang, bendera, kemudi, nakhoda: null, kursi: [], jejak, kamera: new PerspectiveCamera(60, 1, 0.3, 1500), arahKamera: 0, dorong: 0, guncang: 0, garis: [], awak: [], pelindung, angin };
   }
 
   aturAwak(awak: readonly AwakBahtera[]) {
@@ -220,20 +236,28 @@ class Adegan {
         k.goyang.add(tokoh.akar, dayung);
         return { id, tokoh, dayung, sisi, fase: i * 0.12 };
       });
+      k.awak = [...(k.nakhoda ? [k.nakhoda.akar] : []), ...k.kursi.flatMap((x) => [x.tokoh.akar, x.dayung])];
+      k.garis = [];
+      k.goyang.traverse((o) => { if (o instanceof Mesh && o.material === bahanGaris) k.garis.push(o); });
     });
   }
 
-  benturan(daftar: readonly Benturan[]) {
-    for (const { tim, keras } of daftar) {
-      if (keras < 1.2) continue;
-      this.kapal[tim]!.guncang = Math.min(1, keras / 7);
+  peristiwa(daftar: readonly Peristiwa[]) {
+    for (const p of daftar) {
+      if (p.jenis === 'terhempas') this.kapal[p.tim]!.guncang = 1;
+      if ('keras' in p && p.keras >= 1.2) this.kapal[p.tim]!.guncang = Math.min(1, p.keras / 7);
     }
   }
 
   gambar(b: Bingkai, dt: number) {
     this.waktu += dt;
     this.dunia.waktu.value = this.waktu;
-    this.kapal.forEach((k, t) => this.gerakkan(k, b.bahtera[t]!, b, t, dt));
+    this.kapal.forEach((k, t) => this.gerakkan(k, b.arena.bahtera[t]!, b, t, dt));
+    this.lepas.perbarui(b.arena, this.waktu, b.waktu);
+    this.sorot = b.menang;
+    this.sejakMenang = b.menang === null ? 0 : this.sejakMenang + dt;
+    const juara = b.arena.bahtera[b.menang ?? 0]!;
+    this.konfeti.perbarui(juara.x, juara.z, this.diam ? 0 : this.sejakMenang);
     this.cipratan.perbarui(dt);
     this.lukis();
   }
@@ -245,7 +269,11 @@ class Adegan {
     k.akar.position.set(b.x, 0.04 + Math.sin(w * 1.7) * 0.07, b.z);
     k.akar.rotation.y = -b.arah;
     k.guncang *= Math.exp(-5 * dt);
-    k.goyang.rotation.set(Math.sin(w * 1.35) * 0.018 + laju * 0.0032, 0, Math.sin(w * 1.1) * 0.022 - b.setir * Math.min(1, laju / 9) * 0.13 + Math.sin(this.waktu * 34) * k.guncang * 0.05);
+    // Terhempas ombak: terpelanting satu putaran, lalu kembali lurus.
+    const putaran = b.goyah > 0 && !this.diam ? (b.goyah / LAMA_GOYAH) ** 2 * Math.PI * 2 : 0;
+    k.pelindung.visible = b.pelindung > 0 && (b.pelindung > 2 || Math.sin(this.waktu * 18) > 0);
+    k.angin.perbarui(this.waktu, b.angin > 0);
+    k.goyang.rotation.set(Math.sin(w * 1.35) * 0.018 + laju * 0.0032, putaran, Math.sin(w * 1.1) * 0.022 - b.setir * Math.min(1, laju / 9) * 0.13 + Math.sin(this.waktu * 34) * k.guncang * 0.05);
     k.bendera.rotation.y = -Math.PI / 2 + Math.sin(w * 5.2) * 0.22 + b.setir * 0.3;
     k.kemudi.rotation.y = -b.setir * 0.5;
     const menang = bingkai.menang === t;
@@ -255,8 +283,8 @@ class Adegan {
       const { akar, bagian } = k.nakhoda;
       akar.position.y = 0.94 + lompat * 0.35;
       akar.rotation.set(0, -b.setir * 0.35, -b.setir * 0.16);
-      if (bagian.kepala) bagian.kepala.rotation.set(Math.sin(w * 2) * 0.03, -b.setir * 0.4, 0);
-      for (const [tangan, s] of [[bagian.tanganKi, -1], [bagian.tanganKa, 1]] as const) tangan?.rotation.set(menang ? 2.7 : 0.75 + b.setir * s * 0.25, 0, menang ? s * 0.4 : 0);
+      bagian.kepala.rotation.set(Math.sin(w * 2) * 0.03, -b.setir * 0.4, 0);
+      for (const [tangan, s] of [[bagian.tanganKi, -1], [bagian.tanganKa, 1]] as const) tangan.rotation.set(menang ? 2.7 : 0.75 + b.setir * s * 0.25, 0, menang ? s * 0.4 : 0);
     }
     for (const p of k.kursi) {
       const tenaga = bingkai.ketuk(p.id);
@@ -268,8 +296,8 @@ class Adegan {
       const { akar, bagian } = p.tokoh;
       akar.position.y = 0.42 + lompat * 0.35;
       akar.rotation.x = menang ? 0 : -ayun * 0.24 * luas;
-      bagian.kepala?.rotation.set(ayun * 0.1 * luas, 0, 0);
-      for (const [tangan, s] of [[bagian.tanganKi, -1], [bagian.tanganKa, 1]] as const) tangan?.rotation.set(menang ? 2.7 : 0.95 - ayun * 0.5 * luas, 0, menang ? s * 0.4 : 0);
+      bagian.kepala.rotation.set(ayun * 0.1 * luas, 0, 0);
+      for (const [tangan, s] of [[bagian.tanganKi, -1], [bagian.tanganKa, 1]] as const) tangan.rotation.set(menang ? 2.7 : 0.95 - ayun * 0.5 * luas, 0, menang ? s * 0.4 : 0);
       // Dayung masuk air: ciprat.
       if (angkat < -0.6 && Math.random() < tenaga * dt * 26) {
         const samping = -p.sisi * 3.4;
@@ -290,7 +318,7 @@ class Adegan {
 
   private arahkan(k: Kapal, b: Bahtera, { menujuMulai, menang }: Bingkai, dt: number) {
     const tenaga = b.tenaga;
-    k.dorong += (tenaga - k.dorong) * halus(2, dt);
+    k.dorong += (tenaga + (b.angin > 0 ? 1.4 : 0) - k.dorong) * halus(2.5, dt);
     // Kamera menyusul haluan sedikit terlambat, jadi belokannya terasa.
     const beda = Math.atan2(Math.sin(b.arah - k.arahKamera), Math.cos(b.arah - k.arahKamera));
     k.arahKamera += beda * (Math.abs(beda) > 1.5 ? 1 : halus(3.2, dt));
@@ -306,7 +334,7 @@ class Adegan {
     const goncang = this.diam ? 0 : k.guncang * 0.16;
     k.kamera.position.set(b.x - mx * jauh + rentang(goncang), tinggi + rentang(goncang), b.z - mz * jauh);
     const lihat = MathUtils.lerp(7.5, 0, dekat);
-    k.kamera.lookAt(b.x + mx * lihat, MathUtils.lerp(1.1, 1.5, dekat), b.z + mz * lihat);
+    k.kamera.lookAt(b.x + mx * lihat, MathUtils.lerp(1.1, menang === null ? 1.5 : 0.1, dekat), b.z + mz * lihat);
     if (!this.diam) k.kamera.rotateZ(-b.setir * 0.035 * (1 - dekat));
     k.kamera.fov = 58 + (this.diam ? 0 : k.dorong * 9 * (1 - dekat));
   }
@@ -321,18 +349,27 @@ class Adegan {
   private lukis() {
     const { clientWidth: w, clientHeight: h } = this.wadah;
     this.renderer.info.reset();
-    Adegan.bagi(this.kapal.length).forEach(([x, y, lebar, tinggi], t) => {
-      const k = this.kapal[t]!;
+    const tampil = this.sorot === null ? this.kapal : [this.kapal[this.sorot]!];
+    Adegan.bagi(tampil.length).forEach(([x, y, lebar, tinggi], t) => {
+      const k = tampil[t]!;
       const kotak = [x * w, (1 - y - tinggi) * h, lebar * w, tinggi * h] as const;
       this.renderer.setViewport(...kotak);
       this.renderer.setScissor(...kotak);
       k.kamera.aspect = (lebar * w) / (tinggi * h);
+      // Papan hasil ada di kanan, jadi bahtera juara digeser ke kiri.
+      if (this.sorot === null) k.kamera.clearViewOffset();
+      else k.kamera.setViewOffset(w, h, w * 0.2, 0, w, h);
       k.kamera.updateProjectionMatrix();
       this.dunia.langit.position.copy(k.kamera.position).setY(0);
       // Bayangan hanya dihitung di sekitar bahtera layar ini, dibulatkan supaya tepinya tidak berkedip.
       const bulat = (n: number) => Math.round(n / 2) * 2;
       this.matahari.target.position.set(bulat(k.akar.position.x + Math.sin(k.arahKamera) * 20), 0, bulat(k.akar.position.z - Math.cos(k.arahKamera) * 20));
       this.matahari.position.copy(this.matahari.target.position).addScaledVector(MATAHARI, 85);
+      for (const lain of this.kapal) {
+        const jauh = lain.akar.position.distanceTo(k.kamera.position);
+        for (const o of lain.garis) o.visible = jauh < 45;
+        for (const o of lain.awak) o.visible = jauh < 130;
+      }
       this.renderer.render(this.adegan, k.kamera);
     });
   }
@@ -341,7 +378,8 @@ class Adegan {
     const { clientWidth: w, clientHeight: h } = this.wadah;
     if (!w || !h) return;
     const penuh = Math.min(devicePixelRatio, Math.sqrt((1920 * 1080) / (w * h)));
-    this.renderer.setPixelRatio(this.tinggi ? penuh : penuh * 0.7);
+    // Yang mahal adalah piksel pemandangannya; di layar yang kecil-kecil, selisih ini nyaris tidak terlihat.
+    this.renderer.setPixelRatio(penuh * (!this.tinggi ? 0.7 : this.kapal.length > 2 ? 0.85 : 1));
     this.renderer.setSize(w, h);
   };
 

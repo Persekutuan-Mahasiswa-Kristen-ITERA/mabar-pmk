@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { buatId } from '../../core/kode';
 import { acakDaftar, tambahSkor } from '../alat';
 import type { LogikaGame } from '../tipe';
+import { ITEM } from './item';
 import { siapkan, urutkan } from './simulasi';
 import { OpsiBahtera, type BahteraPublik } from './tipe';
 
@@ -14,6 +15,7 @@ export const POIN_URUTAN = [1000, 600, 300, 100];
 /** Dari simulasi di laptop. Disimpan juga supaya bahtera tetap di tempatnya setelah laptop di-refresh. */
 const Laporan = z.array(z.object({
   x: z.number(), z: z.number(), arah: z.number(), vx: z.number(), vz: z.number(), s: z.number(), setir: z.number(), tenaga: z.number(),
+  item: z.enum(ITEM).nullable(), angin: z.number(), goyah: z.number(), pelindung: z.number(),
   finis: z.number().nonnegative().nullable(),
 }));
 
@@ -141,6 +143,8 @@ export function buatLogikaBahtera(acak: () => number = Math.random): LogikaGame<
       langkah: s.langkah,
       tim: s.tim,
       nakhoda: s.nakhoda,
+      // Ikut siaran biasa (paling sering 1 per detik), supaya kuota jalur cadangan tetap aman.
+      item: s.laporan.map((b) => b.item),
       skorTim: s.skorTim,
       hasil: s.tahap === 'ronde' ? null : s.hasil,
     }),

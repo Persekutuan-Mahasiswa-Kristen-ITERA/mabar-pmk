@@ -1,10 +1,10 @@
 import {
-  BackSide, BufferAttribute, CanvasTexture, Color, DataTexture, DataUtils, HalfFloatType, LinearFilter, Mesh, MeshToonMaterial, Object3D, PlaneGeometry,
-  RedFormat, RepeatWrapping, RGFormat, ShaderMaterial, SphereGeometry, SRGBColorSpace, Vector2, type Texture, Vector3, type IUniform,
+  BackSide, BufferAttribute, CanvasTexture, Color, DataTexture, DataUtils, HalfFloatType, InstancedMesh, LinearFilter, Mesh, MeshBasicMaterial, MeshToonMaterial, Object3D, PlaneGeometry,
+  RedFormat, RepeatWrapping, RGFormat, RingGeometry, ShaderMaterial, SphereGeometry, SRGBColorSpace, Vector2, type Texture, Vector3, type IUniform,
 } from 'three';
 import { alang, batu, palem, pelampung, rumah, semak, tenda, tiangGapura, zaitun } from '../../grafis/benda';
 import { bahanToon, pasang, pasangBanyak, type Bentuk } from '../../grafis/toon';
-import { di, FINIS, MULAI, SAMPEL } from './lintasan';
+import { BATU, di, FINIS, MULAI, SAMPEL } from './lintasan';
 
 /** Pemandangan sungai: daratan, air, langit, dan semua yang tidak bergerak. */
 
@@ -158,6 +158,12 @@ function langit(uDerau: IUniform) {
     fragmentShader: /* glsl */`
       varying vec3 vArah; uniform vec3 uMatahari;
       ${DERAU_GLSL}
+      // Sudut melompat dari +180 ke -180 derajat tepat di belakang: kedua sisinya dilebur supaya tidak ada garis.
+      float lingkar(float putar, float kali, float geser, float y) {
+        float v = awanan(vec2(putar * kali + geser, y));
+        float tepi = abs(putar);
+        return tepi < 2.6 ? v : mix(v, awanan(vec2((putar - sign(putar) * 6.2831853) * kali + geser, y)), 0.5 * smoothstep(2.6, 3.1415927, tepi));
+      }
       void main() {
         vec3 a = normalize(vArah);
         float t = a.y; float putar = atan(a.x, -a.z);
@@ -169,16 +175,16 @@ function langit(uDerau: IUniform) {
         // Awan menggumpal: dasarnya rata, puncaknya bergelombang, terang di sisi matahari.
         for (int i = 0; i < 2; i++) {
           float k = float(i);
-          vec2 p = vec2(putar * (3.2 + k * 1.4) + k * 7.0, t * (9.0 + k * 3.0));
+          float kali = 3.2 + k * 1.4, geser = k * 7.0, y = t * (9.0 + k * 3.0);
           float dasar = 0.10 + k * 0.17;
-          float tubuh = awanan(p) + awanan(vec2(p.x * 0.5, k)) * 0.75 - max(0.0, t - dasar) * (3.4 - k) - smoothstep(dasar, dasar - 0.05, t) * 0.8;
+          float tubuh = lingkar(putar, kali, geser, y) + lingkar(putar, kali * 0.5, geser * 0.5, k) * 0.75 - max(0.0, t - dasar) * (3.4 - k) - smoothstep(dasar, dasar - 0.05, t) * 0.8;
           if (tubuh > 0.63) {
-            float terang = awanan(p + vec2(-0.22, 0.42));
+            float terang = lingkar(putar, kali, geser - 0.22, y + 0.42);
             w = terang < 0.47 ? vec3(1.0, 0.98, 0.93) : terang < 0.56 ? vec3(0.97, 0.88, 0.82) : vec3(0.70, 0.78, 0.89);
           }
         }
-        float jauh = 0.035 + 0.075 * awanan(vec2(putar * 4.0, 2.0));
-        float dekat = 0.012 + 0.055 * awanan(vec2(putar * 7.0, 8.0));
+        float jauh = 0.035 + 0.075 * lingkar(putar, 4.0, 0.0, 2.0);
+        float dekat = 0.012 + 0.055 * lingkar(putar, 7.0, 0.0, 8.0);
         if (t < jauh) w = vec3(0.53, 0.63, 0.74);
         if (t < dekat) w = vec3(0.60, 0.60, 0.56);
         gl_FragColor = vec4(w, 1.0);
@@ -270,6 +276,12 @@ function taburan(rendah: boolean): Object3D {
     const pakai = rendah && !['rumah', 'tenda'].includes(jenis) ? letakan.filter((_, i) => i % 2 === 0) : letakan;
     akar.add(pasangBanyak(bentuk[jenis]!, pakai, { garis: !rendah || jenis !== 'alang', bayangan: jenis !== 'alang' && jenis !== 'semak' }));
   }
+
+  // Batu di tengah sungai: ukurannya harus sama dengan yang ditabrak di simulasi.
+  akar.add(pasangBanyak(bentuk.batu!, BATU.map((b, i) => letak(b.x, -0.35, b.z, i * 1.7, b.r / 1.55))));
+  const buih = new InstancedMesh(new RingGeometry(0.8, 1.28, 9).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: '#fffdf2' }), BATU.length);
+  BATU.forEach((b, i) => { const o = letak(b.x, 0.03, b.z, i, b.r); o.updateMatrix(); buih.setMatrixAt(i, o.matrix); });
+  akar.add(buih);
 
   for (const [s, teks] of [[MULAI + 9, 'MULAI'], [FINIS, 'FINIS']] as const) {
     const p = di(s);

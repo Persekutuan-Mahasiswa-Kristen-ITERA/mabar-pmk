@@ -59,4 +59,4 @@ Angka ini dihitung dari kode untuk kasus terburuk, yaitu semua orang di detik ya
 | Terus-menerus | 66 | 58 |
 | Saat laptop menyiarkan sekali | **97** | **89** |
 
-Jadi 5 per detik masih muat, tetapi sisanya hanya 3. Rencananya: WebRTC dulu; di jalur Supabase nakhoda memakai 4 per detik kalau timnya 4, dan laptop tidak menyiarkan posisi secara berkala selama balapan.
+Jadi 5 per detik masih muat, tetapi sisanya hanya 3. Rencananya: WebRTC dulu; di jalur Supabase nakhoda memakai 4 per detik kalau timnya 4, dan laptop tidak menyiarkan posisi secara berkala selama balapan. Tombol item menumpang pesan setir; mengambil dan memakai item memicu siaran, paling sering 1 per detik, jadi puncaknya tetap 89.

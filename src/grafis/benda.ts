@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Euler, IcosahedronGeometry, Matrix4, Quaternion, Vector3,
+  BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Euler, IcosahedronGeometry, ExtrudeGeometry, Matrix4, Quaternion, Shape, Vector3,
 } from 'three';
 import { beriWarna, buatBentuk, type Bentuk } from './toon';
 
@@ -114,4 +114,37 @@ export function pelampung(): Bentuk {
     taruh(new IcosahedronGeometry(0.55, 2), '#fff6e2', [0, 0.1, 0], NOL, [1, 0.8, 1]), taruh(new CylinderGeometry(0.585, 0.585, 0.22, 14), '#d8503a', [0, 0.14, 0]),
     taruh(new CylinderGeometry(0.05, 0.05, 1.1, 5), '#7c4a24', [0, 0.9, 0]), taruh(new ConeGeometry(0.3, 0.75, 4), '#d8503a', [0.3, 1.2, 0], [0, 0, -Math.PI / 2], [1, 1, 0.2]),
   ]);
+}
+
+/** Peti item: kayu berpita emas di atas rakit kecil. */
+export function peti(): Bentuk {
+  return buatBentuk([
+    ...[-0.62, 0, 0.62].map((z) => taruh(new CylinderGeometry(0.27, 0.27, 2.5, 8), '#a56a38', [0, 0.05, z], [0, 0, Math.PI / 2])),
+    kotak(1.5, 0.85, 1.05, '#d8873d', [0, 0.72, 0]), taruh(new CylinderGeometry(0.53, 0.53, 1.5, 12, 1, false, 0, Math.PI), '#e79a48', [0, 1.14, 0], [0, 0, Math.PI / 2]),
+    ...[-0.5, 0.5].map((x) => kotak(0.18, 0.92, 1.12, '#f4c64e', [x, 0.72, 0])), ...[-0.5, 0.5].map((x) => taruh(new CylinderGeometry(0.57, 0.57, 0.18, 12, 1, false, 0, Math.PI), '#f4c64e', [x, 1.14, 0], [0, 0, Math.PI / 2])),
+    kotak(1.56, 0.12, 1.12, '#f4c64e', [0, 1.14, 0]), kotak(0.32, 0.36, 0.14, '#fff0b8', [0, 1.08, 0.58]), kotak(0.32, 0.36, 0.14, '#fff0b8', [0, 1.08, -0.58]),
+  ]);
+}
+
+export function batangKayu(): Bentuk {
+  const g = ubah(new CylinderGeometry(0.75, 0.85, 4.4, 10, 5), (v) => v.multiplyScalar(1 + goyang(v, 1.4) * 0.1));
+  return buatBentuk([
+    taruh(g, '#8d5a33', [0, 0.25, 0], [0, 0, Math.PI / 2]), ...[-1, 1].map((s) => taruh(new CylinderGeometry(0.62, 0.62, 0.12, 10), '#e8bd84', [s * 2.22, 0.25, 0], [0, 0, Math.PI / 2])),
+    ...[-1, 1].map((s) => taruh(new CylinderGeometry(0.3, 0.3, 0.14, 8), '#c08a52', [s * 2.28, 0.25, 0], [0, 0, Math.PI / 2])),
+    taruh(new CylinderGeometry(0.16, 0.24, 1.1, 6), '#8d5a33', [0.7, 1.1, 0.15], [0.3, 0, -0.5]), taruh(new IcosahedronGeometry(0.36, 1), '#7fae4d', [0.98, 1.65, 0.3], NOL, [1, 0.6, 1]),
+  ]);
+}
+
+/** Ombak besar selebar 2 satuan; depannya -z. Dilebarkan sesuai sungai. */
+export function gulungan(): Bentuk {
+  const s = new Shape();
+  ([[2.6, -0.4], [1.3, 0.75], [0.5, 1.75], [-0.35, 2.35], [-1.15, 2.2], [-1.5, 1.65], [-0.95, 1.7], [-0.6, 1.2], [-0.55, 0.5], [-0.9, -0.4]] as const).forEach(([z, y], i) => (i ? s.lineTo(z, y) : s.moveTo(z, y)));
+  const badan = new ExtrudeGeometry(s, { depth: 2, bevelEnabled: false, steps: 1 }).translate(0, 0, -1).rotateY(-Math.PI / 2);
+  const buih = Array.from({ length: 17 }, (_, i) => taruh(new IcosahedronGeometry(0.42 + (i % 3) * 0.1, 1), '#ffffff', [-1 + i / 8, 2.15 - (i % 2) * 0.2, -1 - (i % 3) * 0.12], NOL, [0.13, 1, 1]));
+  // Goresan terang di punggungnya, supaya tidak terlihat seperti tembok.
+  const punggung = Array.from({ length: 22 }, (_, i) => {
+    const y = 0.25 + ((i * 7) % 5) * 0.3;
+    return kotak(0.07 + (i % 4) * 0.03, 0.09, 0.09, i % 3 ? '#8fe0e0' : '#ffffff', [-0.95 + i * 0.09, y, y < 0.75 ? 2.6 - (y + 0.4) * 1.13 : 1.3 - (y - 0.75) * 0.8]);
+  });
+  return buatBentuk([taruh(badan, '#2fa7bd', NOL), ...buih], punggung);
 }

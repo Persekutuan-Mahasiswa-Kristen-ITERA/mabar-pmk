@@ -32,7 +32,7 @@ Rencana dan alasan: `docs/RENCANA-3D.md`. Aset: skill `aset-visual`.
 - Guncangan kecil dan singkat. Dengan `prefers-reduced-motion`: tanpa guncangan, tanpa miring, tanpa perubahan FOV.
 
 ## Layar terbagi
-Satu renderer dengan `setViewport` dan `setScissor`. Bayangan dihitung per layar, hanya di sekitar bahtera layar itu. Kotak HTML untuk nama tim, posisi, dan item mengikuti pembagian yang sama.
+Satu renderer dengan `setViewport` dan `setScissor`. Untuk 3–4 layar turunkan resolusi (85%) dulu: yang mahal biasanya piksel pemandangan. Bayangan dihitung per layar, hanya di sekitar bahtera layar itu. Kotak HTML untuk nama tim, posisi, dan item mengikuti pembagian yang sama.
 
 ## Kualitas
 | | Tinggi | Rendah |

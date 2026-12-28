@@ -51,7 +51,7 @@ Tipe soal: benar/salah, pilihan ganda, pilih 2 atau lebih, mengurutkan, isian. A
 | 2 | Tebak Angka (paling dekat menang) | 2 | Angka |
 | 2 | Gambar dan Tebak | 3 | Kanvas, teks |
 | 2 | Siapa Ngibul? (satu orang dapat kata beda) | 4 | Voting |
-| 3 | Balap Bahtera (3D, tim: nakhoda menyetir, pendayung mengetuk) | 2 | Setir dan tap |
+| 3 | Balap Bahtera (3D, 2–4 tim: nakhoda menyetir dan memakai item, pendayung mengetuk) | 2 | Setir, tombol item, dan tap |
 | 4 | Tangkap Manna, Sumo Bola, Labirin Kompak | 2–4 | Joystick |
 | Nanti | Bom Waktu, Ular Tangga Kuis, Tebak Gambar, Survei ala Family 100 | — | — |
 

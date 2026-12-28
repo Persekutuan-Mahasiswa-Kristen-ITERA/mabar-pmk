@@ -6,6 +6,8 @@ import { AkhirTim, posisiTim } from '../HpTim';
 import { buatPengaturan } from '../Pilihan';
 import type { PropsPemain } from '../tipe';
 import { pakaiSisa } from '../waktu';
+import { IkonItem } from './IkonItem';
+import { NAMA_ITEM } from './item';
 import { BahteraPublik, JUMLAH_BALAPAN, JUMLAH_TIM, TIM } from './tipe';
 import { WARNA_TIM } from './warna';
 
@@ -17,9 +19,9 @@ export const IRAMA_PENDAYUNG = 2_000;
 
 export const BahteraPengaturan = buatPengaturan(
   'Balap Bahtera',
-  'Satu nakhoda menyetir, yang lain mengetuk HP untuk mendayung. Tim dan nakhoda dipilih acak.',
+  'Satu nakhoda menyetir dan memakai item, yang lain mengetuk HP untuk mendayung. Tiap tim minimal dua orang, jadi jumlah tim bisa dikurangi otomatis.',
   { judul: 'Jumlah balapan', pilihan: JUMLAH_BALAPAN, awal: 1 },
-  { judul: 'Jumlah tim', pilihan: JUMLAH_TIM, satuan: ' tim' },
+  { judul: 'Jumlah tim', pilihan: JUMLAH_TIM, awal: 2, satuan: ' tim' },
 );
 
 export function BahteraPlayer(props: PropsPemain) {
@@ -49,19 +51,47 @@ function Main(props: Props) {
   );
 }
 
-function Nakhoda({ game, t, saya, pemain, gerak }: Props) {
+/** Tombol item ditahan minimal selama ini, supaya tetap terkirim di jalur cadangan yang lambat. */
+const LAMA_TEKAN = 600;
+
+function Nakhoda({ game, t, saya, pemain, gerak, jalan }: Props & { jalan: boolean }) {
   const aku = pemain.find((p) => p.id === saya);
   const irama = iramaNakhoda(game.tim.length);
   const { atur, lepas } = gerak;
   // Harus tetap sama, juga saat jalurnya berganti: joystick kembali ke tengah kalau ini berganti.
-  const setir = useMemo(() => ({ atur: (x: number) => atur(x, 0, irama), lepas }), [atur, lepas, irama]);
+  const arah = useRef({ x: 0, tekan: false });
+  const setir = useMemo(() => {
+    const kirim = () => atur(arah.current.x, arah.current.tekan ? -1 : 0, irama);
+    return { kirim, atur: (x: number) => { arah.current.x = x; kirim(); }, lepas };
+  }, [atur, lepas, irama]);
+  // Dihitung, bukan ya/tidak: ketukan beruntun memperpanjang tekanannya.
+  const [tekan, setTekan] = useState(0);
+  useEffect(() => {
+    if (!tekan) return;
+    arah.current.tekan = true;
+    setir.kirim();
+    const id = setTimeout(() => {
+      arah.current.tekan = false;
+      setir.kirim();
+    }, LAMA_TEKAN);
+    return () => clearTimeout(id);
+  }, [tekan, setir]);
+  const item = game.item[t] ?? null;
   return (
     <>
       <h1 className="dayung-tim">Kamu nakhoda {TIM[t]!.nama}</h1>
-      <p className="peran">Geser jempol ke kiri dan kanan untuk menyetir.</p>
+      <p className="peran">Geser jempol untuk menyetir, hindari batu.</p>
       <Joystick mendatar gerak={setir} warna={WARNA_TIM[t]!.ui}>
         {aku && <Avatar id={aku.avatar} />}
       </Joystick>
+      <button
+        className={`tombol-item ${item && jalan ? 'isi' : ''}`} aria-disabled={!item || !jalan}
+        // Tetap mengirim walau HP belum tahu ada item: kabarnya bisa telat sedetik, sedangkan laptop sudah tahu.
+        onPointerDown={() => { if (jalan) setTekan((n) => n + 1); }} onContextMenu={(e) => e.preventDefault()}
+        onKeyDown={(e) => { if (jalan && !e.repeat && (e.key === ' ' || e.key === 'Enter')) setTekan((n) => n + 1); }}
+      >
+        {item ? <><IkonItem item={item} /> <strong>{NAMA_ITEM[item]}</strong></> : <span>Ambil peti untuk dapat item</span>}
+      </button>
     </>
   );
 }

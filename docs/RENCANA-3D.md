@@ -40,7 +40,7 @@ Batas 60 fps adalah 16,7 ms. **Pengukuran prototipe** (adegan Balap Bahtera sebe
 | Tinggi | 12–14 ms | 15–19 ms |
 | Rendah | 8 ms | 10 ms |
 
-Game utuh di 1920×1080 dengan 5 HP simulasi: 60 fps. Mesinnya sudah bisa 4 layar, tetapi belum dirapikan dan butuh 17 ms di 1366×700; itu dikerjakan di langkah 3.
+Empat layar: 14,4 ms (p95 17 ms) di 1920×1016. Yang mahal adalah piksel pemandangan, bukan bahteranya, jadi 3–4 layar memakai resolusi 85% dan bayangan 1024. Game utuh di 1920×1080 dengan 8 HP simulasi dan 4 tim: 60 fps.
 
 Tabel di atas dari adegan uji sederhana sebelum gaya anime dipilih. Air anime tidak memantulkan pemandangan, jadi kolom itu tidak dipakai lagi.
 
@@ -54,10 +54,10 @@ Tombolnya di laptop, di sebelah tombol suara, dan pilihannya diingat. Bawaannya 
 **Anggaran:** unduhan pertama sebuah game maks. 12 MB, tekstur 1K (maks. 2K untuk tanah), model GLB terkompresi.
 
 ## Karakter
-Enam avatar yang sama (Dombi, Pati, Iko, Leo, Uta, Kedo) dibuat ulang sebagai 3D **buatan sendiri** di Blender lewat skrip. Tidak ada paket CC0 yang memuat keenamnya dengan gaya yang sama. Gerakannya: diam, jalan, dayung, senang, jatuh. Gambar thumbnail dan ikon HP dirender dari model yang sama. Skill `sprite-karakter` (gaya datar, tanpa software 3D) diperbarui begitu karakternya disetujui. Selama prototipe, empat avatar lain tampil sebagai papan bergambar.
+Enam avatar yang sama (Dombi, Pati, Iko, Leo, Uta, Kedo) dibuat ulang sebagai 3D **buatan sendiri** di Blender lewat skrip. Tidak ada paket CC0 yang memuat keenamnya dengan gaya yang sama. Gerakannya: diam, jalan, dayung, senang, jatuh. Gambar thumbnail dan ikon HP dirender dari model yang sama. Skill `sprite-karakter` (gaya datar, tanpa software 3D) diperbarui begitu karakternya disetujui. Keenamnya sudah jadi.
 
 ## Balap Bahtera
-![Prototipe: pembuka, awal balapan, tengah balapan, hasil](gambar/bahtera-prototipe.webp)
+![Pembuka 4 tim, balapan 4 tim, 3 tim dengan peta besar, layar juara](gambar/bahtera-lengkap.webp)
 
 - **Kamera** di belakang bahtera, sedikit di atas, ikut miring di belokan. Layar dibagi: 1 penuh, 2 kiri-kanan, 3–4 kisi 2×2 (3 tim: kotak keempat berisi minimap besar).
 - **Lintasan** sungai yang melebar ke laut, panjang sekitar 75 detik, dengan belokan, batu, batang kayu, arus cepat, dan gapura finis. Menabrak memperlambat, tidak menghentikan.
@@ -69,7 +69,7 @@ Enam avatar yang sama (Dombi, Pati, Iko, Leo, Uta, Kedo) dibuat ulang sebagai 3D
 - **Pemain telat** masuk sebagai anggota tim yang paling sedikit orangnya.
 - **Item** dari peti terapung, satu per bahtera: *angin dorong* (cepat 2,5 detik), *ombak* (menggoyang bahtera di depan), *pelindung* (menahan satu ombak atau tabrakan). Tim di belakang lebih sering dapat angin.
 - **Layar** menampilkan posisi, minimap, item, dan hitung mundur dengan aba-aba.
-- **Pesan:** pendayung mengirim kecepatan mengetuk, bukan tiap ketukan, jadi pesan yang hilang tidak merusak apa pun. WebRTC dulu. Cadangan Supabase: nakhoda 5 per detik (4 kalau 4 tim), anggota tiap 2 detik dengan waktu mulai diacak. Irama joystick yang sekarang (sekitar 1 per detik dengan 30 pemain) terlalu jarang untuk menyetir, jadi nakhoda punya irama sendiri. Item yang didapat dikirim ke HP nakhoda lewat jalur langsung, atau kanal rahasianya di jalur cadangan.
+- **Pesan:** pendayung mengirim kecepatan mengetuk, bukan tiap ketukan, jadi pesan yang hilang tidak merusak apa pun. WebRTC dulu. Cadangan Supabase: nakhoda 5 per detik (4 kalau 4 tim), anggota tiap 2 detik dengan waktu mulai diacak. Irama joystick yang sekarang (sekitar 1 per detik dengan 30 pemain) terlalu jarang untuk menyetir, jadi nakhoda punya irama sendiri. Tombol item menumpang pesan setir (y ke atas), jadi tidak menambah pesan. Item yang dipegang bukan rahasia (terlihat di layar), jadi ikut siaran biasa, paling sering 1 per detik.
 - Nama item, lintasan, dan bentuknya rancangan sendiri; tidak meniru game balap yang sudah ada.
 
 ## Game lain

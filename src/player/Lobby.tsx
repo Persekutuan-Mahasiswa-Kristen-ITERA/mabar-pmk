@@ -61,6 +61,7 @@ function PilihGame({ sesi, jumlah, coba }: { sesi: SesiPemain; jumlah: number; c
           return (
             <li key={g.id}>
               <button className="kartu-game" disabled={kurang > 0} onClick={() => void sesi.perintah({ jenis: 'pilih', gameId: g.id })}>
+                {'gambar' in g && <img src={g.gambar} alt="" width={640} height={300} loading="lazy" />}
                 <strong>{g.nama}</strong>
                 <span>{kurang > 0 ? `Butuh ${kurang} pemain lagi` : g.ringkas}</span>
               </button>

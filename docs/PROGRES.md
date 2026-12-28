@@ -9,7 +9,22 @@ Diperbarui 28 Desember 2026.
 | 2b Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | Selesai dan lolos di Supabase, **menunggu uji HP asli** |
 | 3 Sprite, suara, Balap Bahtera | Selesai dan lolos di Supabase, **menunggu uji main bareng teman PMK** |
 | 4 Game joystick | Tiga game jadi, **menunggu uji nyata di HP dan WiFi kampus** |
-| Visual 3D (branch `visual-3d`) | Langkah 1 disetujui. Langkah 2: prototipe Balap Bahtera jadi, **menunggu dicoba pemilik proyek** |
+| Visual 3D (branch `visual-3d`) | Langkah 1 dan 2 disetujui. Langkah 3: Balap Bahtera lengkap, **menunggu dicoba pemilik proyek** |
+
+## Visual 3D, langkah 3: Balap Bahtera lengkap
+**Jadi:** 2–4 tim, item (angin dorong, ombak, pelindung), batu, batang hanyut, arus cepat, enam karakter 3D, layar juara dengan konfeti, suara air dan item, dan thumbnail di menu.
+
+**Keputusan**
+- Tombol item menumpang pesan setir, jadi kuota Supabase tidak bertambah. Tekanannya ditahan 0,6 detik supaya sampai di jalur cadangan.
+- Tim di belakang lebih sering mendapat angin, yang di depan lebih sering mendapat pelindung. Ombak hanya mengenai yang di depan pengirimnya.
+- Menabrak batu memperlambat, tidak menghentikan. Tim tanpa kabar dari nakhodanya menghindari batu sendiri.
+- Peti yang diambil muncul lagi setelah 4 detik, supaya yang di belakang tetap kebagian.
+
+**Hasil uji:** 128 test dan build lolos. Balapan penuh dengan 2, 3, dan 4 tim (5–8 HP simulasi) tamat dalam 73–91 detik, 60 fps di 1920×1080. Refresh, jalur cadangan, tanpa WebGL, dan nakhoda keluar lolos. `qa-tester` menemukan 4 hal (0 kritis), semuanya diperbaiki.
+
+**Dibiarkan:** ombak yang sedang berjalan dan jeda peti hilang kalau laptop di-refresh; HP yang dimiringkan harus digulir.
+
+**Belum:** HP asli, 30 pemain sungguhan, dan penilaian suara oleh telinga manusia.
 
 ## Visual 3D, langkah 2: prototipe Balap Bahtera
 **Jadi:** sungai 3D bergaya anime dengan kamera di belakang bahtera, 2 tim dengan layar terbagi, nakhoda menyetir, pendayung mengetuk, peta kecil, posisi, hitung mundur, dan kualitas tinggi atau rendah. Dombi dan Leo sudah 3D.
@@ -23,8 +38,6 @@ Diperbarui 28 Desember 2026.
 **Hasil uji:** 123 test dan build lolos, 60 fps di 1920×1080 dengan 5 HP simulasi. `qa-tester` menemukan 3 hal (0 kritis), 2 diperbaiki.
 
 **Dibiarkan:** sentuhan setir yang sangat singkat (di bawah 0,2 detik) bisa tidak sampai di jalur cadangan; pendayung yang mengubah kode halamannya bisa mengaku mengetuk penuh.
-
-**Belum:** item, rintangan, 3–4 tim, empat karakter lain, thumbnail, efek menang, suara air.
 
 ## Tampilan
 Gaya futuristik (28 Desember 2026) dengan warna dan logo brand kit PMK ITERA; font Oxanium dan Exo 2. Aturannya ada di skill `ui-layar-dan-hp`.

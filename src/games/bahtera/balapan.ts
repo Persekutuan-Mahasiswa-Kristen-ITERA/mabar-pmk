@@ -1,15 +1,16 @@
-import { bunyikan } from '../../host/suara';
+import { bunyikan, suara } from '../../host/suara';
 import type { Kualitas } from '../../grafis/kualitas';
 import type { PropsHost } from '../tipe';
 import type { Adegan } from './adegan';
 import type { StateBahtera } from './logika';
-import { langkah, TENAGA_SENDIRI, urutkan, type Bahtera, type Kemudi } from './simulasi';
+import type { Item } from './item';
+import { bukaArena, langkah, TENAGA_SENDIRI, urutkan, type Arena, type Kemudi, type Peristiwa } from './simulasi';
 
 /** Putaran balapan di laptop: baca HP, majukan simulasi, gambar. Tanpa adegan 3D pun balapannya tetap jalan. */
 
 type Masukan = Pick<PropsHost<StateBahtera>, 'state' | 'pemain' | 'gerak' | 'lapor' | 'jeda'>;
 export interface Kabar {
-  bahtera: { x: number; z: number; s: number; posisi: number; tenaga: number; finis: number | null }[];
+  bahtera: { x: number; z: number; s: number; posisi: number; tenaga: number; finis: number | null; item: Item | null }[];
   /** Gambar terus tersendat, sebaiknya pindah ke kualitas rendah. */
   tersendat: boolean;
 }
@@ -21,11 +22,18 @@ const BASI_KETUK = 5_000;
 const FPS_KURANG = 35;
 const LAMA_KURANG = 5;
 
+function bunyi(p: Peristiwa) {
+  if ('keras' in p) { if (p.keras > 2.5) bunyikan('bentur'); }
+  else if (p.jenis === 'pakai') bunyikan(p.item);
+  else if (p.jenis === 'peti') bunyikan('ambil');
+  else bunyikan(p.jenis);
+}
+
 const muatAdegan = () => import('./adegan');
 export const siapkanBahtera = () => void muatAdegan().catch(() => {});
 
 export class Balapan {
-  private bahtera: Bahtera[] = [];
+  private arena: Arena = bukaArena([]);
   private ronde = '';
   private bingkai = 0;
   private terakhir = performance.now();
@@ -62,6 +70,7 @@ export class Balapan {
   tutup() {
     this.versi++;
     cancelAnimationFrame(this.bingkai);
+    suara.aturAir(null);
     this.lepasAdegan();
   }
 
@@ -71,7 +80,11 @@ export class Balapan {
     return state.tim.map((anggota, t) => {
       const pendayung = anggota.filter((id) => id !== state.nakhoda[t] && pemain.some((p) => p.id === id && p.terputusSejak === null));
       const tenaga = pendayung.length ? pendayung.reduce((n, id) => n + this.ketuk(id), 0) / pendayung.length : TENAGA_SENDIRI;
-      return { setir: gerak(state.nakhoda[t]!)?.x ?? null, tenaga };
+      // Tombol item menumpang arah setir: y ke atas. Arahnya sudah dinormalkan, jadi x dikembalikan dulu.
+      const arah = gerak(state.nakhoda[t]!);
+      const tekan = arah !== null && arah.y < -0.5;
+      // Selama tertahan, item yang baru didapat langsung terpakai: orang menekan-nekan sambil mendekati peti.
+      return { setir: arah && (tekan ? arah.x / -arah.y : arah.x), tenaga, pakai: tekan };
     });
   }
 
@@ -85,46 +98,50 @@ export class Balapan {
     const ronde = `${state.sesi}:${state.indeks}`;
     if (ronde !== this.ronde) {
       this.ronde = ronde;
-      this.bahtera = state.laporan.map((b) => ({ ...b }));
+      this.arena = bukaArena(state.laporan.map((b) => ({ ...b })));
     }
+    const waktu = (Date.now() - state.mulaiPada) / 1000;
     const jalan = state.tahap === 'hasil' || (state.langkah !== 'siap' && !m.jeda);
     if (jalan) {
       const kemudi = this.kemudi(m);
-      const waktu = (Date.now() - state.mulaiPada) / 1000;
-      const belum = this.bahtera.filter((b) => b.finis === null).length;
+      const belum = this.arena.bahtera.filter((b) => b.finis === null).length;
       const ulang = Math.ceil(dt / 0.02);
+      let itemBerubah = false;
       for (let i = 0; i < ulang; i++) {
-        const benturan = langkah(this.bahtera, kemudi, waktu, dt / ulang);
-        this.adegan?.benturan(benturan);
-        if (benturan.some((b) => b.keras > 2.5)) bunyikan('bentur');
+        const terjadi = langkah(this.arena, i ? kemudi.map((k) => ({ ...k, pakai: false })) : kemudi, waktu, dt / ulang);
+        this.adegan?.peristiwa(terjadi);
+        terjadi.forEach(bunyi);
+        itemBerubah ||= terjadi.some((p) => p.jenis === 'pakai' || p.jenis === 'peti');
       }
-      const finis = this.bahtera.filter((b) => b.finis === null).length < belum;
-      if (finis) bunyikan('ambil');
-      if (state.tahap === 'ronde' && (finis || kini - this.laporPada > JEDA_LAPOR)) {
+      const finis = this.arena.bahtera.filter((b) => b.finis === null).length < belum;
+      if (finis) bunyikan('finis');
+      if (state.tahap === 'ronde' && (finis || itemBerubah || kini - this.laporPada > JEDA_LAPOR)) {
         this.laporPada = kini;
-        m.lapor(ronde, this.bahtera.map((b) => ({ ...b })));
+        m.lapor(ronde, this.arena.bahtera.map((b) => ({ ...b })));
       }
     }
-    if (this.adegan) this.lukis(m, dt);
+    const cepat = Math.max(0, ...this.arena.bahtera.map((b) => Math.hypot(b.vx, b.vz)));
+    suara.aturAir(m.jeda ? null : 0.35 + Math.min(1, cepat / 20) * 0.65);
+    if (this.adegan) this.lukis(m, dt, waktu);
     if (this.adegan && !document.hidden) this.ukurFps(nyata);
     if (kini - this.kabarPada > JEDA_KABAR) {
       this.kabarPada = kini;
-      const urutan = urutkan(this.bahtera);
+      const urutan = urutkan(this.arena.bahtera);
       this.kabari({
         tersendat: this.kurang > LAMA_KURANG,
-        bahtera: this.bahtera.map((b, t) => ({ x: b.x, z: b.z, s: b.s, posisi: urutan.indexOf(t) + 1, tenaga: b.tenaga, finis: b.finis })),
+        bahtera: this.arena.bahtera.map((b, t) => ({ x: b.x, z: b.z, s: b.s, posisi: urutan.indexOf(t) + 1, tenaga: b.tenaga, finis: b.finis, item: b.item })),
       });
     }
   };
 
-  private lukis({ state, pemain }: Masukan, dt: number) {
+  private lukis({ state, pemain }: Masukan, dt: number, waktu: number) {
     const orang = (id: string) => pemain.filter((p) => p.id === id).map(({ avatar }) => ({ id, avatar }));
     this.adegan!.aturAwak(state.tim.map((anggota, t) => ({
       nakhoda: orang(state.nakhoda[t]!)[0] ?? null,
       pendayung: anggota.filter((id) => id !== state.nakhoda[t]).flatMap(orang),
     })));
     const menang = state.tahap === 'hasil' ? state.hasil.findIndex((h) => h.urutan === 1) : null;
-    this.adegan!.gambar({ bahtera: this.bahtera, menujuMulai: state.langkah === 'siap' ? (state.mulaiPada - Date.now()) / 1000 : -1, ketuk: this.ketuk, menang }, dt);
+    this.adegan!.gambar({ arena: this.arena, waktu, menujuMulai: state.langkah === 'siap' ? (state.mulaiPada - Date.now()) / 1000 : -1, ketuk: this.ketuk, menang }, dt);
     this.catatan.gambar++;
   }
 

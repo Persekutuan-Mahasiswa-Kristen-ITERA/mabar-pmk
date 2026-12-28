@@ -90,3 +90,26 @@ export function cari(x: number, z: number, sLama?: number): { s: number; samping
   // Kanan dari arah hilir: (-tz, tx).
   return { s: terbaik * JARAK_SAMPEL + dx * p.tx + dz * p.tz, samping: dx * -p.tz + dz * p.tx, sampel: p };
 }
+
+/** Letak menyamping ditulis sebagai pecahan: -1 tepi kiri, 1 tepi kanan. */
+export function letak(s: number, pecahan: number) {
+  const p = di(s);
+  const samping = pecahan * (p.lebar - 3);
+  return { x: p.x - p.tz * samping, z: p.z + p.tx * samping, samping };
+}
+
+const benda = (s: number, pecahan: number, r: number) => ({ s, r, ...letak(s, pecahan) });
+export const BATU = ([
+  [190, -0.35, 2.2], [238, 0.45, 2], [335, 0.12, 2.4], [372, -0.55, 1.9], [470, 0.5, 2.3], [520, -0.2, 2], [612, 0.05, 2.4],
+  [650, 0.6, 2], [745, -0.5, 2.3], [792, 0.25, 2.1], [880, -0.1, 2.3], [925, 0.5, 2], [1000, -0.4, 2.2],
+] as const).map(([s, p, r]) => benda(s, p, r));
+
+/** Batang kayu hanyut bolak-balik menyeberangi sungai. */
+export const BATANG = [{ s: 305, fase: 0 }, { s: 585, fase: 2 }, { s: 850, fase: 4 }, { s: 1030, fase: 1 }] as const;
+export const JARI_BATANG = 1.8;
+export const letakBatang = (b: (typeof BATANG)[number], waktu: number) => letak(b.s, 0.6 * Math.sin(waktu * 0.45 + b.fase));
+
+/** Arus cepat: lewat di atasnya menambah laju. */
+export const ARUS = ([[150, 0.45], [395, 0.4], [545, 0.5], [680, -0.45], [815, 0.55], [905, -0.5]] as const).map(([s, pecahan]) => ({ s, pecahan, panjang: 26, lebar: 3.2 }));
+
+export const PETI = [118, 270, 430, 560, 705, 830, 965].flatMap((s) => [-0.6, 0, 0.6].map((p) => benda(s, p, 2.8)));
