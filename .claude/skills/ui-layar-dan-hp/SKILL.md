@@ -32,3 +32,5 @@ Potret, satu tangan, tombol minimal 48 px, tanpa scroll saat menjawab. Selalu je
 
 ## Rasa permainan
 Animasi 150–300 ms, efek suara di layar saja, ada tombol mute, hormati `prefers-reduced-motion`.
+
+Suara dibangkitkan browser di `src/host/suara.ts`, tanpa berkas audio. `bunyiUntuk` memilih bunyi dari perubahan room, jadi game baru otomatis bersuara. Browser menahan suara sampai laptop diklik sekali; tombolnya berubah menjadi "Nyalakan suara".

@@ -1,8 +1,9 @@
-import type { CSSProperties } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { peringkat } from '../core/room';
+import { bunyikan } from '../host/suara';
 import { Avatar } from '../ui';
 import type { PropsHost } from './tipe';
-import { pakaiSisa } from './waktu';
+import { pakaiSisaSampai } from './waktu';
 
 /** Bagian layar laptop yang dipakai beberapa game. */
 
@@ -11,9 +12,13 @@ type Pemain = PropsHost<unknown>['pemain'];
 export const ukuran = (teks: string) => (teks.length <= 50 ? 'pendek' : teks.length <= 90 ? 'sedang' : 'panjang');
 
 /** `mulaiPada` 0 berarti belum mulai. */
-export function Timer({ kunci, mulaiPada, durasi }: { kunci: string; mulaiPada: number; durasi: number }) {
-  const sisa = pakaiSisa(kunci, mulaiPada ? mulaiPada + durasi - Date.now() : durasi, true);
+export function Timer({ mulaiPada, durasi }: { mulaiPada: number; durasi: number }) {
+  const berjalan = pakaiSisaSampai(mulaiPada ? mulaiPada + durasi : null);
+  const sisa = mulaiPada ? Math.min(berjalan, durasi) : durasi;
   const detik = Math.ceil(sisa / 1000);
+  useEffect(() => {
+    if (mulaiPada && detik > 0 && detik <= 5) bunyikan('detik');
+  }, [mulaiPada, detik]);
   return (
     <div className={`timer ${detik <= 5 ? 'genting' : ''}`} role="timer" aria-label={`Sisa ${detik} detik`}>
       <svg viewBox="0 0 100 100" aria-hidden>

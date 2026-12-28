@@ -48,7 +48,8 @@ h1, h2 { font-family: var(--judul); font-weight: 700; line-height: 1.05; text-wr
 .logo { display: block; flex: none; border-radius: 50%; corner-shape: round; background: var(--cream); }
 .logo img { display: block; width: 100%; height: auto; }
 .ikon { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; }
-.avatar { flex: none; line-height: 1; }
+.avatar { flex: none; display: inline-block; vertical-align: middle; line-height: 1; }
+.avatar img { display: block; width: 1.3em; height: 1.3em; -webkit-user-drag: none; }
 .nama { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .tombol {
@@ -272,6 +273,7 @@ h1, h2 { font-family: var(--judul); font-weight: 700; line-height: 1.05; text-wr
   border: 2px solid var(--garis); border-radius: 24px; background: var(--panel); text-align: center; font-size: 1.15rem; line-height: 1.4; animation: muncul 200ms ease-out;
 }
 .status-besar .ikon { width: 84px; height: 84px; }
+.status-besar .avatar { font-size: 5rem; }
 .status-besar h1 { font-size: 2.5rem; color: inherit; }
 .status-besar .poin { font-family: var(--judul); font-size: 3rem; font-weight: 700; line-height: 1; }
 .status-besar.benar { background: var(--positive); color: var(--putih); }
@@ -281,6 +283,7 @@ h1, h2 { font-family: var(--judul); font-weight: 700; line-height: 1.05; text-wr
 
 /* Layar laptop saat bermain */
 .tombol-ikon { display: grid; place-items: center; width: max(48px, 6.5vh); height: max(48px, 6.5vh); padding: 0; border: 2px solid var(--garis); border-radius: 14px; background: var(--panel); color: var(--on-deep); font-size: 3.2vh; }
+.tombol-ikon.ajak { display: flex; align-items: center; justify-content: center; gap: 0.6em; width: auto; padding: 0 1em; border-color: var(--gold); font-size: 2.4vh; font-weight: 700; }
 .tombol-ikon:hover { background: var(--gold); color: var(--ink); }
 .layar-main { height: 100dvh; overflow: hidden; padding: 2.5vh 3vw 3vh; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 2vh; }
 .layar-main header { display: flex; align-items: center; gap: 1.2vw; }
@@ -412,3 +415,60 @@ svg.kertas { height: 100%; max-width: 50vw; aspect-ratio: 1; }
 /* Tombol master belum menerima ketukan selama memudar masuk (JEDA_KETUK) */
 .baru-muncul { animation: siap 700ms ease-in; }
 @keyframes siap { from { opacity: 0.25; } }
+
+/* Warna tim Balap Bahtera, sama di bendera, laptop, dan HP */
+.tim-0 { --isi: var(--gold); --teks: var(--ink); }
+.tim-1 { --isi: var(--positive); --teks: var(--putih); }
+.tim-2 { --isi: var(--negative); --teks: var(--putih); }
+.tim-3 { --isi: var(--cream); --teks: var(--ink); }
+
+/* Balap Bahtera: laptop */
+.balap-isi { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2vw; }
+.balap.selesai .balap-isi { grid-template-columns: minmax(0, 1fr) 27vw; }
+.balap .timer { width: 22vh; }
+.balap .timer span { font-size: 9.5vh; }
+.arena-bingkai { position: relative; height: 100%; }
+.arena { position: absolute; inset: 0; }
+.arena canvas { border-radius: 24px; }
+.arena-cadangan { height: 100%; display: grid; align-content: center; gap: 4vh; font-size: 4vh; font-weight: 700; }
+.arena-cadangan progress { width: 100%; height: 5vh; accent-color: var(--gold); }
+.hitung-mundur { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--judul); }
+.hitung-mundur strong { min-width: 1.5em; padding: 0.1em 0.3em; border-radius: 0.2em; background: #140d06d9; color: var(--gold-terang); font-size: 24vh; line-height: 1.1; text-align: center; animation: muncul 250ms ease-out; }
+.urutan-tim { display: grid; gap: 1.4vh; margin: 0; padding: 0; list-style: none; }
+.urutan-tim li { display: flex; align-items: center; gap: 0.8vw; min-height: 11vh; padding: 0 1.2vw; border-radius: 16px; background: var(--isi); color: var(--teks); font-size: 3.6vh; font-weight: 700; animation: naik 280ms ease-out both; }
+.urutan-tim .nama { flex: 1; }
+.urutan-tim b, .urutan-tim strong { font-family: var(--judul); font-size: 4.4vh; }
+.urutan-tim .tambah { font-size: 2.8vh; }
+.juara-tim .tim-juara { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; gap: 3vw; }
+.tim-juara > div { flex: 1; min-width: 0; max-width: 86vw; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4vh; }
+.tim-juara .ikon { width: 7vh; height: 7vh; color: var(--gold); }
+.tim-juara img[width='260'] { width: auto; height: 34vh; }
+.tim-juara strong { font-family: var(--judul); font-size: 8vh; line-height: 1; }
+.tim-juara ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 1vh 1.6vw; max-width: 100%; }
+.tim-juara li { min-width: 0; display: flex; align-items: center; gap: 0.4em; max-width: 100%; font-size: 3.8vh; font-weight: 700; }
+.padat .ikon { width: 5vh; height: 5vh; }
+.padat .tim-juara img[width='260'] { height: 18vh; }
+.padat .tim-juara strong { font-size: 5.5vh; }
+.padat .tim-juara ul { min-height: 0; gap: 0.6vh 1.2vw; overflow: hidden; }
+.padat .tim-juara li { max-width: 17vw; font-size: 2.9vh; }
+.juara-tim .lainnya { display: flex; justify-content: center; gap: 4vw; }
+.juara-tim .lainnya li { font-size: 4vh; }
+
+/* Balap Bahtera: HP */
+.dayung {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; margin-bottom: 12px; padding: 20px;
+  border: 0; border-radius: 32px; background: var(--isi); color: var(--teks); font-size: 1.15rem; font-weight: 700;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.dayung strong { font-family: var(--judul); font-size: 3.25rem; line-height: 1; }
+.dayung-tim { font-size: 1.75rem; text-align: center; }
+.dayung .avatar { font-size: 7rem; pointer-events: none; }
+/* Dua nama untuk gerak yang sama, supaya animasinya terulang di tiap ketukan */
+.ketuk-0 { animation: dayung-a 150ms ease-out; }
+.ketuk-1 { animation: dayung-b 150ms ease-out; }
+.dayung.menunggu { border: 5px solid var(--isi); background: var(--panel); color: var(--on-deep); }
+.dayung:focus-visible { outline-color: var(--on-deep); }
+@keyframes dayung-a { from { transform: scale(1.12, 0.88) translateY(8px); } }
+@keyframes dayung-b { from { transform: scale(1.12, 0.88) translateY(8px); } }
+
+.tanda-coba { padding: 0.6vh 1vw; border: 2px solid var(--gold); border-radius: 12px; font-size: 2.6vh; font-weight: 700; }

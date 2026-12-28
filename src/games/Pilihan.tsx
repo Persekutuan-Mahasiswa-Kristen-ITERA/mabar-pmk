@@ -29,8 +29,9 @@ export function Pilihan<T extends string | number>({ judul, nama, nilai, opsi, u
 
 interface Isian {
   judul: string;
-  /** Pilihan tengah menjadi nilai awal. */
   pilihan: readonly number[];
+  /** Kalau tidak diisi, pilihan tengah. */
+  awal?: number;
   satuan?: string;
 }
 
@@ -54,4 +55,4 @@ export const buatPengaturan = (nama: string, cara: string, jumlah: Isian, waktu:
     );
   };
 
-const awal = ({ pilihan }: Isian) => pilihan[Math.floor(pilihan.length / 2)]!;
+const awal = ({ pilihan, awal: nilai }: Isian) => nilai ?? pilihan[Math.floor(pilihan.length / 2)]!;

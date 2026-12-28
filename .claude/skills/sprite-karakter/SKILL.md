@@ -6,7 +6,7 @@ description: >-
 ---
 # Sprite dan karakter
 
-## Karakter avatar (usulan, boleh diganti)
+## Karakter avatar
 | Nama | Hewan | Ciri |
 |---|---|---|
 | Dombi | domba | bulat, telinga turun |
@@ -22,8 +22,9 @@ Tuhan Yesus tidak dijadikan avatar atau karakter yang bisa diserang.
 Flat, outline `#281E18` tebal, bentuk sederhana yang terbaca saat kecil. Warna dari skill `ui-layar-dan-hp`, boleh tambah putih dan satu warna aksen per karakter. Siluet tiap karakter harus beda.
 
 ## Cara membuat
-- Gambar sebagai SVG berlapis (badan, mata, kaki) di `public/sprites/{nama}/`.
-- Gerak sederhana (idle, lompat, senang, sedih) pakai tween: naik-turun, squash and stretch.
+- Semua digambar di `scripts/buat-sprite.mjs`, lalu `node scripts/buat-sprite.mjs` menulis SVG berlapis ke `public/sprites/{nama}/{biasa,senang,sedih}.svg`. Jangan mengubah berkas hasilnya.
+- Di React pakai `<Avatar id rasa />` (ukuran mengikuti `font-size`). `sedih` dipakai untuk pemain terputus, `senang` untuk pemenang.
+- Gerak sederhana (idle, lompat) pakai tween: naik-turun, squash and stretch.
 - Perlu spritesheet: frame 128×128, 4–8 frame, diekspor PNG dengan skrip, sertakan JSON atlas.
 - Buat satu karakter dulu, lihat hasilnya di layar, baru lanjut ke yang lain.
 

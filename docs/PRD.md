@@ -82,6 +82,5 @@ Tipe soal: benar/salah, pilihan ganda, pilih 2 atau lebih, mengurutkan, isian. A
 | 4 | Game joystick | Gerakan terasa responsif di uji nyata |
 
 ## 9. Belum diputuskan
-- Karakter avatar final.
 - Siapa yang menulis dan memeriksa bank soal PMK.
 - Server untuk game joystick.

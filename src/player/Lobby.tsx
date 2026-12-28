@@ -22,13 +22,13 @@ export function Lobby({ sesi, identitas, room }: { sesi: SesiPemain; identitas: 
         </p>
       </section>
       {room.fase === 'pengaturan' && <p className="kabar">{master?.nama ?? 'Master'} sedang mengatur {infoGame(room.game?.id)?.nama ?? 'game'}. Siap-siap!</p>}
-      {sayaMaster && room.fase === 'lobby' && <PilihGame sesi={sesi} jumlah={room.pemain.filter((p) => p.tersambung).length} />}
+      {sayaMaster && room.fase === 'lobby' && <PilihGame sesi={sesi} coba={room.coba ?? false} jumlah={room.pemain.filter((p) => p.tersambung).length} />}
       <section className="daftar">
         <h2>Pemain ({room.pemain.length})</h2>
         <ul>
           {room.pemain.map((p) => (
             <li key={p.id} className={p.tersambung ? '' : 'terputus'}>
-              <Avatar id={p.avatar} />
+              <Avatar id={p.avatar} rasa={p.tersambung ? 'biasa' : 'sedih'} />
               <span className="nama">{p.nama}{p.id === saya && ' (kamu)'}</span>
               {!p.tersambung && <span className="keterangan"><IkonPutus /> terputus</span>}
               {p.id === room.masterId && p.id !== saya && <span className="keterangan"><IkonMahkota /> master</span>}
@@ -50,13 +50,14 @@ export function Lobby({ sesi, identitas, room }: { sesi: SesiPemain; identitas: 
   );
 }
 
-function PilihGame({ sesi, jumlah }: { sesi: SesiPemain; jumlah: number }) {
+function PilihGame({ sesi, jumlah, coba }: { sesi: SesiPemain; jumlah: number; coba: boolean }) {
   return (
     <section className="daftar">
       <h2>Pilih game</h2>
+      {coba && <p>Mode coba: semua game terbuka tanpa minimal pemain.</p>}
       <ul>
         {DAFTAR_GAME.map((g) => {
-          const kurang = g.minPemain - jumlah;
+          const kurang = coba ? 0 : g.minPemain - jumlah;
           return (
             <li key={g.id}>
               <button className="kartu-game" disabled={kurang > 0} onClick={() => void sesi.perintah({ jenis: 'pilih', gameId: g.id })}>

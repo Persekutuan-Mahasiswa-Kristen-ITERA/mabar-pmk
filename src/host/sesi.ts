@@ -47,9 +47,10 @@ export class SesiHost extends Toko<StateHost> {
   private tik: ReturnType<typeof setInterval> | undefined;
   private tikTerakhir: number;
 
-  constructor(private buka: Buka = buatTransport) {
+  constructor(private buka: Buka = buatTransport, coba = false) {
     const lama = baca(storage, KUNCI, Snapshot);
-    super({ room: lama ? periksaSnapshot(lama.room, cari) : buatRoom(buatKode()), status: 'menghubungkan', galat: null });
+    const room = lama ? periksaSnapshot(lama.room, cari) : buatRoom(buatKode());
+    super({ room: { ...room, coba }, status: 'menghubungkan', galat: null });
     this.hostId = lama?.hostId ?? buatId();
     this.tikTerakhir = lama?.pada ?? Date.now();
   }

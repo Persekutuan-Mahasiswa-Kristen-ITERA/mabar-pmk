@@ -1,4 +1,5 @@
 import { AngkaPengaturan, AngkaPlayer } from './angka/PlayerView';
+import { BahteraAkhir, BahteraPengaturan, BahteraPlayer } from './bahtera/PlayerView';
 import { GambarPengaturan, GambarPlayer } from './gambar/PlayerView';
 import { KuisPlayer } from './kuis/PlayerView';
 import { KuisPengaturan } from './kuis/Pengaturan';
@@ -10,4 +11,5 @@ export const GAME_HP: Record<string, SisiHp> = {
   angka: { Pengaturan: AngkaPengaturan, PlayerView: AngkaPlayer },
   gambar: { Pengaturan: GambarPengaturan, PlayerView: GambarPlayer },
   ngibul: { Pengaturan: NgibulPengaturan, PlayerView: NgibulPlayer },
+  bahtera: { Pengaturan: BahteraPengaturan, PlayerView: BahteraPlayer, AkhirView: BahteraAkhir, yakinLewati: true },
 };

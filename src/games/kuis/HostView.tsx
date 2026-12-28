@@ -24,7 +24,7 @@ export function KuisHost({ state, pemain }: PropsHost<StateKuis>) {
       <div className="kuis-soal">
         <h2 className={ukuran(soal.pertanyaan)}>{soal.pertanyaan}</h2>
         {!hasil && (
-          <Timer kunci={`${state.sesi}:${state.indeks}:${state.mulaiPada}`} mulaiPada={state.mulaiPada} durasi={state.durasi} />
+          <Timer mulaiPada={state.mulaiPada} durasi={state.durasi} />
         )}
       </div>
       {hasil ? (

@@ -9,6 +9,8 @@ export const Room = z.object({
   kode: z.string(),
   fase: Fase,
   masterId: z.string().nullable(),
+  /** Mode coba (`/host?coba`): minimal pemain tidak berlaku. */
+  coba: z.boolean().optional(),
   /** Urut dari yang paling lama bergabung. */
   pemain: z.array(
     z.object({
@@ -110,6 +112,7 @@ export const statePublik = (room: Room, game: StatePublik['game'] = null): State
   fase: room.fase,
   kode: room.kode,
   masterId: room.masterId,
+  ...(room.coba && { coba: true as const }),
   pemain: room.pemain.map(({ id, nama, avatar, skor, terputusSejak }) => ({
     id,
     nama,

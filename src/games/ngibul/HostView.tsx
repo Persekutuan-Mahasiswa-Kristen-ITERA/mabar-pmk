@@ -5,7 +5,6 @@ import { WAKTU_VOTING, type StateNgibul } from './logika';
 
 export function NgibulHost({ state, pemain }: PropsHost<StateNgibul>) {
   const orang = (id: string | undefined) => pemain.find((p) => p.id === id);
-  const kunci = `${state.sesi}:${state.indeks}:${state.langkah}:${state.giliran}`;
   return (
     <section className={`kuis ${state.tahap === 'hasil' ? 'kuis-hasil' : ''}`}>
       <p className="kuis-info">
@@ -16,13 +15,13 @@ export function NgibulHost({ state, pemain }: PropsHost<StateNgibul>) {
         <Petunjuk
           kini={orang(state.peserta[state.giliran])}
           berikut={state.peserta.slice(state.giliran + 1).map(orang).find((p) => p && p.terputusSejak === null)?.nama}
-          timer={<Timer kunci={kunci} mulaiPada={state.mulaiPada} durasi={state.waktu} />}
+          timer={<Timer mulaiPada={state.mulaiPada} durasi={state.waktu} />}
         />
       ) : (
         <>
           <div className="kuis-soal">
             <h2 className="pendek">Siapa yang ngibul?</h2>
-            <Timer kunci={kunci} mulaiPada={state.mulaiPada} durasi={WAKTU_VOTING} />
+            <Timer mulaiPada={state.mulaiPada} durasi={WAKTU_VOTING} />
           </div>
           <p className="kuis-info">
             <span>Pilih orangnya di HP. Diskusi boleh!</span>

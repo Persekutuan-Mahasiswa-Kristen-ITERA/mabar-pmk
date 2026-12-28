@@ -14,7 +14,7 @@ export function Juara({ pemain }: { pemain: Room['pemain'] }) {
         {podium.map((p, i) => (
           <li key={p.id} className={`tempat-${i + 1} ${p.posisi === 1 && adaSkor ? 'pertama' : ''}`}>
             {p.posisi === 1 && adaSkor && <IkonMahkota />}
-            <Avatar id={p.avatar} />
+            <Avatar id={p.avatar} rasa={adaSkor ? 'senang' : 'biasa'} />
             <span className="nama">{p.nama}</span>
             <strong>{p.skor}</strong>
             <b>{p.posisi}</b>

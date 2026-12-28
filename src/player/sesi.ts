@@ -20,9 +20,9 @@ const JEDA_COBA_MAKS = 15_000;
 const TUNGGU_RAHASIA = 2_500;
 const storage = () => localStorage;
 
-/** Khusus dev: `?p=2` memberi identitas lain, supaya beberapa tab bisa jadi beberapa pemain. */
+/** Untuk mencoba sendirian: `?p=2` memberi identitas lain, supaya beberapa tab bisa jadi beberapa pemain. */
 const kunciIdentitas = () => {
-  const p = import.meta.env.DEV ? new URLSearchParams(location.search).get('p') : null;
+  const p = new URLSearchParams(location.search).get('p');
   return p ? `mabar:pemain:${p}` : 'mabar:pemain';
 };
 

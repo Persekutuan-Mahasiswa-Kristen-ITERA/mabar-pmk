@@ -1,13 +1,14 @@
-/** Gambar sementara. Karakter aslinya dibuat di Tahap 3. */
+/** Gambarnya dibuat oleh `scripts/buat-sprite.mjs`. */
 export const AVATAR = [
-  { id: 'dombi', nama: 'Dombi', gambar: '🐑' },
-  { id: 'pati', nama: 'Pati', gambar: '🕊️' },
-  { id: 'iko', nama: 'Iko', gambar: '🐟' },
-  { id: 'leo', nama: 'Leo', gambar: '🦁' },
-  { id: 'uta', nama: 'Uta', gambar: '🐪' },
-  { id: 'kedo', nama: 'Kedo', gambar: '🐴' },
+  { id: 'dombi', nama: 'Dombi' },
+  { id: 'pati', nama: 'Pati' },
+  { id: 'iko', nama: 'Iko' },
+  { id: 'leo', nama: 'Leo' },
+  { id: 'uta', nama: 'Uta' },
+  { id: 'kedo', nama: 'Kedo' },
 ] as const;
 
 export type AvatarId = (typeof AVATAR)[number]['id'];
+export type Rasa = 'biasa' | 'senang' | 'sedih';
 export const AVATAR_ID = AVATAR.map((a) => a.id) as [AvatarId, ...AvatarId[]];
-export const gambarAvatar = (id: AvatarId) => AVATAR.find((a) => a.id === id)!.gambar;
+export const gambarAvatar = (id: AvatarId, rasa: Rasa = 'biasa') => `/sprites/${id}/${rasa}.svg`;

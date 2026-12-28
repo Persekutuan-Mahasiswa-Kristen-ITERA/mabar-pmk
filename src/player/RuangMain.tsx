@@ -28,7 +28,9 @@ export function RuangMain({ sesi, state }: { sesi: SesiPemain; state: StatePemai
       return (
         <>
           {game.tahap === 'juara' ? (
-            <Akhir room={room} saya={identitas.id} />
+            modul.AkhirView
+              ? <modul.AkhirView data={game.data} saya={identitas.id} pemain={room.pemain} />
+              : <Akhir room={room} saya={identitas.id} />
           ) : (
             <modul.PlayerView
               data={game.data} rahasia={rahasia?.roundId === game.roundId ? rahasia.data : null} tahap={game.tahap} roundId={game.roundId} saya={identitas.id} pemain={room.pemain}
@@ -36,7 +38,7 @@ export function RuangMain({ sesi, state }: { sesi: SesiPemain; state: StatePemai
             />
           )}
           {master
-            ? <Kendali key={`${game.roundId}:${game.tahap}`} sesi={sesi} game={game} />
+            ? <Kendali key={`${game.roundId}:${game.tahap}`} sesi={sesi} game={game} yakinLewati={modul.yakinLewati ?? false} />
             : aku && <p className="identitas"><Avatar id={aku.avatar} /> {aku.nama}</p>}
         </>
       );
@@ -71,29 +73,29 @@ function Terputus({ pesan }: { pesan: string }) {
   return <Pita>{pesan} {lama && <a href="/">Ganti kode room</a>}</Pita>;
 }
 
-function Kendali({ sesi, game }: { sesi: SesiPemain; game: Main }) {
-  const [{ yakin, sejak }, setTampil] = useState(() => ({ yakin: false, sejak: performance.now() }));
+function Kendali({ sesi, game, yakinLewati }: { sesi: SesiPemain; game: Main; yakinLewati: boolean }) {
+  const [{ yakin, sejak }, setTampil] = useState<{ yakin: 'akhiri' | 'lewati' | null; sejak: number }>(() => ({ yakin: null, sejak: performance.now() }));
   const ketuk = (aksi: () => void) => () => {
     if (performance.now() - sejak > JEDA_KETUK) aksi();
   };
-  const ganti = (nilai: boolean) => ketuk(() => setTampil({ yakin: nilai, sejak: performance.now() }));
+  const ganti = (nilai: typeof yakin) => ketuk(() => setTampil({ yakin: nilai, sejak: performance.now() }));
   const kirim = (jenis: 'lanjut' | 'lewati' | 'akhiri' | 'menu') =>
     ketuk(() => void sesi.perintah({ jenis, roundId: game.roundId }));
 
   if (game.tahap === 'juara') return <button className="tombol baru-muncul" onClick={kirim('menu')}>Kembali ke menu game</button>;
   if (yakin) {
     return (
-      <div key="yakin" className="kendali baru-muncul" role="group" aria-label="Akhiri game?">
-        <button className="tombol bahaya" onClick={kirim('akhiri')}>Ya, akhiri</button>
-        <button className="tombol kedua" onClick={ganti(false)}>Batal</button>
+      <div key="yakin" className="kendali baru-muncul" role="group" aria-label={yakin === 'akhiri' ? 'Akhiri game?' : 'Lewati ronde ini?'}>
+        <button className="tombol kedua" onClick={ganti(null)}>Batal</button>
+        <button className="tombol bahaya" onClick={kirim(yakin)}>Ya, {yakin}</button>
       </div>
     );
   }
   return (
     <div key="biasa" className="kendali baru-muncul" role="group" aria-label="Kendali master">
-      <button className="tombol kedua" onClick={ganti(true)}>Akhiri</button>
+      <button className="tombol kedua" onClick={ganti('akhiri')}>Akhiri</button>
       {game.tahap === 'ronde'
-        ? <button className="tombol kedua" onClick={kirim('lewati')}>Lewati</button>
+        ? <button className="tombol kedua" onClick={yakinLewati ? ganti('lewati') : kirim('lewati')}>Lewati</button>
         : <button className="tombol" onClick={kirim('lanjut')}>Lanjut</button>}
     </div>
   );
@@ -106,6 +108,7 @@ function Akhir({ room, saya }: { room: StatePublik; saya: string }) {
   return (
     <section className={`status-besar ${juara ? 'menang' : ''}`} role="status">
       {juara && <IkonMahkota />}
+      <Avatar id={aku.avatar} rasa={juara ? 'senang' : 'biasa'} />
       <h1>{juara ? 'Kamu juara!' : `Peringkat ${aku.posisi}`}</h1>
       <p className="poin">{aku.skor}</p>
       <p>{juara ? 'Selamat, mainmu hebat.' : `dari ${room.pemain.length} pemain. Terima kasih sudah main ${infoGame(room.game?.id)?.nama ?? ''}!`}</p>

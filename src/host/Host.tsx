@@ -1,21 +1,28 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { MAKS_PEMAIN, type Room } from '../core/room';
 import { infoGame } from '../games/daftar';
 import { GAME_HOST } from '../games/host';
 import { pakaiToko } from '../core/toko';
-import { Avatar, HalamanPesan, IkonLayarPenuh, IkonMahkota, IkonPutus, Logo, Pita } from '../ui';
+import { Avatar, HalamanPesan, IkonBisu, IkonLayarPenuh, IkonMahkota, IkonPutus, IkonSuara, Logo, Pita } from '../ui';
 import { Juara } from './Juara';
 import { SegelQr } from './SegelQr';
 import { SesiHost } from './sesi';
+import { bunyiUntuk, bunyikan, suara, type Tanda } from './suara';
 
 export function Host() {
-  const [sesi] = useState(() => new SesiHost());
+  const [sesi] = useState(() => new SesiHost(undefined, new URLSearchParams(location.search).has('coba')));
   const { room, status, galat } = pakaiToko(sesi);
 
   useEffect(() => {
     sesi.mulai();
     return sesi.tutup;
   }, [sesi]);
+
+  pakaiBunyi(room, status === 'siap');
+  const dipilih = room.game?.id;
+  useEffect(() => {
+    if (dipilih) GAME_HOST[dipilih]?.siapkan?.();
+  }, [dipilih]);
 
   if (status === 'gagal') {
     return (
@@ -38,10 +45,11 @@ export function Host() {
           <Logo />
           <h1>{infoGame(room.game.id)?.nama}</h1>
           <p className="kode-kecil">Kode <strong>{room.kode}</strong></p>
+          <TombolSuara />
           <LayarPenuh />
         </header>
         {modul.logika.tahap(state) === 'juara'
-          ? <Juara pemain={room.pemain} />
+          ? modul.JuaraView ? <modul.JuaraView state={state as never} pemain={room.pemain} /> : <Juara pemain={room.pemain} />
           : <modul.HostView state={state as never} pemain={room.pemain} />}
       </main>
     );
@@ -59,7 +67,9 @@ export function Host() {
       <header>
         <Logo />
         <h1>{room.game ? `Berikutnya: ${infoGame(room.game.id)?.nama}` : 'Mabar PMK'}</h1>
+        {room.coba && <p className="tanda-coba">Mode coba</p>}
         <p className="jumlah"><strong>{room.pemain.length}</strong> dari {MAKS_PEMAIN} pemain</p>
+        <TombolSuara />
         <LayarPenuh />
       </header>
       <Sisi nama="kiri" pemain={kiri} masterId={room.masterId}>
@@ -95,13 +105,45 @@ function Sisi({ nama, pemain, masterId, children }: SisiProps) {
     <ul className={`sisi ${nama}`} aria-label={`Pemain di sisi ${nama}`}>
       {pemain.map((p) => (
         <li key={p.id} className={p.terputusSejak === null ? '' : 'terputus'}>
-          <Avatar id={p.avatar} />
+          <Avatar id={p.avatar} rasa={p.terputusSejak === null ? 'biasa' : 'sedih'} />
           <span className="nama">{p.nama}</span>
           {p.id === masterId && <span className="tanda" title="Master room"><IkonMahkota /></span>}
           {p.terputusSejak !== null && <span className="tanda" title="Terputus"><IkonPutus /></span>}
         </li>
       ))}
     </ul>
+  );
+}
+
+const tandaRoom = ({ pemain, fase, game }: Room): Tanda => {
+  const logika = fase === 'main' && game ? GAME_HOST[game.id]?.logika : undefined;
+  return {
+    pemain: pemain.length,
+    ronde: logika && game ? { id: logika.roundId(game.state), tahap: logika.tahap(game.state), langkah: logika.langkah?.(game.state) ?? '' } : null,
+  };
+};
+
+function pakaiBunyi(room: Room, siap: boolean) {
+  useEffect(suara.mulai, []);
+  const lama = useRef<Tanda | null>(null);
+  useEffect(() => {
+    if (!siap) return;
+    const baru = tandaRoom(room);
+    // Setelah refresh, keadaan pertama bukan kejadian baru.
+    const nama = lama.current && bunyiUntuk(lama.current, baru);
+    lama.current = baru;
+    if (nama) bunyikan(nama);
+  }, [room, siap]);
+}
+
+function TombolSuara() {
+  const { bisu, tertahan } = pakaiToko(suara);
+  const mati = bisu || tertahan;
+  return (
+    <button className={`tombol-ikon ${tertahan && !bisu ? 'ajak' : ''}`} aria-label={mati ? 'Nyalakan suara' : 'Matikan suara'} data-suara onClick={suara.ganti}>
+      {mati ? <IkonBisu /> : <IkonSuara />}
+      {tertahan && !bisu && <span>Nyalakan suara</span>}
+    </button>
   );
 }
 

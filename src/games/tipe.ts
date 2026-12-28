@@ -71,9 +71,17 @@ export interface PropsPemain {
 export interface SisiHost {
   logika: LogikaGame;
   HostView: ComponentType<PropsHost<never>>;
+  /** Pengganti podium umum, misalnya untuk game per tim. */
+  JuaraView?: ComponentType<PropsHost<never>>;
+  /** Dipanggil saat master membuka pengaturan, untuk mengunduh bagian yang besar lebih awal. */
+  siapkan?(): void;
 }
 
 export interface SisiHp {
   Pengaturan: ComponentType<PropsPengaturan>;
   PlayerView: ComponentType<PropsPemain>;
+  /** Pengganti layar akhir umum, misalnya untuk game per tim. */
+  AkhirView?: ComponentType<Pick<PropsPemain, 'data' | 'saya' | 'pemain'>>;
+  /** Tombol Lewati minta konfirmasi, untuk game yang diketuk cepat. */
+  yakinLewati?: boolean;
 }

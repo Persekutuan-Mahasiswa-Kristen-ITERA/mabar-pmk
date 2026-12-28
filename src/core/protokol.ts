@@ -33,6 +33,8 @@ export const StatePublik = z.object({
   fase: Fase,
   kode: z.string(),
   masterId: z.string().nullable(),
+  /** Room percobaan: semua game terbuka tanpa minimal pemain. */
+  coba: z.literal(true).optional(),
   pemain: z.array(
     z.object({
       id: z.string(),

@@ -12,6 +12,8 @@ const konteks = (room: Room, kini: number): Konteks => ({
   hadir: room.pemain.filter((p) => p.terputusSejak === null || kini - p.terputusSejak < TENGGANG_KEMBALI).map((p) => p.id),
 });
 
+const minimal = (room: Room, logika: LogikaGame) => (room.coba ? 1 : logika.minPemain);
+
 const jumlahTersambung = (room: Room) => room.pemain.filter((p) => p.terputusSejak === null).length;
 
 function aktif(room: Room, cari: CariLogika) {
@@ -66,7 +68,7 @@ export function perintahMaster(
   switch (aksi.jenis) {
     case 'pilih': {
       const logika = cari(aksi.gameId);
-      const cukup = logika && jumlahTersambung(room) >= logika.minPemain;
+      const cukup = logika && jumlahTersambung(room) >= minimal(room, logika);
       if (room.fase !== 'lobby' || !cukup) return room;
       return { ...room, fase: 'pengaturan', game: { id: logika.id, state: null } };
     }
@@ -74,7 +76,7 @@ export function perintahMaster(
       return room.fase === 'pengaturan' ? keMenu(room) : room;
     case 'mulai': {
       const logika = room.fase === 'pengaturan' && room.game ? cari(room.game.id) : undefined;
-      if (!logika || jumlahTersambung(room) < logika.minPemain) return room;
+      if (!logika || jumlahTersambung(room) < minimal(room, logika)) return room;
       const opsi = logika.opsiSchema.safeParse(aksi.opsi);
       const state = opsi.success ? logika.init(opsi.data, konteks(room, kini)) : null;
       return state === null ? room : jalankan(pasang(room, logika, state), cari, { jenis: 'detak' }, kini);

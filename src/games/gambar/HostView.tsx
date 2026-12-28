@@ -33,7 +33,7 @@ export function GambarHost({ state, pemain }: PropsHost<StateGambar>) {
         ) : (
           <div className="gambar-samping">
             <div className="gambar-atas">
-              <Timer kunci={`${state.sesi}:${state.indeks}`} mulaiPada={state.mulaiPada} durasi={state.durasi} />
+              <Timer mulaiPada={state.mulaiPada} durasi={state.durasi} />
               <div>
                 <h2>Gambar apa ini?</h2>
                 <p className="kotak-huruf" role="img" aria-label={`Kata: ${panjangKata(kata).join(' dan ')} huruf`}>

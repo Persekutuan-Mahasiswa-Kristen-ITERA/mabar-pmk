@@ -7,11 +7,28 @@ Diperbarui 28 Desember 2026.
 | 1 Room, join, lobby, master, reconnect | Kode selesai dan lolos di Supabase, **menunggu uji 3 HP asli** |
 | 2a Adu Kuis | Selesai dan lolos di Supabase, **menunggu uji HP asli** |
 | 2b Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | Selesai dan lolos di Supabase, **menunggu uji HP asli** |
-| 3 Sprite, suara, Balap Bahtera | Belum |
+| 3 Sprite, suara, Balap Bahtera | Selesai dan lolos di Supabase, **menunggu uji main bareng teman PMK** |
 | 4 Game joystick | Belum (pilih server dulu, PRD bagian 6) |
 
 ## Tampilan
-Gaya futuristik (28 Desember 2026) dengan warna dan logo brand kit PMK ITERA; font Oxanium dan Exo 2. Aturannya ada di skill `ui-layar-dan-hp`. Avatar emoji menunggu karakter asli di Tahap 3.
+Gaya futuristik (28 Desember 2026) dengan warna dan logo brand kit PMK ITERA; font Oxanium dan Exo 2. Aturannya ada di skill `ui-layar-dan-hp`.
+
+## Tahap 3
+**Jadi:** enam karakter (Dombi, Pati, Iko, Leo, Uta, Kedo) dengan wajah biasa, senang, dan sedih; efek suara di laptop dengan tombol bisu; Balap Bahtera dengan arena Phaser.
+
+**Keputusan**
+- PRD tidak merinci aturan Balap Bahtera, jadi ini pilihan kami: 2–4 tim dibagi acak, 1/3/5 balapan, laju tim memakai rata-rata ketukan supaya tim besar tidak otomatis menang. Rinciannya di skill `modul-game`.
+- Tidak ada musik latar, hanya efek suara. Semuanya dibuat sendiri, jadi tidak perlu lisensi.
+- Mode coba (permintaan pemilik proyek): `/host?coba` membuka semua game tanpa minimal pemain. Room biasa tetap memakai batas PRD.
+- `core/` berubah: `avatar.ts` (emoji diganti alamat gambar) dan penanda `coba` di room, karena batas pemain diperiksa di laptop dan ditampilkan di HP.
+- Phaser (sekitar 410 kB setelah dikompres) hanya diunduh laptop, mulai saat master membuka pengaturan Balap Bahtera.
+- Lewati di Balap Bahtera minta konfirmasi, karena tombolnya dekat dengan area ketuk.
+
+**Hasil uji:** 94 test dan build lolos. `qa-tester` menemukan 12 hal, 10 diperbaiki. Di Supabase asli, balapan 30 HP simulasi tamat sekitar 18 detik.
+
+**Dibiarkan:** ketukan kurang dari 1 detik terakhir hilang kalau HP di-refresh, dan tim yang hanya unggul tipis kadang kalah (sekitar 5–8% balapan, menurut simulasi) karena HP mengirim tiap 1 detik demi kuota.
+
+**Belum:** uji main bareng dengan HP asli, termasuk suara lewat pengeras dan koneksi HP yang naik turun.
 
 ## Tahap 2b
 **Jadi:** Tebak Angka (40 pertanyaan), Gambar dan Tebak (80 kata), Siapa Ngibul? (45 pasangan kata), dan kanal rahasia per pemain. Aturan poin ada di skill `modul-game`.
@@ -52,11 +69,10 @@ Gaya futuristik (28 Desember 2026) dengan warna dan logo brand kit PMK ITERA; fo
 
 **Belum**
 - Uji 3 HP asli: scan QR, refresh, layar mati 30 detik, pindah WiFi ke data seluler.
-- Avatar masih emoji. Karakter asli dibuat di Tahap 3.
 
 **Keputusan**
 - Tanpa `.env`, `npm run dev` memakai transport antar-tab: hanya jalan di satu browser lewat `http://localhost`.
-- `?p=2` di `/play/KODE` memberi identitas lain, khusus dev, supaya beberapa tab bisa jadi beberapa pemain.
+- `?p=2` di `/play/KODE` memberi identitas lain (untuk mencoba sendirian), supaya beberapa tab bisa jadi beberapa pemain.
 - Supabase untuk game harus proyek terpisah dari database organisasi PMK.
 - Siaran host digabung, paling sering 1 per detik, supaya 30 HP yang masuk serentak tidak membanjiri kuota.
 - Host membuat sambungan baru kalau putus lebih dari 8 detik, karena supabase-js tidak menyambung ulang kanal yang ditutup server.

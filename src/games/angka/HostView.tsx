@@ -16,7 +16,7 @@ export function AngkaHost({ state, pemain }: PropsHost<StateAngka>) {
       <p className="kuis-info"><strong>Ronde {state.indeks + 1} dari {state.soal.length}</strong></p>
       <div className="kuis-soal">
         <h2 className={ukuran(soal.pertanyaan)}>{soal.pertanyaan}</h2>
-        {!hasil && <Timer kunci={`${state.sesi}:${state.indeks}`} mulaiPada={state.mulaiPada} durasi={state.durasi} />}
+        {!hasil && <Timer mulaiPada={state.mulaiPada} durasi={state.durasi} />}
       </div>
       {hasil ? (
         <div className="kuis-bawah">

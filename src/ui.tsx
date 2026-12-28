@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { gambarAvatar, type AvatarId } from './core/avatar';
+import { gambarAvatar, type AvatarId, type Rasa } from './core/avatar';
 
 /** Logo resmi. Di latar gelap selalu duduk di atas lingkaran krem (aturan brand kit). */
 export function Logo({ className = '' }: { className?: string }) {
@@ -11,8 +11,9 @@ export function Logo({ className = '' }: { className?: string }) {
   );
 }
 
-export const Avatar = ({ id }: { id: AvatarId }) => (
-  <span className="avatar" aria-hidden>{gambarAvatar(id)}</span>
+/** Ukurannya mengikuti `font-size`, seperti huruf. */
+export const Avatar = ({ id, rasa }: { id: AvatarId; rasa?: Rasa }) => (
+  <span className="avatar" aria-hidden><img src={gambarAvatar(id, rasa)} alt="" width={128} height={128} draggable={false} /></span>
 );
 
 const ikon = (isi: ReactNode) => (
@@ -38,6 +39,12 @@ export const IkonBenar = () =>
 
 export const IkonLayarPenuh = () =>
   ikon(<path fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />);
+
+const PENGERAS = 'M4 9.5v5h3.5L12 19V5L7.5 9.5Z';
+export const IkonSuara = () =>
+  ikon(<path fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d={`${PENGERAS}M15.5 9a4.5 4.5 0 0 1 0 6M18 6a8.5 8.5 0 0 1 0 12`} />);
+export const IkonBisu = () =>
+  ikon(<path fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" d={`${PENGERAS}M16 9.5l5 5M21 9.5l-5 5`} />);
 
 export const Pita = ({ children }: { children: ReactNode }) => (
   <p className="pita" role="alert"><IkonPutus /> <span>{children}</span></p>
