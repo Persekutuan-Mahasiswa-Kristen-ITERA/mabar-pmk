@@ -58,12 +58,12 @@ Tipe soal: benar/salah, pilihan ganda, pilih 2 atau lebih, mengurutkan, isian. A
 ## 6. Arsitektur
 - **Frontend:** Vite + React + TypeScript, di-deploy ke Vercel.
 - **Alamat:** `mabar.pmkitera.web.id` (domain di Vercel, record CNAME `mabar`).
-- **Rute:** `/` (beranda), `/host` (layar), `/play/:kode` (HP).
+- **Rute:** `/` (beranda), `/host` (layar), `/play/:kode` (HP), `/tes` dan `/tes/:kode` (cek sambungan langsung).
 - **Komunikasi:** Supabase Realtime (Broadcast + Presence), dibungkus antarmuka `Transport`.
 - **Game 2D:** Phaser 4, hanya dimuat di layar laptop.
 - **Data:** soal berupa JSON di repo. Versi pertama tanpa database dan tanpa login.
 
-**Batas yang perlu diperhatikan (Supabase paket Free):** 200 koneksi bersamaan dan 100 pesan per detik. Satu broadcast ke banyak HP dihitung per penerima. Kuis aman untuk 30 pemain kalau HP hanya mengirim saat menjawab. **Game joystick bisa melewati batas** (8 pemain × 10 pesan/detik = sekitar 160 kejadian/detik). Untuk tahap 4, pilih: server Socket.IO lokal di laptop, atau paket berbayar.
+**Batas yang perlu diperhatikan (Supabase paket Free):** 200 koneksi bersamaan dan 100 pesan per detik. Satu broadcast ke banyak HP dihitung per penerima. Kuis aman untuk 30 pemain kalau HP hanya mengirim saat menjawab. **Game joystick bisa melewati batas** (8 pemain × 10 pesan/detik = sekitar 160 kejadian/detik). Untuk tahap 4 dipakai WebRTC (HP langsung ke laptop, Supabase hanya untuk perkenalan awal), dengan syarat lolos halaman tes `/tes` di jaringan acara. Cadangan kalau WiFi memblokir: hotspot, lalu paket berbayar.
 
 ## 7. Kebutuhan lain
 - HP: layar potret, tombol minimal 48 px, ringan di HP lama.
@@ -83,4 +83,4 @@ Tipe soal: benar/salah, pilihan ganda, pilih 2 atau lebih, mengurutkan, isian. A
 
 ## 9. Belum diputuskan
 - Siapa yang menulis dan memeriksa bank soal PMK.
-- Server untuk game joystick.
+- Jaringan untuk game joystick: menunggu hasil `/tes` di WiFi kampus.

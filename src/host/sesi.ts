@@ -214,6 +214,8 @@ export class SesiHost extends Toko<StateHost> {
       this.ganti(terimaInput(room, cari, pesan, Date.now()));
       return;
     }
+    // Jalur langsung baru dipakai halaman tes.
+    if (pesan.type === 'tawaran') return;
     if (pesan.aksi.jenis !== 'keluarkan') {
       this.ganti(perintahMaster(room, cari, pesan.playerId, pesan.aksi, Date.now()));
       return;

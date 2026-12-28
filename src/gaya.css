@@ -472,3 +472,20 @@ svg.kertas { height: 100%; max-width: 50vw; aspect-ratio: 1; }
 @keyframes dayung-b { from { transform: scale(1.12, 0.88) translateY(8px); } }
 
 .tanda-coba { padding: 0.6vh 1vw; border: 2px solid var(--gold); border-radius: 12px; font-size: 2.6vh; font-weight: 700; }
+
+/* Tes sambungan */
+.tes-laptop { height: 100dvh; overflow: hidden; padding: 3vh 4vw; display: grid; grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr); gap: 2vh 5vw; }
+.tes-laptop header { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.2vw; }
+.tes-laptop header .logo { width: 9vh; }
+.tes-laptop header h1 { font-size: 5vh; }
+.tes-laptop section { align-self: center; max-height: 100%; overflow: hidden; font-size: 3vh; line-height: 1.3; }
+.tes-laptop section > p { max-width: 60vh; margin-top: 2vh; text-align: center; }
+.tes-laptop .tes-ajak { max-width: 22ch; font-family: var(--judul); font-size: 5vh; text-align: left; }
+.tes-laptop ol { display: grid; gap: 1.4vh; margin: 0; padding: 0; list-style: none; }
+.tes-laptop li { display: flex; align-items: center; gap: 1vw; padding: 1.4vh 1.6vw; border-radius: 16px; background: var(--panel-terang); }
+.tes-laptop li strong, .tes-laptop li small { display: block; }
+.tes-laptop li strong { font-size: 3.4vh; }
+.tes-laptop li small { font-size: 2.6vh; }
+.tes-laptop .lancar { background: var(--positive); color: var(--putih); }
+.tes-laptop .lumayan, .tes-laptop .tersendat { background: var(--gold); color: var(--ink); }
+.tes-laptop .gagal { background: var(--negative); color: var(--putih); }

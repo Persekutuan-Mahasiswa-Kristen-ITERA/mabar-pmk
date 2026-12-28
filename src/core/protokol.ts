@@ -17,6 +17,9 @@ const AksiMaster = z.discriminatedUnion('jenis', [
 ]);
 export type AksiMaster = z.infer<typeof AksiMaster>;
 
+/** Keterangan sambungan WebRTC. Biasanya di bawah 3 KB. */
+const Sdp = z.string().min(1).max(20_000);
+
 /** HP → host */
 export const PesanHp = z.discriminatedUnion('type', [
   // Nama sengaja longgar: host yang memutuskan dan memberi alasan penolakan.
@@ -25,6 +28,8 @@ export const PesanHp = z.discriminatedUnion('type', [
   // Isi `data` diperiksa skema milik game.
   z.object({ type: z.literal('input'), playerId: Id, roundId: z.string().max(80), data: z.unknown() }),
   z.object({ type: z.literal('master'), playerId: Id, aksi: AksiMaster }),
+  // Perkenalan jalur langsung (WebRTC); jawabannya lewat kanal rahasia HP itu.
+  z.object({ type: z.literal('tawaran'), playerId: Id, token: Id, sdp: Sdp }),
 ]);
 
 export const Fase = z.enum(['lobby', 'pengaturan', 'main']);
@@ -70,6 +75,7 @@ export const PesanHost = z.discriminatedUnion('type', [
   z.object({ type: z.literal('state'), state: StatePublik }),
   // Hanya lewat kanal rahasia milik satu pemain.
   z.object({ type: z.literal('secret'), roundId: z.string(), data: z.unknown() }),
+  z.object({ type: z.literal('jawaban'), sdp: Sdp }),
 ]);
 
 export type PesanHp = z.infer<typeof PesanHp>;

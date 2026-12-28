@@ -8,10 +8,18 @@ Diperbarui 28 Desember 2026.
 | 2a Adu Kuis | Selesai dan lolos di Supabase, **menunggu uji HP asli** |
 | 2b Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | Selesai dan lolos di Supabase, **menunggu uji HP asli** |
 | 3 Sprite, suara, Balap Bahtera | Selesai dan lolos di Supabase, **menunggu uji main bareng teman PMK** |
-| 4 Game joystick | Belum (pilih server dulu, PRD bagian 6) |
+| 4 Game joystick | Halaman tes WebRTC jadi, **menunggu hasil tes di WiFi kampus** |
 
 ## Tampilan
 Gaya futuristik (28 Desember 2026) dengan warna dan logo brand kit PMK ITERA; font Oxanium dan Exo 2. Aturannya ada di skill `ui-layar-dan-hp`.
+
+## Tahap 4
+**Jadi:** halaman tes `/tes` (laptop) dan `/tes/KODE` (HP). HP mencoba tersambung langsung ke laptop, lalu mengukur jeda dan pesan hilang dengan irama joystick (10 pesan per detik).
+
+**Keputusan**
+- Jalur joystick: WebRTC (pilihan pemilik proyek, 28 Desember 2026). Server Socket.IO di laptop tidak menolong kalau WiFi mengisolasi perangkat.
+- `core/` bertambah `transport/langsung.ts` dan pesan `tawaran`/`jawaban`, supaya bisa dipakai semua game joystick.
+- Untuk mengenali alamat jaringan, browser menghubungi server STUN Cloudflare dan Google. Isi permainan tidak lewat sana, tetapi alamat IP perangkat terlihat oleh server itu.
 
 ## Tahap 3
 **Jadi:** enam karakter (Dombi, Pati, Iko, Leo, Uta, Kedo) dengan wajah biasa, senang, dan sedih; efek suara di laptop dengan tombol bisu; Balap Bahtera dengan arena Phaser.

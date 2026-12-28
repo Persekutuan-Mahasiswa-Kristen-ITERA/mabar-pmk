@@ -34,6 +34,8 @@ Dengan begitu game joystick nanti bisa memakai Socket.IO lokal tanpa mengubah ga
 | HP → host | `master` | playerId, aksi: `pilih`, `batal`, `mulai`, `keluarkan`, dan `lanjut`/`lewati`/`akhiri`/`menu` yang membawa roundId supaya ketukan ganda tidak melompati ronde |
 | host → HP | `joined` / `rejected` | `joined` membawa state dan `playerIds` semua yang baru masuk (digabung, maksimal 1 siaran per detik); `rejected` membawa alasan |
 | host → HP | `state` | fase, master, pemain, game, data publik ronde |
+| HP → host | `tawaran` | playerId, token, sdp: minta jalur langsung WebRTC (`transport/langsung.ts`) |
+| host → HP | `jawaban` | sdp, lewat kanal rahasia HP itu |
 | host → HP | `secret` | roundId, data; per pemain, hanya untuk peran/kata rahasia |
 
 Untuk `secret`, pakai channel per pemain `room:{KODE}:p:{token}` dengan token acak panjang. HP membuat token baru tiap halaman dibuka dan mengirimnya di `join`; token tidak boleh ikut `state`. Isi rahasia dikirim saat ronde dibuka dan tiap `join`. HP yang tercatat di `punyaRahasia` tapi belum menerimanya dalam 2,5 detik mengirim `join` lagi.

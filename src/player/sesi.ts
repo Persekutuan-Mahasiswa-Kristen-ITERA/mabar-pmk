@@ -227,6 +227,8 @@ export class SesiPemain extends Toko<StatePemain> {
       return;
     }
 
+    if (pesan.type === 'jawaban') return;
+
     const saya = pesan.state.pemain.find((p) => p.id === identitas.id);
     if (pesan.type === 'joined' && pesan.playerIds.includes(identitas.id) && saya) {
       clearTimeout(this.batas);

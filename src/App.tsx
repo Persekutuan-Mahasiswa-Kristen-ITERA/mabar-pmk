@@ -6,6 +6,8 @@ import { HalamanPesan } from './ui';
 // Dipisah supaya HP tidak ikut mengunduh soal dan kuncinya.
 const Host = lazy(() => import('./host/Host').then((m) => ({ default: m.Host })));
 const Player = lazy(() => import('./player/Player').then((m) => ({ default: m.Player })));
+const TesLaptop = lazy(() => import('./tes/TesLaptop').then((m) => ({ default: m.TesLaptop })));
+const TesHp = lazy(() => import('./tes/TesHp').then((m) => ({ default: m.TesHp })));
 
 export const App = () => (
   <Suspense>
@@ -22,6 +24,8 @@ function Halaman() {
       return <Host />;
     case 'play':
       return <Player kode={rute.kode} />;
+    case 'tes':
+      return rute.kode ? <TesHp kode={rute.kode} /> : <TesLaptop />;
     case 'tidak-ada':
       return (
         <HalamanPesan judul="Halaman tidak ada">
