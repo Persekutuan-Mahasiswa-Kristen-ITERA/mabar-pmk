@@ -14,6 +14,7 @@ TUJUAN = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'p
 WARNA = {
     'wol': 'FFFDF6', 'krem': 'FBE8CC', 'cokelat': '8A5530', 'cokelat_tua': '5E3719', 'emas': 'F0B23E', 'emas_muda': 'FFD479', 'surai': 'B4561F',
     'kayu': 'B87A43', 'kayu_muda': 'DDA763', 'kayu_tua': '7C4A24', 'atap': 'C8693A', 'gelap': '3A2418', 'logam': 'F4C64E', 'tim': 'C9A227',
+    'putih': 'FFFFFF', 'sayap': 'DDE6F2', 'daun': '58A85C', 'laut': '3C9CC0', 'laut_muda': 'C9EEF2', 'unta': 'E0A862', 'unta_tua': 'B97C3E', 'unta_muda': 'F6D7A0', 'abu': 'A7A2B0', 'abu_tua': '6E6878', 'jambul': '3E3444', 'merah_muda': 'F2A9A0',
     'muka_hitam': '2B1712', 'muka_putih': 'FFFFFF', 'muka_iris': 'B5652A', 'muka_iris_biru': '3E8FC4', 'muka_pipi': 'FF9F8A', 'muka_mulut': '8A3326',
 }
 
@@ -216,6 +217,93 @@ def leo():
         tangan(s, 'emas', 'emas_muda', (s * 0.24, 0.03, 0.6))
 
 
+def kaki(warna, ujung, x=0.14):
+    return [b for s in (-1, 1) for b in (tabung([(s * x, 0.02, 0.28), (s * (x + 0.01), 0.03, 0.07)], [0.1, 0.09], warna, 10), bola((s * (x + 0.01), 0.07, 0.05), (0.095, 0.13, 0.065), ujung, detail=12))]
+
+
+def pati():
+    gabung('badan', [
+        lebur([bola((0, 0, 0.42), (0.31, 0.28, 0.32), 'putih'), bola((0, 0.06, 0.55), (0.24, 0.22, 0.24), 'putih')], 0.03, 5, 0.4),
+        # Ekor kipas
+        *[bola((x, -0.42, 0.34), (0.075, 0.24, 0.035), 'sayap', (0.35, 0, x * 1.6), 12) for x in (-0.13, 0, 0.13)],
+        *[b for s in (-1, 1) for b in (tabung([(s * 0.12, 0.02, 0.18), (s * 0.12, 0.03, 0.05)], 0.035, 'emas', 6), *[tabung([(s * 0.12, 0.02, 0.04), (s * 0.12 + d, 0.17, 0.025)], [0.035, 0.022], 'emas', 6) for d in (-0.06, 0, 0.06)])],
+        *syal(0.72, 0.25),
+    ])
+    gabung('kepala', [
+        lebur([bola((0, 0.02, 1.08), (0.35, 0.33, 0.34), 'putih', detail=24), *[tabung([(x, -0.05, 1.36), (x * 1.3, -0.12, 1.5), (x * 1.5, -0.24, 1.55)], [0.07, 0.05, 0.012], 'putih') for x in (-0.06, 0.03, 0.1)]], 0.028, 4, 0.5),
+        tabung([(0, 0.3, 1.02), (0, 0.42, 1.0), (0, 0.5, 0.95)], [0.075, 0.05, 0.01], 'emas', 10),
+        # Ranting zaitun di paruh
+        tabung([(-0.02, 0.43, 0.955), (0.14, 0.45, 0.95), (0.27, 0.41, 1.0)], 0.013, 'cokelat', 6),
+        *[bola(p, (0.075, 0.018, 0.034), 'daun', (0, a, 0), 10) for p, a in (((0.13, 0.46, 1.0), -0.9), ((0.2, 0.45, 0.915), 0.6), ((0.24, 0.43, 1.05), -1.2), ((0.33, 0.4, 1.02), -0.2))],
+        *[b for b in muka(0.325, 1.12, 0.165, 'muka_iris', mulut_z=-0.17) [:-1]],
+    ], (0, 0, 0.8))
+    for s in (-1, 1):
+        x = s * 0.27
+        gabung('tanganKi' if s < 0 else 'tanganKa', [
+            lebur([bola((x + s * 0.06, 0.02, 0.5), (0.06, 0.16, 0.19), 'sayap', (0, s * -0.35, 0)), *[bola((x + s * 0.13, 0.08 - i * 0.1, 0.33 + i * 0.03), (0.04, 0.06, 0.13), 'sayap', (0.2, s * -0.35, 0), 10) for i in range(3)]], 0.025, 2, 0.6),
+        ], (x, 0.02, 0.62))
+
+
+def iko():
+    gabung('badan', [
+        lebur([bola((0, 0, 0.42), (0.29, 0.27, 0.32), 'laut')], 0.03, 3, 0.4),
+        bola((0, 0.09, 0.4), (0.22, 0.2, 0.25), 'laut_muda'),
+        lebur([bola((0, -0.3, 0.3), (0.06, 0.16, 0.08), 'emas'), bola((0, -0.5, 0.47), (0.045, 0.12, 0.2), 'emas', (0.7, 0, 0)), bola((0, -0.5, 0.18), (0.045, 0.12, 0.18), 'emas', (-0.7, 0, 0))], 0.025, 3, 0.6),
+        *kaki('laut', 'emas'), *syal(0.7, 0.25),
+    ])
+    gabung('kepala', [
+        lebur([bola((0, 0.02, 1.08), (0.36, 0.35, 0.34), 'laut', detail=24)], 0.03, 2, 0.4),
+        bola((0, 0.1, 0.99), (0.31, 0.285, 0.225), 'laut_muda', detail=20),
+        # Sirip punggung dan pipi
+        lebur([tabung([(0, 0.18, 1.36), (0, 0.02, 1.62), (0, -0.16, 1.6)], [0.05, 0.05, 0.02], 'emas'), tabung([(0, -0.05, 1.36), (0, -0.2, 1.52), (0, -0.33, 1.4)], [0.06, 0.05, 0.02], 'emas'), bola((0, -0.02, 1.42), (0.035, 0.22, 0.1), 'emas')], 0.022, 2, 0.6),
+        *[lebur([bola((s * 0.4, -0.04, 1.08), (0.13, 0.035, 0.07), 'emas', (0, s * 0.5, s * -0.5)), bola((s * 0.42, -0.06, 0.98), (0.11, 0.035, 0.06), 'emas', (0, s * -0.1, s * -0.5))], 0.02, 2, 0.6) for s in (-1, 1)],
+        *muka(0.345, 1.12, 0.17, 'muka_iris_biru', besar=1.12, mulut_z=-0.19, mulut_y=0.03, pipi=0.26),
+    ], (0, 0, 0.8))
+    for s in (-1, 1):
+        tangan(s, 'laut', 'emas', (s * 0.24, 0.04, 0.6))
+
+
+def uta():
+    gabung('badan', [
+        lebur([bola((0, 0, 0.42), (0.28, 0.27, 0.3), 'unta'), bola((0, -0.25, 0.62), (0.2, 0.2, 0.26), 'unta'), bola((0, 0.03, 0.7), (0.14, 0.14, 0.16), 'unta')], 0.03, 5, 0.4),
+        bola((0, 0.11, 0.4), (0.19, 0.17, 0.21), 'unta_muda'),
+        lebur([bola((x, -0.27, 0.87), 0.075, 'unta_tua', detail=10) for x in (-0.06, 0, 0.06)], 0.025, 2, 0.6),
+        tabung([(0, -0.28, 0.3), (0.05, -0.42, 0.2), (0.06, -0.44, 0.08)], [0.03, 0.025, 0.05], 'unta_tua', 8),
+        *kaki('unta', 'unta_tua'), *syal(0.76, 0.22),
+    ])
+    gabung('kepala', [
+        lebur([bola((0, 0.0, 1.14), (0.31, 0.31, 0.32), 'unta', detail=24), bola((0, 0.24, 1.0), (0.21, 0.21, 0.16), 'unta')], 0.03, 6, 0.4),
+        bola((0, 0.31, 0.97), (0.185, 0.155, 0.12), 'unta_muda', detail=18),
+        *[bola((s * 0.06, 0.462, 1.01), (0.018, 0.012, 0.024), 'muka_mulut', (0, s * 0.5, 0), 8) for s in (-1, 1)],
+        lebur([bola((x, y, z), r, 'unta_tua', detail=12) for x, y, z, r in ((0, 0.12, 1.46, 0.11), (-0.1, 0.05, 1.45, 0.1), (0.1, 0.05, 1.45, 0.1), (0, -0.05, 1.48, 0.12), (0, -0.17, 1.42, 0.1))], 0.026, 2, 0.5),
+        *[lebur([bola((s * 0.31, -0.05, 1.36), (0.06, 0.05, 0.13), 'unta', (0, s * 0.75, 0))], 0.022, 2, 0.6) for s in (-1, 1)],
+        *muka(0.285, 1.19, 0.165, 'muka_iris', mulut_z=-0.265, mulut_y=0.165, pipi=0.25),
+    ], (0, 0, 0.8))
+    for s in (-1, 1):
+        tangan(s, 'unta', 'unta_tua', (s * 0.24, 0.03, 0.6))
+
+
+def kedo():
+    gabung('badan', [
+        lebur([bola((0, 0, 0.42), (0.28, 0.26, 0.31), 'abu')], 0.03, 3, 0.4),
+        bola((0, 0.1, 0.4), (0.19, 0.17, 0.22), 'krem'),
+        tabung([(0, -0.24, 0.3), (0.08, -0.42, 0.26), (0.1, -0.5, 0.12)], [0.035, 0.03, 0.025], 'abu', 8), bola((0.1, -0.51, 0.08), (0.06, 0.06, 0.1), 'jambul', detail=10),
+        *kaki('abu', 'abu_tua'), *syal(0.7, 0.25),
+    ])
+    gabung('kepala', [
+        lebur([bola((0, 0.0, 1.1), (0.33, 0.32, 0.33), 'abu', detail=24), bola((0, 0.2, 0.97), (0.22, 0.2, 0.17), 'abu')], 0.03, 6, 0.4),
+        bola((0, 0.265, 0.945), (0.2, 0.165, 0.135), 'krem', detail=18),
+        *[bola((s * 0.065, 0.425, 0.985), (0.02, 0.014, 0.026), 'muka_mulut', (0, s * 0.4, 0), 8) for s in (-1, 1)],
+        *[b for s in (-1, 1) for b in (
+            lebur([tabung([(s * 0.17, -0.04, 1.34), (s * 0.27, -0.05, 1.58), (s * 0.31, -0.08, 1.84)], [0.075, 0.105, 0.03], 'abu', 12)], 0.026, 3, 0.55),
+            tabung([(s * 0.2, 0.035, 1.42), (s * 0.27, 0.045, 1.58), (s * 0.3, -0.03, 1.76)], [0.03, 0.05, 0.012], 'merah_muda', 8))],
+        lebur([tabung([(x, 0.22, 1.34), (x * 1.4, 0.1, 1.5), (x * 1.2, -0.06, 1.52)], [0.05, 0.06, 0.015], 'jambul') for x in (-0.07, 0, 0.07)] + [bola((0, y, z), (0.055, 0.1, 0.1), 'jambul', detail=10) for y, z in ((-0.1, 1.42), (-0.22, 1.34), (-0.3, 1.2), (-0.31, 1.06))], 0.026, 2, 0.5),
+        *muka(0.315, 1.16, 0.165, 'muka_iris', mulut_z=-0.27, mulut_y=0.105, pipi=0.26),
+    ], (0, 0, 0.8))
+    for s in (-1, 1):
+        tangan(s, 'abu', 'abu_tua', (s * 0.24, 0.03, 0.6))
+
+
 def bahtera():
     N, Y0, Y1 = 22, -3.7, 4.1
 
@@ -326,7 +414,7 @@ def bahtera():
     ])
 
 
-for nama, buat in (('dombi', dombi), ('leo', leo), ('bahtera', bahtera)):
+for nama, buat in (('dombi', dombi), ('leo', leo), ('pati', pati), ('iko', iko), ('uta', uta), ('kedo', kedo), ('bahtera', bahtera)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     buat()
     segitiga = sum(len(p.vertices) - 2 for o in bpy.data.objects for p in o.data.polygons)

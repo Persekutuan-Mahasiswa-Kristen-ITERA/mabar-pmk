@@ -6,7 +6,7 @@ description: >-
 ---
 # Sprite dan karakter
 
-Untuk versi 3D di laptop, pakai skill `aset-visual`. Sprite di sini tetap dipakai HP dan daftar pemain.
+Keenam karakter punya dua versi: 3D bergaya anime untuk laptop (`scripts/3d/buat-model.py`, lihat skill `aset-visual`) dan sprite datar di bawah ini untuk HP dan daftar pemain. Ciri dan warnanya harus sama di keduanya.
 
 ## Karakter avatar
 | Nama | Hewan | Ciri |
