@@ -1,7 +1,7 @@
 import { IkonBenar } from '../../ui';
 import { hitungSudah, Papan, Timer, ukuran } from '../Layar';
 import { warnaPeserta } from '../gerak/warna';
-import type { OrangPentas, Sikap } from '../panggung/adegan';
+import type { OrangPentas, Sikap } from '../panggung/pentas';
 import { Panggung3D } from '../panggung/Panggung3D';
 import type { PropsHost } from '../tipe';
 import { Bentuk, HURUF } from './Bentuk';

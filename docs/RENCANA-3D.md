@@ -80,7 +80,7 @@ Enam avatar hewan (Dombi, Pati, Iko, Leo, Uta, Kedo) dibuat ulang sebagai 3D **b
 - **Adu Kuis:** panggung kayu bertirai di belakang panel soal, dengan lentera di tepi. Semua pemain berdiri di sepertiga bawah layar: berpikir, melompat sekali saat jawabannya masuk, lalu bersorak atau menunduk setelah ronde selesai. Sampai 16 orang satu baris, selebihnya dua baris. Field `gambar` opsional per soal (`public/soal/`, dengan teks alternatif dan sumber), hanya tampil di laptop.
 - **Tebak Angka:** panggung yang sama dengan Adu Kuis. Setelah ronde selesai tiap karakter memegang papan berisi angka tebakannya; selama ronde angkanya disembunyikan supaya tidak ditiru.
 - **Gambar dan Tebak:** bengkel lukis dengan kertas di penyangga. Kertasnya tetap HTML supaya tajam, dan penyangga 3D mengikuti letaknya. Penggambar berdiri di atas peti di samping kertas, penebak berbaris di depannya.
-- **Siapa Ngibul?:** panggungnya seperti tabel di atas.
+- **Siapa Ngibul?:** api unggun malam hari di antara tenda. Pemain duduk di tunggul mengelilingi api menurut giliran bicara, dalam busur yang terbuka ke kamera supaya mukanya kelihatan; di atas 13 orang jadi dua baris. Yang sedang bicara berdiri dan disorot. Pengibul baru disorot setelah voting selesai.
 
 ## Daftar aset
 Lisensi dicek di situs resminya pada 29 Desember 2026. Tiap aset yang jadi dipakai dicek lagi, lalu dicatat di `public/CREDITS.md`.

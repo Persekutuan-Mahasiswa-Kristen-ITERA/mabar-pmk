@@ -9,7 +9,22 @@ Diperbarui 29 Desember 2026.
 | 2b Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | Selesai dan lolos di Supabase, **menunggu uji HP asli** |
 | 3 Sprite, suara, Balap Bahtera | Selesai dan lolos di Supabase, **menunggu uji main bareng teman PMK** |
 | 4 Game joystick | Tiga game jadi, **menunggu uji nyata di HP dan WiFi kampus** |
-| Visual 3D (branch `visual-3d`) | Langkah 1 dan 2 disetujui. Langkah 3 dicoba dan direvisi (3b). Langkah 4a (Sumo, lobby, podium, beranda), 4b (Tangkap Manna), 4c (Labirin Kompak), 4d (Adu Kuis), 4e (Tebak Angka), dan 4f (Gambar dan Tebak) **menunggu dicoba** |
+| Visual 3D (branch `visual-3d`) | Langkah 1 dan 2 disetujui. Langkah 3 dicoba dan direvisi (3b). Langkah 4a (Sumo, lobby, podium, beranda), 4b (Tangkap Manna), 4c (Labirin Kompak), 4d (Adu Kuis), 4e (Tebak Angka), 4f (Gambar dan Tebak), dan 4g (Siapa Ngibul?) **menunggu dicoba** |
+
+## Visual 3D, langkah 4g: Siapa Ngibul?
+**Jadi:** api unggun malam hari. Pemain duduk di tunggul menurut giliran bicara, yang bicara berdiri dan disorot. Dengan ini semua game sudah 3D.
+
+**Keputusan**
+- Aturan, poin, dan tampilan HP tidak berubah.
+- Selama ronde, sikap karakter tidak membaca siapa pengibulnya. Sorot untuk pengibul baru muncul di layar hasil.
+- Di atas 13 pemain duduknya dua baris; tanda centang/silang dan angka poin di karakter dibuang, cukup warna label dan papan peringkat. Tanda juga dibuang di game panggung lain saat barisannya dua (di atas 16).
+- Dasar panggung dipisah ke `pentas.ts`, supaya tiap tempat cukup mengisi latar dan susunannya.
+
+**Hasil uji:** 139 test dan build lolos. Dimainkan dengan 4 sampai 30 HP simulasi, tanpa WebGL, refresh, dan pembicara terputus. `qa-tester` tidak menemukan kebocoran; panel hasil yang menutupi nama saat ramai sudah diperbaiki dan diukur ulang dengan 14, 19, dan 30 HP.
+
+**Dibiarkan:** saat ramai, nama panjang terpotong dan label yang disorot menutupi sebagian nama tetangganya; nama yang disorot tetap tampil besar di panel.
+
+**Belum:** HP asli, laptop acara, dan internet laptop yang putus.
 
 ## Visual 3D, langkah 4e dan 4f: Tebak Angka, Gambar dan Tebak
 **Jadi:** Tebak Angka memakai panggung Adu Kuis; setelah ronde selesai tiap karakter memegang papan angka tebakannya. Gambar dan Tebak punya bengkel lukis: kertas di penyangga, penggambar di atas peti, penebak berbaris. Keduanya punya thumbnail.

@@ -776,3 +776,18 @@ svg.kertas { height: 100%; max-width: 50vw; aspect-ratio: 1; }
 .pentas-isi.ramai .papan { gap: 0.4vh; padding-block: 0.8vh; }
 .pentas-isi.ramai .kunci p { display: none; }
 .tanpa-3d .pentas-isi.gambar-3d { margin: 2vh 3vw 6vh; }
+
+/* Siapa Ngibul?: api unggun butuh ruang lebih tinggi daripada panggung. */
+.pentas-isi.api-3d { margin-bottom: 47vh; }
+.pentas-isi.api-3d.kuis-hasil { margin-bottom: 43vh; }
+.pentas:not(.tanpa-3d) .bicara .avatar { display: none; }
+.pentas-isi .bicara h2 .nama { font-size: 7.6vh; }
+.pentas-isi .bicara small { font-size: max(30px, 4.2vh); }
+.pentas .label-3d .sorot { z-index: 2; max-width: 12em; background: var(--gold-terang); border-color: var(--deep); color: var(--ink); font-size: 3.4vh; }
+.pentas .label-3d .rapat.sorot { max-width: 8em; font-size: 3vh; text-overflow: ellipsis; }
+.pentas-isi.api-3d .papan li { height: 4.7vh; }
+.pentas-isi.api-3d .papan, .pentas-isi.api-3d .papan ol { gap: 0.5vh; }
+.pentas-isi.api-3d .kunci { gap: 0.6vh; }
+.pentas-isi.api-3d .kunci li { font-size: 5.2vh; }
+.pentas-isi.api-3d .kunci dl { font-size: 2.9vh; }
+.tanpa-3d .pentas-isi.api-3d, .tanpa-3d .pentas-isi.api-3d.kuis-hasil { margin-bottom: 6vh; }

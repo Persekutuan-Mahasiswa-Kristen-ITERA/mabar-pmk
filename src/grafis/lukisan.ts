@@ -29,7 +29,8 @@ export abstract class Lukisan {
   protected readonly diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
   protected cipratan: Cipratan;
   protected konfeti: Konfeti;
-  private matahari = new DirectionalLight('#ffeac2', 2.35);
+  protected matahari = new DirectionalLight('#ffeac2', 2.35);
+  protected langitan = new HemisphereLight('#a9c8ff', '#c79a78', 1.5);
   private pengamat: ResizeObserver;
   private lapisan = document.createElement('div');
   private label = new Map<string, { el: HTMLElement; di: Vector3; layar: number; isi: string; dipakai: boolean }>();
@@ -59,7 +60,7 @@ export abstract class Lukisan {
     Object.assign(shadow.camera, { left: -cakupan, right: cakupan, top: cakupan, bottom: -cakupan, near: 1, far: 120 });
     this.cipratan = new Cipratan(this.tinggi ? 260 : 70);
     this.konfeti = new Konfeti(this.tinggi ? 170 : 60);
-    this.adegan.add(dunia.akar, new HemisphereLight('#a9c8ff', '#c79a78', 1.5), this.matahari, this.matahari.target, this.cipratan.mesh, this.konfeti.mesh);
+    this.adegan.add(dunia.akar, this.langitan, this.matahari, this.matahari.target, this.cipratan.mesh, this.konfeti.mesh);
     this.pengamat = new ResizeObserver(this.ukur);
     this.pengamat.observe(wadah);
     this.bagiLayar([[0, 0, 1, 1]]);

@@ -317,3 +317,14 @@ export function bengkel(z: number): Bentuk {
   );
   return buatBentuk(isi);
 }
+
+/** Lidah api setinggi 1 meter; digoyang oleh adegan. */
+export function lidahApi(): Bentuk {
+  const lidah = (x: number, z: number, h: number, r: number, w: string) => taruh(new ConeGeometry(r, h, 8), w, [x, h / 2, z]);
+  return buatBentuk([lidah(0, 0, 1, 0.36, '#f07a2a'), lidah(0.26, 0.08, 0.62, 0.2, '#f07a2a'), lidah(-0.24, 0.1, 0.55, 0.19, '#f07a2a')], [lidah(0, 0.24, 0.62, 0.2, '#ffd964'), lidah(0.02, 0.36, 0.34, 0.1, '#fff3b0')]);
+}
+
+/** Tunggul kayu untuk duduk, setinggi `t`. */
+export function tunggul(t: number): Bentuk {
+  return buatBentuk([taruh(new CylinderGeometry(0.52, 0.6, t, 11), '#8d5a33', [0, t / 2, 0]), taruh(new CylinderGeometry(0.46, 0.46, 0.05, 11), '#e8bd84', [0, t + 0.01, 0])], [taruh(new CylinderGeometry(0.26, 0.26, 0.03, 11), '#c08a52', [0, t + 0.035, 0])]);
+}

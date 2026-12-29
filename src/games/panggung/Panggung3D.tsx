@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { pakaiToko } from '../../core/toko';
 import { kualitasGambar } from '../../grafis/kualitas';
-import type { OrangPentas, Pentas, Tempat } from './adegan';
+import type { Tempat } from './adegan';
+import type { OrangPentas, Pentas } from './pentas';
 
 const muat = () => import('./adegan');
 export const siapkanPanggung = () => void muat().catch(() => {});

@@ -1,12 +1,36 @@
 import { Avatar } from '../../ui';
 import { Papan, Timer } from '../Layar';
+import { warnaPeserta } from '../gerak/warna';
+import type { OrangPentas, Sikap } from '../panggung/pentas';
+import { SATU_LINGKAR } from '../panggung/lingkaran';
+import { Panggung3D } from '../panggung/Panggung3D';
 import type { PropsHost } from '../tipe';
 import { WAKTU_VOTING, type StateNgibul } from './logika';
 
+/** Selama ronde tidak ada bedanya antara pengibul dan yang lain: layarnya dilihat semua orang. */
+function sikap(state: StateNgibul, id: string): Sikap {
+  if (!state.peserta.includes(id)) return 'tunggu';
+  if (state.tahap === 'ronde') return state.langkah === 'petunjuk' ? 'tunggu' : Object.hasOwn(state.suara, id) ? 'sudah' : 'pikir';
+  if (state.poin[id]) return 'benar';
+  return id === state.ngibul || state.suara[id] ? 'salah' : 'diam';
+}
+
 export function NgibulHost({ state, pemain }: PropsHost<StateNgibul>) {
   const orang = (id: string | undefined) => pemain.find((p) => p.id === id);
+  const hasil = state.tahap === 'hasil';
+  const bicara = hasil ? state.ngibul : state.langkah === 'petunjuk' ? state.peserta[state.giliran] : undefined;
+  // Duduknya menurut giliran bicara; yang baru masuk di ujung.
+  const duduk = (id: string) => { const i = state.peserta.indexOf(id); return i < 0 ? Infinity : i; };
+  const lingkaran = pemain
+    .map((p, i): OrangPentas => ({
+      id: p.id, nama: p.nama, avatar: p.avatar, warna: warnaPeserta(i), terputus: p.terputusSejak !== null,
+      sikap: sikap(state, p.id), sorot: p.id === bicara, poin: hasil ? state.poin[p.id] : undefined,
+      // Saat ramai awalan ini menutupi nama tetangga; sorot dan panelnya sudah cukup.
+      ...(hasil && p.id === state.ngibul && pemain.length <= SATU_LINGKAR && { tanda: 'Ngibul: ' }),
+    }))
+    .sort((a, b) => duduk(a.id) - duduk(b.id) || 0);
   return (
-    <section className={`kuis ${state.tahap === 'hasil' ? 'kuis-hasil' : ''}`}>
+    <Panggung3D orang={lingkaran} kelas={`kuis api-3d ${hasil ? 'kuis-hasil' : ''}`} tempat="api">
       <p className="kuis-info">
         <strong>Ronde {state.indeks + 1} dari {state.pasangan.length}</strong>
         {state.tahap === 'ronde' && <span>{state.langkah === 'petunjuk' ? `Petunjuk ${state.giliran + 1} dari ${state.peserta.length}` : 'Voting'}</span>}
@@ -29,7 +53,7 @@ export function NgibulHost({ state, pemain }: PropsHost<StateNgibul>) {
           </p>
         </>
       )}
-    </section>
+    </Panggung3D>
   );
 }
 

@@ -50,7 +50,7 @@ Tipe soal: benar/salah, pilihan ganda, pilih 2 atau lebih, mengurutkan, isian. A
 | MVP | Adu Kuis (3D, panggung bertirai) | 1 | Tombol, teks |
 | 2 | Tebak Angka (3D, panggung bertirai, paling dekat menang) | 2 | Angka |
 | 2 | Gambar dan Tebak (3D, bengkel lukis) | 3 | Kanvas, teks |
-| 2 | Siapa Ngibul? (satu orang dapat kata beda) | 4 | Voting |
+| 2 | Siapa Ngibul? (3D, api unggun malam hari, satu orang dapat kata beda) | 4 | Voting |
 | 3 | Balap Bahtera (3D, 3 putaran, 2–4 tim: nakhoda memilih kapal, menyetir, dan memakai item, pendayung mengetuk) | 2 | Setir, tombol item, dan tap |
 | 4 | Tangkap Manna (3D, perkemahan di gurun), Sumo Bola (3D, lantai batu runtuh dari pinggir), Labirin Kompak (3D, layar terbagi per tim) | 2–4 | Joystick |
 | Nanti | Bom Waktu, Ular Tangga Kuis, Tebak Gambar, Survei ala Family 100 | — | — |

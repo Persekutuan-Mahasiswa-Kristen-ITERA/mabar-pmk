@@ -3,7 +3,7 @@ import type { AvatarId } from '../core/avatar';
 import type { Dunia } from './alam';
 import type { GudangModel, Tokoh } from './gudang';
 import type { Kualitas } from './kualitas';
-import { gerakkanTokoh, halus, Lukisan } from './lukisan';
+import { gerakkanTokoh, hadapkan, halus, Lukisan } from './lukisan';
 import { rentang, type Cipratan } from './partikel';
 import { buang } from './toon';
 
@@ -19,6 +19,8 @@ export interface OrangBerdiri {
   pikir?: number;
   /** Melompat sekali saat berubah jadi true. */
   loncat?: boolean;
+  /** Putaran badan; bawaannya menghadap kamera. */
+  hadap?: number | undefined;
 }
 
 interface Hadirin {
@@ -54,7 +56,7 @@ export class Barisan {
       const tuju = letak.get(o.id)!;
       if (!h) {
         h = { avatar: o.avatar, warna: o.warna, tokoh: this.gudang.tokoh(o.avatar, o.warna), umur: this.diam ? 9 : 0, di: tuju.clone(), sorak: 0, sedih: 0, pikir: 0, loncat: !!o.loncat, sejak: 9 };
-        h.tokoh.akar.rotation.y = Math.PI;
+        h.tokoh.akar.rotation.y = o.hadap ?? Math.PI;
         this.adegan.add(h.tokoh.akar);
         this.hadirin.set(o.id, h);
       }
@@ -77,6 +79,7 @@ export class Barisan {
       const { akar } = h.tokoh;
       akar.position.set(h.di.x, h.di.y + jatuh * jatuh * 5 + lompat, h.di.z);
       akar.scale.set(1 + empuk * 0.6, 1 - empuk + Math.sin(w * 2.2) * 0.012, 1 + empuk * 0.6);
+      hadapkan(akar, o.hadap ?? Math.PI, 8, dt);
       gerakkanTokoh(h.tokoh, w, h);
     });
   }
