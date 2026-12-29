@@ -1,5 +1,8 @@
 import { Avatar, IkonBenar } from '../../ui';
 import { hitungSudah, Papan, Timer, ukuran } from '../Layar';
+import { warnaPeserta } from '../gerak/warna';
+import type { OrangPentas } from '../panggung/adegan';
+import { Panggung3D } from '../panggung/Panggung3D';
 import type { PropsHost } from '../tipe';
 import type { StateAngka } from './logika';
 import { tulisAngka } from './tipe';
@@ -11,8 +14,17 @@ export function AngkaHost({ state, pemain }: PropsHost<StateAngka>) {
     .flatMap((p) => (state.hasil[p.id] ? [{ ...p, ...state.hasil[p.id]! }] : []))
     .sort((a, b) => a.urutan - b.urutan)
     .slice(0, 3);
+  const orang = pemain.map((p, i): OrangPentas => {
+    const h = hasil ? state.hasil[p.id] : undefined;
+    // Selama ronde angkanya tidak ditampilkan, supaya tidak ditiru.
+    const sikap = !hasil ? (Object.hasOwn(state.tebakan, p.id) ? 'sudah' : 'pikir') : !h ? 'diam' : !h.poin ? 'salah' : h.urutan === 1 ? 'benar' : 'sebagian';
+    return {
+      id: p.id, nama: p.nama, avatar: p.avatar, warna: warnaPeserta(i), terputus: p.terputusSejak !== null, sikap,
+      ...(hasil && { tanda: h?.poin ? `${h.urutan}. ` : '', papan: h && tulisAngka(h.nilai, { tahun: soal.tahun }) }),
+    };
+  });
   return (
-    <section className={`kuis ${hasil ? 'kuis-hasil' : ''}`}>
+    <Panggung3D orang={orang} kelas={`kuis ${hasil ? 'kuis-hasil' : ''}`}>
       <p className="kuis-info"><strong>Ronde {state.indeks + 1} dari {state.soal.length}</strong></p>
       <div className="kuis-soal">
         <h2 className={ukuran(soal.pertanyaan)}>{soal.pertanyaan}</h2>
@@ -40,6 +52,6 @@ export function AngkaHost({ state, pemain }: PropsHost<StateAngka>) {
           <strong>{hitungSudah(pemain, (id) => Object.hasOwn(state.tebakan, id))} sudah menebak</strong>
         </p>
       )}
-    </section>
+    </Panggung3D>
   );
 }

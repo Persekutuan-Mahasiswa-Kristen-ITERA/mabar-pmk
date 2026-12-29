@@ -1,7 +1,7 @@
 /** Daftar game untuk semua halaman. Logika dan soal ada di `host.ts`, yang tidak dimuat HP. */
 export const DAFTAR_GAME = [
   { id: 'kuis', nama: 'Adu Kuis', ringkas: 'Jawab paling tepat dan paling cepat.', minPemain: 1, gambar: '/3d/kuis.webp' },
-  { id: 'angka', nama: 'Tebak Angka', ringkas: 'Yang paling dekat menang.', minPemain: 2 },
+  { id: 'angka', nama: 'Tebak Angka', ringkas: 'Yang paling dekat menang.', minPemain: 2, gambar: '/3d/angka.webp' },
   { id: 'gambar', nama: 'Gambar dan Tebak', ringkas: 'Satu menggambar, yang lain menebak.', minPemain: 3 },
   { id: 'ngibul', nama: 'Siapa Ngibul?', ringkas: 'Satu orang dapat kata yang berbeda.', minPemain: 4 },
   { id: 'bahtera', nama: 'Balap Bahtera', ringkas: 'Satu menyetir, yang lain mendayung.', minPemain: 2, gambar: '/3d/bahtera.webp' },

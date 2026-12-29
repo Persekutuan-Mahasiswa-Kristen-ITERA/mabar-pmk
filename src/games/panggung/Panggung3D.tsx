@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { pakaiToko } from '../../core/toko';
 import { kualitasGambar } from '../../grafis/kualitas';
-import type { OrangPentas, Panggung } from './adegan';
+import type { OrangPentas, Pentas, Tempat } from './adegan';
 
 const muat = () => import('./adegan');
 export const siapkanPanggung = () => void muat().catch(() => {});
 
-/** Panggung 3D di belakang panel game. Kalau WebGL gagal, panelnya memenuhi layar seperti biasa. */
-export function Panggung3D({ orang, kelas, children }: { orang: readonly OrangPentas[]; kelas: string; children: ReactNode }) {
+/** Tempat 3D di belakang panel game. Kalau WebGL gagal, panelnya memenuhi layar seperti biasa. */
+export function Panggung3D({ orang, kelas, tempat = 'panggung', children }: { tempat?: Tempat; orang: readonly OrangPentas[]; kelas: string; children: ReactNode }) {
   const wadah = useRef<HTMLDivElement>(null);
-  const adegan = useRef<Panggung | null>(null);
+  const adegan = useRef<Pentas | null>(null);
   const terkini = useRef(orang);
   const [gagal, setGagal] = useState(false);
   const [tersendat, setTersendat] = useState(false);
@@ -20,7 +20,7 @@ export function Panggung3D({ orang, kelas, children }: { orang: readonly OrangPe
   });
   useEffect(() => {
     let batal = false;
-    muat().then(({ buatPanggung }) => buatPanggung(wadah.current!, kualitas)).then((p) => {
+    muat().then(({ buatPentas }) => buatPentas(tempat, wadah.current!, kualitas)).then((p) => {
       if (batal) return p.tutup();
       p.orang = terkini.current;
       p.tersendat = () => setTersendat(true);
@@ -33,7 +33,7 @@ export function Panggung3D({ orang, kelas, children }: { orang: readonly OrangPe
       adegan.current = null;
       setTersendat(false);
     };
-  }, [kualitas]);
+  }, [kualitas, tempat]);
   return (
     <section className={`adegan pentas ${gagal ? 'tanpa-3d' : ''}`}>
       <div ref={wadah} className="adegan-kanvas" aria-hidden />

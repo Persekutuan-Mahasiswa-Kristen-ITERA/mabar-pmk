@@ -281,3 +281,39 @@ export function tirai(lebar: number, tinggi: number, lipatan: number, terang: st
   }
   return g;
 }
+
+/** Peti kayu untuk dipanjat, setinggi `t`. */
+export function petiKayu(t: number): Bentuk {
+  const [l, tebal] = [1.5, 0.14];
+  return buatBentuk([
+    kotak(l - 0.1, t - 0.04, l - 0.1, '#b87a43', [0, t / 2, 0]),
+    ...[-1, 1].flatMap((s) => [kotak(tebal, t, 0.12, '#8d5a33', [s * (l - tebal) / 2, t / 2, l / 2 - 0.02]), kotak(l, tebal, 0.12, '#8d5a33', [0, t / 2 + (s * (t - tebal)) / 2, l / 2 - 0.02])]),
+    kotak(l * 1.15, tebal, 0.08, '#96592f', [0, t / 2, l / 2 - 0.03], [0, 0, 0.75]),
+  ]);
+}
+
+/** Dinding bengkel lukis di bidang `z`: jendela, rak berisi cat, dan lukisan. */
+export function bengkel(z: number): Bentuk {
+  const cat = ['#d8503a', '#f4c64e', '#2f9e5c', '#3c9cc0', '#fff6e2', '#8d5a9c'];
+  const isi: BufferGeometry[] = [kotak(52, 17, 0.4, '#f0d6a8', [0, 7, z - 0.2]), kotak(52, 0.9, 0.5, '#a66637', [0, 0.45, z]), kotak(52, 0.16, 0.6, '#7c4a24', [0, 0.95, z])];
+  for (const x of [-21, -14, -7, 0, 7, 14, 21]) isi.push(kotak(0.5, 17, 0.55, '#8d5a33', [x - 3.5, 7, z]));
+  const jendela = (x: number, y: number) => [
+    kotak(3.4, 3.4, 0.3, '#7c4a24', [x, y, z + 0.05]), kotak(3, 3, 0.34, '#9fdcec', [x, y, z + 0.06]), kotak(3, 0.9, 0.36, '#8db95a', [x, y - 1.05, z + 0.06]),
+    kotak(0.16, 3, 0.42, '#7c4a24', [x, y, z + 0.06]), kotak(3, 0.16, 0.42, '#7c4a24', [x, y, z + 0.06]), kotak(3.8, 0.22, 0.6, '#a66637', [x, y - 1.75, z + 0.15]),
+  ];
+  const rak = (x: number, y: number) => [
+    kotak(4.6, 0.16, 0.8, '#7c4a24', [x, y, z + 0.4]),
+    ...Array.from({ length: 6 }, (_, i) => [
+      taruh(new CylinderGeometry(0.25, 0.22, 0.5, 10), '#e9c998', [x - 1.85 + i * 0.74, y + 0.33, z + 0.45]), taruh(new CylinderGeometry(0.27, 0.27, 0.14, 10), cat[i]!, [x - 1.85 + i * 0.74, y + 0.62, z + 0.45]),
+      ...(i % 3 ? [] : [0.12, -0.1].map((m) => taruh(new CylinderGeometry(0.035, 0.035, 0.8, 5), '#7c4a24', [x - 1.85 + i * 0.74 + m, y + 0.95, z + 0.45], [0, 0, -m * 2]))),
+    ]).flat(),
+  ];
+  const lukisan = (x: number, y: number, a: string, b: string) => [
+    kotak(2.2, 1.8, 0.2, '#e8b53a', [x, y, z + 0.1]), kotak(1.9, 1.5, 0.24, a, [x, y, z + 0.1]), kotak(1.9, 0.5, 0.26, b, [x, y - 0.5, z + 0.1]), taruh(new CylinderGeometry(0.26, 0.26, 0.28, 16), '#fff3b0', [x + 0.45, y + 0.3, z + 0.1], [Math.PI / 2, 0, 0]),
+  ];
+  isi.push(
+    ...jendela(-14, 6), ...jendela(14, 6), ...jendela(-7, 8.5), ...jendela(7, 8.5), ...rak(7, 2.3), ...rak(-7, 2.3), ...rak(14, 2.3), ...rak(0, 2.3),
+    ...lukisan(-14, 2.6, '#f2a553', '#3c9cc0'), ...lukisan(0, 5.6, '#9fdcec', '#6fa648'),
+  );
+  return buatBentuk(isi);
+}
