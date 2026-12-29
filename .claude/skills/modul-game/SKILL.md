@@ -30,9 +30,9 @@ Kerangka umum sudah menangani pilih/batal/mulai, cek master dan `roundId`, tombo
 - **Per tim:** pakai `LayarTim.tsx` (laptop) dan `HpTim.tsx` (HP).
 
 ## Three.js
-Game 3D memakai skill `grafis-3d`. Contoh: `src/games/sumo/` (satu kamera), `src/games/bahtera/` (layar terbagi).
+Game 3D memakai skill `grafis-3d`. Contoh: `src/games/sumo/` (satu kamera), `src/games/manna/` (layar terbagi atau satu kamera), `src/games/bahtera/`.
 
 ## Phaser 4 (game yang belum pindah ke 3D)
 - Hanya di host, lazy load. Pakai API Phaser 4; cek dokumentasi karena banyak contoh di internet masih Phaser 3.
 - Dokumentasi yang cocok dengan versinya ada di `node_modules/phaser/skills/`.
-- Arena 1280×720, skala FIT. Contoh: `manna/arena.ts` (turunan `AdeganGerak`). Hancurkan instance saat keluar game.
+- Arena 1280×720, skala FIT. Contoh: `labirin/arena.ts` (turunan `AdeganGerak`). Hancurkan instance saat keluar game.

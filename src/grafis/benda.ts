@@ -167,3 +167,57 @@ export function jala(): Bentuk {
   const apung = Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * Math.PI * 2; return taruh(new SphereGeometry(0.27, 10, 8), i % 2 ? '#e2553f' : '#fff6e2', [Math.cos(a) * 2.2, 0.16, Math.sin(a) * 2.2]); });
   return buatBentuk([taruh(new TorusGeometry(2.2, 0.08, 6, 26), '#d9b877', [0, 0.16, 0], [Math.PI / 2, 0, 0]), ...garis, ...apung]);
 }
+
+export function semakKering(): Bentuk {
+  return buatBentuk(Array.from({ length: 11 }, (_, i) => {
+    const a = i * 2.4;
+    const t = 0.55 + ((i * 7) % 5) * 0.13;
+    return taruh(new ConeGeometry(0.07, t, 4).translate(0, t / 2, 0), i % 3 ? '#a98b4a' : '#8f9a4e', [Math.cos(a) * 0.12, 0, Math.sin(a) * 0.12], [Math.sin(a) * 0.75, 0, -Math.cos(a) * 0.75]);
+  }));
+}
+
+export function gentong(): Bentuk {
+  const g = (x: number, z: number, s: number, w: string) => [
+    taruh(new SphereGeometry(0.42 * s, 12, 9), w, [x, 0.42 * s, z], NOL, [1, 1.1, 1]), taruh(new CylinderGeometry(0.2 * s, 0.26 * s, 0.26 * s, 10), w, [x, 0.95 * s, z]), taruh(new CylinderGeometry(0.28 * s, 0.24 * s, 0.09 * s, 10), '#e3a06a', [x, 1.1 * s, z]),
+  ];
+  return buatBentuk([...g(0, 0, 1, '#c8693a'), ...g(0.85, 0.2, 0.75, '#b85a34')]);
+}
+
+export function apiUnggun(): Bentuk {
+  const cincin = Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2; return taruh(new IcosahedronGeometry(0.2, 1), '#a98263', [Math.cos(a) * 0.72, 0.12, Math.sin(a) * 0.72], NOL, [1, 0.75, 1]); });
+  const kayu = [0, 1, 2].map((i) => taruh(new CylinderGeometry(0.09, 0.09, 1.1, 6), '#7c4a24', [0, 0.2, 0], [0, i * 1.05, Math.PI / 2 - 0.15]));
+  const lidah = (x: number, z: number, h: number, r: number, w: string) => taruh(new ConeGeometry(r, h, 7), w, [x, 0.2 + h / 2, z]);
+  return buatBentuk([...cincin, ...kayu, lidah(0, 0, 1, 0.34, '#f07a2a'), lidah(0.2, 0.1, 0.6, 0.2, '#f07a2a')], [lidah(0, 0.2, 0.55, 0.17, '#ffd964')]);
+}
+
+/** Tiang dengan kain panjang bergaris; kainnya menghadap +z. */
+export function panji(warna: string): Bentuk {
+  const kain = new Shape();
+  ([[-0.5, 0], [0.5, 0], [0.5, -2], [0, -1.6], [-0.5, -2]] as const).forEach(([x, y], i) => (i ? kain.lineTo(x, y) : kain.moveTo(x, y)));
+  return buatBentuk([
+    taruh(new CylinderGeometry(0.07, 0.09, 4.4, 7), '#7c4a24', [0, 2.2, 0]), taruh(new CylinderGeometry(0.05, 0.05, 1.3, 6), '#7c4a24', [0, 4.1, 0.1], [0, 0, Math.PI / 2]), taruh(new IcosahedronGeometry(0.15, 1), '#f4c64e', [0, 4.5, 0]),
+    taruh(new ExtrudeGeometry(kain, { depth: 0.05, bevelEnabled: false }), warna, [0, 4.05, 0.08]),
+  ], [kotak(1, 0.16, 0.07, '#f4c64e', [0, 3.75, 0.11]), taruh(new CylinderGeometry(0.22, 0.22, 0.04, 14), '#fff6e2', [0, 3.2, 0.14], [Math.PI / 2, 0, 0])]);
+}
+
+/** Bakul gendong; punggung pemakainya di -z. Isinya bentuk tersendiri supaya bisa bertambah. */
+export function bakul(): Bentuk {
+  return buatBentuk([
+    taruh(new CylinderGeometry(0.36, 0.25, 0.52, 12), '#b9793c', [0, 0.26, 0]), taruh(new TorusGeometry(0.36, 0.055, 6, 16), '#e0ab66', [0, 0.52, 0], [Math.PI / 2, 0, 0]),
+    ...[0.14, 0.32].map((y) => taruh(new TorusGeometry(0.27 + y * 0.2, 0.03, 5, 16), '#e0ab66', [0, y, 0], [Math.PI / 2, 0, 0])),
+  ]);
+}
+
+export function isiBakul(): Bentuk {
+  const g = (x: number, y: number, z: number, r: number) => taruh(new IcosahedronGeometry(r, 1), '#fff6e2', [x, y, z], NOL, [1, 0.8, 1]);
+  return buatBentuk([g(0, 0.06, 0, 0.27), g(0.16, 0.1, 0.1, 0.15), g(-0.17, 0.1, 0.04, 0.15), g(0.02, 0.16, -0.14, 0.15), g(0, 0.26, 0.04, 0.14)]);
+}
+
+/** Setumpuk kepingan manna. */
+export function manna(emas: boolean): Bentuk {
+  const [a, b, c] = emas ? ['#f4c02e', '#ffdb5c', '#fff3b0'] : ['#f3e2bd', '#fff8e6', '#ffffff'];
+  const keping = (x: number, y: number, z: number, r: number, putar: Titik) => [
+    taruh(new SphereGeometry(r, 14, 8), a, [x, y, z], putar, [1, 0.38, 1]), taruh(new SphereGeometry(r * 0.72, 12, 6), b, [x, y + r * 0.17, z], putar, [1, 0.3, 1]),
+  ];
+  return buatBentuk([...keping(0, 0.17, 0, 0.46, NOL), ...keping(0.24, 0.43, 0.12, 0.3, [0.25, 0, -0.3]), ...keping(-0.22, 0.41, -0.04, 0.26, [0, 0, 0.35])], [taruh(new SphereGeometry(0.09, 8, 6), c, [-0.14, 0.42, 0.32], NOL, [1.4, 0.6, 1])]);
+}

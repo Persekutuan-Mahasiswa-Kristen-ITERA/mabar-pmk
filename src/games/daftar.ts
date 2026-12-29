@@ -5,7 +5,7 @@ export const DAFTAR_GAME = [
   { id: 'gambar', nama: 'Gambar dan Tebak', ringkas: 'Satu menggambar, yang lain menebak.', minPemain: 3 },
   { id: 'ngibul', nama: 'Siapa Ngibul?', ringkas: 'Satu orang dapat kata yang berbeda.', minPemain: 4 },
   { id: 'bahtera', nama: 'Balap Bahtera', ringkas: 'Satu menyetir, yang lain mendayung.', minPemain: 2, gambar: '/3d/bahtera.webp' },
-  { id: 'manna', nama: 'Tangkap Manna', ringkas: 'Rebutan manna yang jatuh, pakai joystick.', minPemain: 2 },
+  { id: 'manna', nama: 'Tangkap Manna', ringkas: 'Rebutan manna yang jatuh, pakai joystick.', minPemain: 2, gambar: '/3d/manna.webp' },
   { id: 'sumo', nama: 'Sumo Bola', ringkas: 'Dorong yang lain keluar arena.', minPemain: 2, gambar: '/3d/sumo.webp' },
   { id: 'labirin', nama: 'Labirin Kompak', ringkas: 'Satu tim menggerakkan satu bola.', minPemain: 4 },
 ] as const;

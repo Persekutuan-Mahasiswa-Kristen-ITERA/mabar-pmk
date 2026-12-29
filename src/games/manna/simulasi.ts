@@ -6,8 +6,9 @@ export const LAJU = 340;
 /** Manna baru bisa diambil setelah sampai di tanah. */
 export const LAMA_JATUH = 900;
 const TEPI = 60;
-/** Nama pemain ada di bawah gambarnya, jadi tepi bawah lebih lebar. */
-const TEPI_BAWAH = 84;
+/** Karakter yang lebih dekat dari ini saling menggeser pelan, supaya badannya tidak bertumpuk. */
+const BADAN = 54;
+const LAJU_GESER = 5;
 const JANGKAUAN = 54;
 const PELUANG_EMAS = 0.1;
 export const POIN_MANNA = 50;
@@ -48,15 +49,27 @@ export function majuPadang(p: PadangManna, dt: number, arah: (id: string) => Ara
     const a = arah(id);
     if (!a) continue;
     o.x = antara(o.x + a.x * LAJU * dt, TEPI, LEBAR - TEPI);
-    o.y = antara(o.y + a.y * LAJU * dt, TEPI, TINGGI - TEPI_BAWAH);
+    o.y = antara(o.y + a.y * LAJU * dt, TEPI, TINGGI - TEPI);
   }
+  const semua = [...p.orang.values()];
+  semua.forEach((a, i) => {
+    for (const b of semua.slice(0, i)) {
+      const [dx, dy] = [a.x - b.x, a.y - b.y];
+      const jarak = Math.hypot(dx, dy);
+      if (jarak >= BADAN) continue;
+      const geser = ((BADAN - jarak) / 2) * Math.min(1, LAJU_GESER * dt);
+      const [ux, uy] = jarak > 0.01 ? [dx / jarak, dy / jarak] : [1, 0];
+      [a.x, a.y] = [antara(a.x + ux * geser, TEPI, LEBAR - TEPI), antara(a.y + uy * geser, TEPI, TINGGI - TEPI)];
+      [b.x, b.y] = [antara(b.x - ux * geser, TEPI, LEBAR - TEPI), antara(b.y - uy * geser, TEPI, TINGGI - TEPI)];
+    }
+  });
 
   const n = p.orang.size;
   p.berikut -= dt;
   if (p.berikut <= 0) {
     p.berikut = 1 / (1 + n * 0.55);
     if (p.manna.length < 6 + n * 2) {
-      p.manna.push({ id: p.nomor++, x: TEPI + acak() * (LEBAR - 2 * TEPI), y: TEPI + acak() * (TINGGI - TEPI - TEPI_BAWAH), jatuh: LAMA_JATUH, emas: acak() < PELUANG_EMAS });
+      p.manna.push({ id: p.nomor++, x: TEPI + acak() * (LEBAR - 2 * TEPI), y: TEPI + acak() * (TINGGI - 2 * TEPI), jatuh: LAMA_JATUH, emas: acak() < PELUANG_EMAS });
     }
   }
 

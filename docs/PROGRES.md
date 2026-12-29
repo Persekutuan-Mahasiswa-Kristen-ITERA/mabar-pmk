@@ -9,7 +9,22 @@ Diperbarui 29 Desember 2026.
 | 2b Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | Selesai dan lolos di Supabase, **menunggu uji HP asli** |
 | 3 Sprite, suara, Balap Bahtera | Selesai dan lolos di Supabase, **menunggu uji main bareng teman PMK** |
 | 4 Game joystick | Tiga game jadi, **menunggu uji nyata di HP dan WiFi kampus** |
-| Visual 3D (branch `visual-3d`) | Langkah 1 dan 2 disetujui. Langkah 3 dicoba dan direvisi (3b). Langkah 4a (Sumo, lobby, podium, beranda) **menunggu dicoba** |
+| Visual 3D (branch `visual-3d`) | Langkah 1 dan 2 disetujui. Langkah 3 dicoba dan direvisi (3b). Langkah 4a (Sumo, lobby, podium, beranda) dan 4b (Tangkap Manna) **menunggu dicoba** |
+
+## Visual 3D, langkah 4b: Tangkap Manna
+**Jadi:** Tangkap Manna 3D di perkemahan padang gurun, dengan layar terbagi untuk 1–4 pemain, satu kamera bersama untuk 5 ke atas, thumbnail, dan bunyi sendiri untuk manna emas.
+
+**Keputusan**
+- Arah kamera tetap (tidak berputar mengikuti karakter), jadi arah joystick tidak pernah berubah di tengah lari.
+- Poin, laju, dan kemunculan manna tidak berubah. Satu tambahan di simulasi: karakter yang bertumpuk pelan-pelan saling menggeser, karena di 3D badannya terlihat menembus.
+- Di atas 14 pemain nama diganti nomor yang juga tertulis di HP, sama seperti Sumo.
+- `Lukisan` sekarang mendukung layar terbagi; Labirin akan memakainya juga.
+
+**Hasil uji:** 135 test dan build lolos. Dengan 1, 2, 3, 4, 6, dan 30 HP simulasi sampai podium, 60 fps (30 pemain di 1920×1080). Refresh laptop dan HP, pemain masuk dan pergi di tengah ronde, tanpa WebGL, kualitas rendah, dan tab laptop tersembunyi lolos. `qa-tester` menemukan 6 hal (0 kritis); 5 diperbaiki.
+
+**Dibiarkan:** nama bisa bertumpuk kalau banyak pemain berkumpul di satu tempat (paling terasa di 10–14 pemain bernama panjang).
+
+**Belum:** HP asli, 30 pemain sungguhan, dan suaranya.
 
 ## Visual 3D, langkah 4a: Sumo Bola, lobby, podium, beranda
 **Jadi:** Sumo Bola 3D di panggung batu di tengah teluk; lobby 3D tempat karakter pemain melompat masuk; podium 3D untuk semua game; beranda bergambar; HP untuk Sumo, Manna, dan Labirin sekarang melintang seperti Balap Bahtera.
@@ -23,7 +38,7 @@ Diperbarui 29 Desember 2026.
 
 **Hasil uji:** 134 test dan build lolos. Sumo dengan 1, 2, 3, 4, 6, dan 30 HP simulasi sampai podium, 60 fps di 1366×768 dan (30 pemain) 1920×1080. Refresh, pemain pergi, tanpa WebGL, dan kualitas rendah lolos. `qa-tester` menemukan 8 hal tampilan (0 kritis); 6 diperbaiki. Ditemukan juga bahwa simulasi berhenti saat tab laptop disembunyikan padahal waktunya jalan; sudah diperbaiki di Sumo dan Balap Bahtera.
 
-**Dibiarkan:** papan hasil bisa menutupi pemain yang mengapung; angka hitung mundur sesaat menutupi bola di depan; Manna dan Labirin masih berhenti saat tab laptop disembunyikan, sampai pindah ke 3D.
+**Dibiarkan:** papan hasil bisa menutupi pemain yang mengapung; angka hitung mundur sesaat menutupi bola di depan; Labirin masih berhenti saat tab laptop disembunyikan, sampai pindah ke 3D.
 
 **Belum:** HP asli dan 30 pemain sungguhan.
 

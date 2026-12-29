@@ -21,7 +21,7 @@ const acakDi = (x: number, z: number) => {
   const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
   return n - Math.floor(n);
 };
-function derau(x: number, z: number) {
+export function derau(x: number, z: number) {
   const [i, j] = [Math.floor(x), Math.floor(z)];
   const [u, v] = [lembut(0, 1, x - i), lembut(0, 1, z - j)];
   const a = acakDi(i, j) + (acakDi(i + 1, j) - acakDi(i, j)) * u;

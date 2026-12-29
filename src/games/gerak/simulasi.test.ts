@@ -74,6 +74,14 @@ it('manna: pemain tetap di dalam arena, dan jumlah manna terbatas', () => {
   expect(p.manna.length).toBeLessThanOrEqual(8);
 });
 
+it('manna: yang bertumpuk pelan-pelan terpisah', () => {
+  const p = buatPadang({});
+  samakanOrang(p, ['a', 'b'], () => 0.5);
+  for (let i = 0; i < 120; i++) majuPadang(p, DT, () => null, () => 0.5);
+  const [a, b] = [p.orang.get('a')!, p.orang.get('b')!];
+  expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(50);
+});
+
 it('sumo: 30 pemain muat tanpa bertumpuk, dan diam saja pun rondenya berakhir', () => {
   const ids = Array.from({ length: 30 }, (_, i) => `p${i}`);
   const r = jariBola(30);

@@ -75,7 +75,7 @@ Enam avatar hewan (Dombi, Pati, Iko, Leo, Uta, Kedo) dibuat ulang sebagai 3D **b
 
 ## Game lain
 - **Sumo Bola:** kamera miring dari belakang yang pelan-pelan mendekat. Karakter di dalam bola kaca. Lantai terdiri dari enam cincin batu yang memerah dan bergetar 1,5 detik, lalu runtuh satu per satu dari luar. Yang jatuh mengapung di air.
-- **Tangkap Manna:** 1–4 pemain memakai layar terbagi dengan kamera di belakang tiap karakter. Lebih dari 4 pemain memakai satu kamera dari belakang rombongan, karena 30 kamera tidak mungkin terbaca.
+- **Tangkap Manna:** 1–4 pemain memakai layar terbagi dengan kamera di belakang tiap karakter (3 pemain: kotak keempat menampilkan seluruh lapangan). Lebih dari 4 pemain memakai satu kamera dari belakang rombongan, karena 30 kamera tidak mungkin terbaca. Arah kameranya tetap, tidak ikut berputar, supaya "atas" di joystick selalu berarti menjauh dari kamera. Cincin di pasir menandai tempat manna mendarat, dan bakul di punggung terisi menurut poin.
 - **Labirin Kompak:** layar terbagi per tim, kamera belakang-atas mengikuti bola, dengan minimap kecil.
 - **Adu Kuis:** panggung di belakang panel soal; karakter pemain bereaksi. Field `gambar` opsional per soal: berkas lokal beserta teks alternatif dan sumbernya.
 - **Tebak Angka, Gambar dan Tebak, Siapa Ngibul?:** panggung masing-masing seperti tabel di atas.

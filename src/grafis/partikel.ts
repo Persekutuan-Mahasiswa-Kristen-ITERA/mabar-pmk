@@ -3,13 +3,13 @@ import { Color, DoubleSide, IcosahedronGeometry, InstancedMesh, MeshBasicMateria
 const alat = new Object3D();
 export const rentang = (n: number) => (Math.random() - 0.5) * 2 * n;
 
-/** Butir air bergaya kartun: bola putih kecil yang terlempar lalu mengecil. */
+/** Butir bergaya kartun (air, debu, kilau): bola kecil yang terlempar lalu mengecil. */
 export class Cipratan {
   readonly mesh: InstancedMesh;
   private butir: { p: Vector3; v: Vector3; umur: number; lama: number; besar: number }[] = [];
 
-  constructor(private maks: number) {
-    this.mesh = new InstancedMesh(new IcosahedronGeometry(1, 1), new MeshBasicMaterial({ color: '#fdfdf6' }), maks);
+  constructor(private maks: number, warna = '#fdfdf6') {
+    this.mesh = new InstancedMesh(new IcosahedronGeometry(1, 1), new MeshBasicMaterial({ color: warna }), maks);
     this.mesh.frustumCulled = false;
     this.mesh.count = 0;
   }
