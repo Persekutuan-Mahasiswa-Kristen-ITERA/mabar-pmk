@@ -424,15 +424,6 @@ svg.kertas { height: 100%; max-width: 50vw; aspect-ratio: 1; }
 .tim-3 { --isi: var(--cream); --teks: var(--ink); }
 
 /* Balap Bahtera: laptop */
-.balap-isi { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2vw; }
-.balap.selesai .balap-isi { grid-template-columns: minmax(0, 1fr) 27vw; }
-.balap .timer { width: 22vh; }
-.balap .timer span { font-size: 9.5vh; }
-.arena-bingkai { position: relative; height: 100%; }
-.arena { position: absolute; inset: 0; }
-.arena canvas { border-radius: 24px; }
-.arena-cadangan { height: 100%; display: grid; align-content: center; gap: 4vh; font-size: 4vh; font-weight: 700; }
-.arena-cadangan progress { width: 100%; height: 5vh; accent-color: var(--gold); }
 .hitung-mundur { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--judul); }
 .hitung-mundur strong { min-width: 1.5em; padding: 0.1em 0.3em; border-radius: 0.2em; background: #140d06d9; color: var(--gold-terang); font-size: 24vh; line-height: 1.1; text-align: center; animation: muncul 250ms ease-out; }
 .urutan-tim { display: grid; gap: 1.4vh; margin: 0; padding: 0; list-style: none; }
@@ -492,7 +483,6 @@ svg.kertas { height: 100%; max-width: 50vw; aspect-ratio: 1; }
 .tes-laptop .gagal { background: var(--negative); color: var(--putih); }
 
 /* Game joystick */
-.arena-gagal { max-width: 30ch; font-size: 4vh; font-weight: 700; }
 .bola-tim { width: 26vh; height: 26vh; border: 1vh solid var(--ink); border-radius: 50%; corner-shape: round; background: var(--isi); }
 .padat .bola-tim { width: 16vh; height: 16vh; }
 .joystick-ajakan { font-size: 1.5rem; text-align: center; }
@@ -505,11 +495,6 @@ svg.kertas { height: 100%; max-width: 50vw; aspect-ratio: 1; }
 .joystick-kenop { display: grid; place-items: center; width: 52%; aspect-ratio: 1; border-radius: 50%; corner-shape: round; font-size: 4rem; }
 .bermain:has(.joystick) { overscroll-behavior: none; }
 .joystick-jalur { text-align: center; font-size: 1rem; }
-.balap.selesai .balap-isi:has(.papan) { grid-template-columns: minmax(0, 1fr) 33vw; }
-.balap .papan { min-width: 0; }
-.balap .papan h2 { margin-bottom: 1.6vh; font-size: 4.4vh; }
-.balap .papan ol { margin: 0; padding: 0; }
-.balap .papan li { gap: 0.8vw; padding: 0 1.2vw; font-size: 3.2vh; }
 
 /* Setir nakhoda */
 .joystick.mendatar .joystick-rel { width: min(84vw, 26rem); height: 7rem; aspect-ratio: auto; border-radius: 999px; }
@@ -684,6 +669,32 @@ svg.kertas { height: 100%; max-width: 50vw; aspect-ratio: 1; }
 .denah { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4vh; }
 .denah text { font: 700 26px var(--ui); fill: var(--putih); stroke: var(--ink); stroke-width: 6; paint-order: stroke; }
 
+/* Labirin Kompak: tiap kotak memuat nama tim dan peta kecil di pojok bawahnya */
+.papan-tim .awak { display: flex; align-items: center; gap: 0.15em; font-weight: 700; }
+.peta-labirin { position: absolute; bottom: 2.4vh; left: 2vh; width: 27vh; aspect-ratio: 1; border: 0.8vh solid #140d06e6; border-radius: 12px; background: #140d06e6; }
+.papan-tim .awak .putus { position: relative; opacity: 0.55; filter: grayscale(1); }
+.papan-tim .awak .putus::after { content: '×'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--putih); font-size: 1.6em; font-weight: 800; }
+.lapangan .bilah-tim .finis { bottom: 34vh; left: 2vh; }
+.peta-labirin .lantai { fill: #2c1a0d; }
+.peta-labirin .dinding { fill: none; stroke: var(--cream); stroke-width: 0.16; stroke-linecap: round; }
+.peta-labirin .tujuan { fill: var(--negative); stroke: var(--deep); stroke-width: 0.12; }
+.peta-labirin circle { stroke: var(--deep); stroke-width: 0.1; transition: transform 100ms linear; }
+.lapangan:is([data-tim='3'], [data-tim='4']) .peta-labirin { bottom: 1.6vh; width: 20vh; border-width: 0.6vh; }
+.lapangan:is([data-tim='3'], [data-tim='4']) .bilah-tim .finis { bottom: 24.6vh; }
+/* Petanya selalu di kiri, karena bendera ada di kanan bawah. Kotak kanan menghindari jam di tengah layar. */
+.lapangan:is([data-tim='3'], [data-tim='4']) .bilah-tim li:nth-child(even) :is(.peta-labirin, .finis) { left: 10vh; }
+.lapangan .bilah-tim .peta-besar { display: grid; place-items: center; background: var(--deep); }
+.lapangan .bilah-tim .peta-besar .peta-labirin { position: static; width: 40vh; }
+.peta-besar .peta-labirin circle { stroke-width: 0.04; }
+.lapangan[data-tim='1'] .papan-tim { top: 16vh; }
+.tanpa-3d[data-tim] { background: var(--deep); }
+.lapangan.tanpa-3d[data-tim]:not([data-tim='1']) .papan-ronde { left: 50%; justify-items: center; transform: translateX(-50%); white-space: nowrap; }
+.lapangan.tanpa-3d[data-tim]:not([data-tim='1']) .timer { top: 50%; right: auto; left: 50%; width: 15vh; transform: translate(-50%, -50%); }
+.lapangan.tanpa-3d[data-tim]:not([data-tim='1']) .timer span { font-size: 6.4vh; }
+.tanpa-3d .bilah-tim li { background: var(--deep); }
+.tanpa-3d[data-tim] .bilah-tim .peta-labirin { inset: 0; width: min(80%, 60vh); margin: auto; }
+.tanpa-3d:is([data-tim='3'], [data-tim='4']) .bilah-tim .peta-labirin { width: 36vh; }
+
 /* Podium 3D memenuhi layar */
 .layar-main:has(.panggung) { padding: 0; gap: 0; }
 .layar-main:has(.panggung) header { padding: 1vh 1.4vw; }
@@ -706,3 +717,4 @@ svg.kertas { height: 100%; max-width: 50vw; aspect-ratio: 1; }
 .kartu-saya b { font-family: var(--judul); font-size: 5rem; line-height: 1; }
 .kartu-saya strong { max-width: 100%; font-family: var(--judul); font-size: 1.375rem; }
 .lapangan .adegan-pesan.gagal { inset: auto auto 2vh 2vw; max-width: 24vw; transform: none; }
+.lapangan.tanpa-3d[data-tim]:not([data-tim='1']) .adegan-pesan.gagal { left: 50%; max-width: 15vw; font-size: 2.2vh; transform: translateX(-50%); }

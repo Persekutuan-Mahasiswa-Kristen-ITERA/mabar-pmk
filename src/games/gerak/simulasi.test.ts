@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import type { Arah } from '../../core/gerak';
+import { Rombongan, terhalang } from '../labirin/awak';
 import { arahTim, buatLabirin, JARI, majuBola, petak, sampaiTujuan, UKURAN } from '../labirin/simulasi';
 import { buatPadang, majuPadang, POIN_EMAS, POIN_MANNA, samakanOrang } from '../manna/simulasi';
 import { jariArena, jariBola, majuSumo, PUSAT, susunBola } from '../sumo/simulasi';
@@ -48,7 +49,29 @@ it('labirin: tarikan berlawanan saling meniadakan, yang terputus tidak dihitung'
   const arah: Record<string, Arah | null> = { a: { x: 1, y: 0 }, b: { x: -1, y: 0 }, c: null };
   expect(arahTim(['a', 'b'], (id) => arah[id]!).x).toBe(0);
   expect(arahTim(['a', 'c'], (id) => arah[id]!).x).toBe(1);
+  // `gerak` milik laptop menerima batas basi sebagai parameter kedua; nomor urut anggota tidak boleh masuk ke sana.
+  const gerak = (id: string, basi = 600) => (basi < 600 ? null : arah[id]!);
+  expect(arahTim(['a', 'a'], gerak).x).toBe(1);
   expect(arahTim([], () => null)).toEqual({ x: 0, y: 0 });
+});
+
+it('labirin: kawan yang berlari di belakang tidak menembus dinding dan tidak tertinggal', () => {
+  const acak = acakBenih(8);
+  const l = buatLabirin(21);
+  let b: [number, number] = [0.5, 0.5];
+  const r = new Rombongan(4, b, l);
+  let arah = { x: 1, y: 0 };
+  for (let i = 0; i < 12_000; i++) {
+    if (i % 25 === 0) { const s = acak() * Math.PI * 2; arah = { x: Math.cos(s), y: Math.sin(s) }; }
+    b = majuBola(b, arah, DT, l);
+    const lama = [...r.kawan];
+    r.maju(DT, b);
+    r.kawan.forEach((k, n) => {
+      const pindah = Math.hypot(k[0] - lama[n]![0], k[1] - lama[n]![1]);
+      if (pindah < 0.3) expect(terhalang(lama[n]!, k, l)).toBe(false);
+      expect(Math.hypot(k[0] - b[0], k[1] - b[1])).toBeLessThan(2.6);
+    });
+  }
 });
 
 it('manna: yang terdekat yang dapat, dan yang masih jatuh belum bisa diambil', () => {

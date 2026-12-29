@@ -15,10 +15,12 @@ interface Isi<L, B, K> {
   Info: ComponentType<{ isi: K }>;
   /** Gambar sederhana kalau WebGL tidak bisa dipakai. */
   Denah: ComponentType<{ isi: K }>;
+  /** Isi tiap kotak layar terbagi, untuk game per tim. */
+  Bilah?: ComponentType<{ isi: K }>;
 }
 
 /** Layar laptop untuk game joystick yang digambar 3D. */
-export function buatHost3D<L, B, K>({ nama, ajakan, buat, Info, Denah }: Isi<L, B, K>) {
+export function buatHost3D<L, B, K>({ nama, ajakan, buat, Info, Denah, Bilah }: Isi<L, B, K>) {
   return function HostView(props: PropsHost<StateArena<L>>) {
     const { state, pemain } = props;
     const wadah = useRef<HTMLDivElement>(null);
@@ -43,13 +45,14 @@ export function buatHost3D<L, B, K>({ nama, ajakan, buat, Info, Denah }: Isi<L, 
 
     const selesai = state.tahap === 'hasil';
     return (
-      <section className={`adegan lapangan ${selesai ? 'selesai' : ''}`}>
+      <section className={`adegan lapangan ${selesai ? 'selesai' : ''} ${gambar === 'gagal' ? 'tanpa-3d' : ''}`} data-tim={!selesai && state.tim ? state.tim.length : undefined}>
         <div ref={wadah} className="adegan-kanvas" role="img" aria-label={`Arena ${nama}`} />
         {gambar === 'memuat' && <p className="adegan-pesan" role="status">Menyiapkan arena…</p>}
         {gambar === 'gagal' && <>
           {kabar && <Denah isi={kabar.isi} />}
           <p className="adegan-pesan gagal" role="alert">Gambar 3D tidak bisa tampil di laptop ini. Permainan tetap jalan.</p>
         </>}
+        {!selesai && Bilah && kabar && <Bilah isi={kabar.isi} />}
         <div className="papan-ronde">
           <b>Ronde {state.indeks + 1} dari {state.jumlah}</b>
           {!selesai && (state.langkah === 'siap' ? <span>{ajakan}</span> : kabar && <Info isi={kabar.isi} />)}

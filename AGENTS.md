@@ -5,7 +5,7 @@ Panduan untuk AI coding agent di proyek ini. Produk: `docs/PRD.md`. Kebutuhan: `
 Party game web: laptop = layar (host), HP = controller. Untuk acara PMK. Bahasa UI: Indonesia.
 
 ## Stack
-Vite, React, TypeScript (strict), Supabase Realtime, Three.js dan Phaser 4 (hanya host), Zod, Vitest. Deploy Vercel.
+Vite, React, TypeScript (strict), Supabase Realtime, Three.js (hanya host), Zod, Vitest. Deploy Vercel.
 
 ## Perintah (dibuat di tahap 0)
 - `npm run dev` — server lokal (pakai `--host` agar HP bisa akses)

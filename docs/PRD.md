@@ -52,7 +52,7 @@ Tipe soal: benar/salah, pilihan ganda, pilih 2 atau lebih, mengurutkan, isian. A
 | 2 | Gambar dan Tebak | 3 | Kanvas, teks |
 | 2 | Siapa Ngibul? (satu orang dapat kata beda) | 4 | Voting |
 | 3 | Balap Bahtera (3D, 3 putaran, 2–4 tim: nakhoda memilih kapal, menyetir, dan memakai item, pendayung mengetuk) | 2 | Setir, tombol item, dan tap |
-| 4 | Tangkap Manna (3D, perkemahan di gurun), Sumo Bola (3D, lantai batu runtuh dari pinggir), Labirin Kompak | 2–4 | Joystick |
+| 4 | Tangkap Manna (3D, perkemahan di gurun), Sumo Bola (3D, lantai batu runtuh dari pinggir), Labirin Kompak (3D, layar terbagi per tim) | 2–4 | Joystick |
 | Nanti | Bom Waktu, Ular Tangga Kuis, Tebak Gambar, Survei ala Family 100 | — | — |
 
 ## 6. Arsitektur
@@ -61,7 +61,6 @@ Tipe soal: benar/salah, pilihan ganda, pilih 2 atau lebih, mengurutkan, isian. A
 - **Rute:** `/` (beranda), `/host` (layar), `/play/:kode` (HP), `/tes` dan `/tes/:kode` (cek sambungan langsung).
 - **Komunikasi:** Supabase Realtime (Broadcast + Presence), dibungkus antarmuka `Transport`.
 - **Game 3D:** Three.js bergaya anime, hanya dimuat di layar laptop, dengan pilihan kualitas rendah. Sasaran 60 fps, minimal 30.
-- **Game 2D lama:** Phaser 4, sampai semuanya pindah ke 3D.
 - **Data:** soal berupa JSON di repo. Versi pertama tanpa database dan tanpa login.
 
 **Batas yang perlu diperhatikan (Supabase paket Free):** 200 koneksi bersamaan dan 100 pesan per detik. Satu broadcast ke banyak HP dihitung per penerima. Kuis aman untuk 30 pemain kalau HP hanya mengirim saat menjawab. **Game joystick bisa melewati batas** (8 pemain × 10 pesan/detik = sekitar 160 kejadian/detik). Untuk tahap 4 dipakai WebRTC (HP langsung ke laptop, Supabase hanya untuk perkenalan awal). Kalau jaringan memblokir, HP otomatis memakai Supabase dengan irama lebih jarang: tetap bisa dimainkan, tetapi gerakannya kurang halus. Halaman `/tes` menunjukkan jalur mana yang didapat.

@@ -1,10 +1,10 @@
-import { AdditiveBlending, Color, CylinderGeometry, DoubleSide, InstancedMesh, MathUtils, MeshBasicMaterial, Object3D, RingGeometry, ShaderMaterial, Vector3, type WebGLRenderer } from 'three';
+import { Color, CylinderGeometry, InstancedMesh, MathUtils, MeshBasicMaterial, Object3D, RingGeometry, Vector3, type WebGLRenderer } from 'three';
 import { AVATAR_ID } from '../../core/avatar';
 import { bakul, isiBakul, manna as bentukManna } from '../../grafis/benda';
 import { GudangModel, type Tokoh } from '../../grafis/gudang';
 import type { Kualitas } from '../../grafis/kualitas';
 import { buatRenderer, gerakkanTokoh, hadapkan, halus, Lukisan, type Mata } from '../../grafis/lukisan';
-import { Cipratan, rentang } from '../../grafis/partikel';
+import { bahanSinar, Cipratan, rentang } from '../../grafis/partikel';
 import { bahanGaris, bahanToon, type Bentuk } from '../../grafis/toon';
 import { pakaiNomor } from '../gerak/warna';
 import { buatGurun, S } from './gurun';
@@ -90,11 +90,7 @@ class AdeganManna extends Lukisan {
 
   constructor(wadah: HTMLElement, renderer: WebGLRenderer, gudang: GudangModel, kualitas: Kualitas) {
     super(wadah, renderer, gudang, kualitas, buatGurun(kualitas === 'rendah'), 21);
-    this.sinar = new InstancedMesh(new CylinderGeometry(0.5, 0.62, 1, 14, 1, true).translate(0, 0.5, 0), new ShaderMaterial({
-      transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending, uniforms: { uWaktu: this.dunia.waktu },
-      vertexShader: 'varying float vY; varying vec3 vW; varying float vA; void main() { vY = position.y; vA = atan(position.x, position.z); vW = instanceColor; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'varying float vY; varying vec3 vW; varying float vA; uniform float uWaktu; void main() { float garis = step(0.1, sin(vA * 4.0 + uWaktu * 1.5)); gl_FragColor = vec4(vW * (1.0 - vY) * (0.55 + 0.45 * garis), 1.0); }',
-    }), MAKS_MANNA);
+    this.sinar = new InstancedMesh(new CylinderGeometry(0.5, 0.62, 1, 14, 1, true).translate(0, 0.5, 0), bahanSinar(this.dunia.waktu), MAKS_MANNA);
     this.debu = new Cipratan(this.tinggi ? 220 : 50, '#f6dcae');
     this.kilau = new Cipratan(this.tinggi ? 160 : 40, '#ffe27a');
     for (const m of [this.tanda, this.sinar]) { m.setColorAt(0, new Color()); m.frustumCulled = false; m.renderOrder = 4; }

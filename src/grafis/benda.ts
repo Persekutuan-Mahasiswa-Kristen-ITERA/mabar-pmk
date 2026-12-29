@@ -221,3 +221,33 @@ export function manna(emas: boolean): Bentuk {
   ];
   return buatBentuk([...keping(0, 0.17, 0, 0.46, NOL), ...keping(0.24, 0.43, 0.12, 0.3, [0.25, 0, -0.3]), ...keping(-0.22, 0.41, -0.04, 0.26, [0, 0, 0.35])], [taruh(new SphereGeometry(0.09, 8, 6), c, [-0.14, 0.42, 0.32], NOL, [1.4, 0.6, 1])]);
 }
+
+/** Tembok batu pasir sepanjang 1 petak di sumbu x, setinggi `t`. Pilar menutup kedua ujungnya. */
+export function tembok(panjang: number, t: number, tebal: number): Bentuk {
+  const bata = Array.from({ length: 9 }, (_, i) => {
+    const [baris, kolom] = [i % 3, Math.floor(i / 3)];
+    const w = 0.42 + ((i * 5) % 3) * 0.13;
+    return kotak(w, t * 0.2, tebal + 0.05, i % 2 ? '#d29a60' : '#f3d09a', [(kolom - 1) * panjang * 0.29 + (baris % 2 ? 0.3 : -0.15), t * (0.17 + baris * 0.27), 0]);
+  });
+  return buatBentuk([kotak(panjang, t, tebal, '#e4b57b', [0, t / 2, 0]), kotak(panjang, 0.16, tebal + 0.14, '#fbe3b4', [0, t + 0.02, 0])], bata);
+}
+
+/** Pilar di pertemuan tembok, dengan hiasan di puncaknya. */
+export function pilar(t: number, lebar: number, hiasan: 'polos' | 'lentera' | 'pot'): Bentuk {
+  const atas = t + 0.38;
+  const puncak = hiasan === 'lentera' ? [
+    kotak(0.44, 0.08, 0.44, '#7c4a24', [0, atas + 0.04, 0]), kotak(0.36, 0.42, 0.36, '#ffd964', [0, atas + 0.29, 0]), taruh(new ConeGeometry(0.2, 0.2, 4), '#7c4a24', [0, atas + 0.6, 0], [0, Math.PI / 4, 0]),
+  ] : hiasan === 'pot' ? [
+    taruh(new CylinderGeometry(0.24, 0.16, 0.28, 9), '#c8693a', [0, atas + 0.14, 0]), taruh(new IcosahedronGeometry(0.3, 1), '#6fa648', [0, atas + 0.42, 0], NOL, [1, 0.85, 1]), taruh(new IcosahedronGeometry(0.2, 1), '#8dbd58', [0.16, atas + 0.55, 0.08]),
+  ] : [];
+  return buatBentuk([
+    kotak(lebar, t + 0.22, lebar, '#d9a469', [0, (t + 0.22) / 2, 0]), kotak(lebar + 0.16, 0.2, lebar + 0.16, '#fbe3b4', [0, t + 0.28, 0]), kotak(lebar + 0.12, 0.2, lebar + 0.12, '#c08a52', [0, 0.1, 0]), ...puncak,
+  ]);
+}
+
+/** Bola besar milik satu tim, berjari-jari 1. Pitanya membuat gelindingnya terlihat. */
+export function bolaTim(warna: string, pita: string): Bentuk {
+  const cincin = (putar: Titik) => taruh(new TorusGeometry(0.965, 0.085, 7, 36), pita, NOL, putar);
+  const kancing = ([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] as const).map((p) => taruh(new SphereGeometry(0.24, 12, 8), '#f4c64e', [p[0] * 0.88, p[1] * 0.88, p[2] * 0.88]));
+  return buatBentuk([taruh(new SphereGeometry(1, 28, 20), warna, NOL), cincin(NOL), cincin([Math.PI / 2, 0, 0]), cincin([0, Math.PI / 2, 0]), ...kancing]);
+}

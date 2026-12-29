@@ -21,7 +21,7 @@ Teks tetap HTML di atas panel gelap, bukan 3D, supaya tajam dan terbaca dari 5 m
 - **Three.js 0.188** (MIT) dengan WebGL. Dimuat terpisah, hanya di laptop, mulai saat pengaturan dibuka. HP tidak mengunduhnya.
 - Logika game tetap murni dan dites tanpa grafis seperti sekarang; hanya lapisan gambar yang diganti.
 - **Gaya anime:** `MeshToonMaterial` dengan tiga tingkat terang, dan garis tepi dari bentuk yang digembungkan. Air, tanah, dan awan diwarnai shader, tanpa berkas gambar.
-- Phaser dihapus setelah game terakhir pindah; saat itu bagian stack di `AGENTS.md` dan SKPL ikut diganti.
+- Phaser sudah dihapus di langkah 4c, setelah Labirin Kompak pindah ke 3D.
 - Kalau WebGL gagal, game tetap bisa dimainkan dengan tampilan sederhana.
 
 **Pengukuran awal** di laptop pengembangan (Ryzen 5 6600H, Radeon 680M, Ubuntu), adegan uji 1080p, 300 ribu segitiga, bayangan 2048:
@@ -76,7 +76,7 @@ Enam avatar hewan (Dombi, Pati, Iko, Leo, Uta, Kedo) dibuat ulang sebagai 3D **b
 ## Game lain
 - **Sumo Bola:** kamera miring dari belakang yang pelan-pelan mendekat. Karakter di dalam bola kaca. Lantai terdiri dari enam cincin batu yang memerah dan bergetar 1,5 detik, lalu runtuh satu per satu dari luar. Yang jatuh mengapung di air.
 - **Tangkap Manna:** 1–4 pemain memakai layar terbagi dengan kamera di belakang tiap karakter (3 pemain: kotak keempat menampilkan seluruh lapangan). Lebih dari 4 pemain memakai satu kamera dari belakang rombongan, karena 30 kamera tidak mungkin terbaca. Arah kameranya tetap, tidak ikut berputar, supaya "atas" di joystick selalu berarti menjauh dari kamera. Cincin di pasir menandai tempat manna mendarat, dan bakul di punggung terisi menurut poin.
-- **Labirin Kompak:** layar terbagi per tim, kamera belakang-atas mengikuti bola, dengan minimap kecil.
+- **Labirin Kompak:** layar terbagi per tim, kamera belakang-atas mengikuti bola, dengan minimap kecil (3 tim: kotak keempat berisi peta besar). Tiap tim punya labirin sendiri dengan jalan yang sama. Kamera memperlihatkan seluruh labirin selama hitung mundur, lalu turun ke bola. Arahnya tetap, seperti Tangkap Manna. Sampai empat anggota terlihat berlari di belakang bola.
 - **Adu Kuis:** panggung di belakang panel soal; karakter pemain bereaksi. Field `gambar` opsional per soal: berkas lokal beserta teks alternatif dan sumbernya.
 - **Tebak Angka, Gambar dan Tebak, Siapa Ngibul?:** panggung masing-masing seperti tabel di atas.
 

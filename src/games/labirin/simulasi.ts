@@ -79,25 +79,28 @@ export const sampaiTujuan = ([x, y]: readonly [number, number]) => Math.hypot(x 
 
 /** Rata-rata tarikan semua anggota yang tersambung: arah yang berlawanan saling meniadakan. */
 export function arahTim(anggota: readonly string[], arah: (id: string) => Arah | null): Arah {
-  const semua = anggota.map(arah).filter((a) => a !== null);
+  // Tidak `map(arah)`: nomor urutnya akan terbaca sebagai batas basi milik `gerak`.
+  const semua = anggota.map((id) => arah(id)).filter((a) => a !== null);
   const n = Math.max(1, semua.length);
   return { x: semua.reduce((s, a) => s + a.x, 0) / n, y: semua.reduce((s, a) => s + a.y, 0) / n };
 }
 
-export function majuBola([x, y]: readonly [number, number], arah: Arah, dt: number, { dinding }: Labirin): [number, number] {
-  let nx = x + arah.x * LAJU * dt;
-  let ny = y + arah.y * LAJU * dt;
+/** Dorong keluar titik berjari-jari `jari` yang menyentuh dinding. */
+export function tahanDinding(x: number, y: number, jari: number, { dinding }: Labirin): [number, number] {
   // Dua putaran, supaya bola yang menyentuh dua dinding di sudut tetap di dalam.
   for (let ulang = 0; ulang < 2; ulang++) {
     for (const [x1, y1, x2, y2] of dinding) {
-      const px = Math.min(x2, Math.max(x1, nx));
-      const py = Math.min(y2, Math.max(y1, ny));
-      const [dx, dy] = [nx - px, ny - py];
+      const px = Math.min(x2, Math.max(x1, x));
+      const py = Math.min(y2, Math.max(y1, y));
+      const [dx, dy] = [x - px, y - py];
       const d = Math.hypot(dx, dy);
-      if (d >= JARI || d === 0) continue;
-      nx = px + (dx / d) * JARI;
-      ny = py + (dy / d) * JARI;
+      if (d >= jari || d === 0) continue;
+      x = px + (dx / d) * jari;
+      y = py + (dy / d) * jari;
     }
   }
-  return [nx, ny];
+  return [x, y];
 }
+
+export const majuBola = ([x, y]: readonly [number, number], arah: Arah, dt: number, l: Labirin) =>
+  tahanDinding(x + arah.x * LAJU * dt, y + arah.y * LAJU * dt, JARI, l);

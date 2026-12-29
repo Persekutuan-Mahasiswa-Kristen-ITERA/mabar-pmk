@@ -25,5 +25,5 @@ export const GAME_HOST: Record<string, SisiHost> = {
   bahtera: { logika: logikaBahtera, HostView: BahteraHost, JuaraView: BahteraJuara, siapkan: siapkanBahtera, tigaD: true } as unknown as SisiHost,
   manna: { logika: logikaManna, HostView: MannaHost, siapkan: siapkanManna, tigaD: true } as unknown as SisiHost,
   sumo: { logika: logikaSumo, HostView: SumoHost, siapkan: siapkanSumo, tigaD: true } as unknown as SisiHost,
-  labirin: { logika: logikaLabirin, HostView: LabirinHost, JuaraView: LabirinJuara, siapkan: siapkanLabirin } as unknown as SisiHost,
+  labirin: { logika: logikaLabirin, HostView: LabirinHost, JuaraView: LabirinJuara, siapkan: siapkanLabirin, tigaD: true } as unknown as SisiHost,
 };

@@ -29,7 +29,7 @@ Aplikasi satu halaman di Vercel. Host dan HP bertukar pesan lewat Supabase Realt
 ### 2.3 Lingkungan operasi
 Browser modern di laptop (Ubuntu, Chrome/Firefox) dan HP Android/iOS. Membutuhkan internet.
 ### 2.4 Batasan
-- TypeScript, React, Vite, Supabase, Vercel; Three.js untuk game 3D; Phaser 4 untuk game yang belum pindah (`RENCANA-3D.md`).
+- TypeScript, React, Vite, Supabase, Vercel; Three.js untuk game 3D (`RENCANA-3D.md`).
 - Supabase Free: 200 koneksi, 100 pesan per detik.
 - Versi pertama tanpa database; soal berupa berkas JSON.
 ### 2.5 Asumsi

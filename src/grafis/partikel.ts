@@ -1,4 +1,4 @@
-import { Color, DoubleSide, IcosahedronGeometry, InstancedMesh, MeshBasicMaterial, Object3D, PlaneGeometry, Vector3 } from 'three';
+import { AdditiveBlending, Color, DoubleSide, IcosahedronGeometry, InstancedMesh, MeshBasicMaterial, Object3D, PlaneGeometry, ShaderMaterial, Vector3, type IUniform } from 'three';
 
 const alat = new Object3D();
 export const rentang = (n: number) => (Math.random() - 0.5) * 2 * n;
@@ -62,3 +62,10 @@ export class Konfeti {
     this.mesh.instanceMatrix.needsUpdate = true;
   }
 }
+
+/** Tiang cahaya bergaris untuk `InstancedMesh` berwarna; tingginya 0 sampai 1, memudar ke atas. */
+export const bahanSinar = (uWaktu: IUniform<number>) => new ShaderMaterial({
+  transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending, uniforms: { uWaktu },
+  vertexShader: 'varying float vY; varying vec3 vW; varying float vA; void main() { vY = position.y; vA = atan(position.x, position.z); vW = instanceColor; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'varying float vY; varying vec3 vW; varying float vA; uniform float uWaktu; void main() { float garis = step(0.1, sin(vA * 4.0 + uWaktu * 1.5)); gl_FragColor = vec4(vW * (1.0 - vY) * (0.55 + 0.45 * garis), 1.0); }',
+});
