@@ -3,19 +3,23 @@ import { buatId } from '../../core/kode';
 import { acakDaftar, tambahSkor } from '../alat';
 import type { LogikaGame } from '../tipe';
 import { ITEM } from './item';
+import { KAPAL, type Kapal } from './kapal';
 import { siapkan, urutkan } from './simulasi';
-import { OpsiBahtera, type BahteraPublik } from './tipe';
+import { InputBahtera, OpsiBahtera, type BahteraPublik } from './tipe';
 
 export const HITUNG_MUNDUR = 6_000;
-export const WAKTU_BALAP = 150_000;
+/** Tiap nakhoda memilih kapal. Lebih cepat kalau semua sudah memilih. */
+export const WAKTU_PILIH = 20_000;
+export const WAKTU_BALAP = 300_000;
 /** Setelah tim pertama finis, yang lain masih diberi waktu segini. */
 export const WAKTU_AKHIR = 30_000;
 export const POIN_URUTAN = [1000, 600, 300, 100];
 
 /** Dari simulasi di laptop. Disimpan juga supaya bahtera tetap di tempatnya setelah laptop di-refresh. */
 const Laporan = z.array(z.object({
+  kapal: z.enum(KAPAL),
   x: z.number(), z: z.number(), arah: z.number(), vx: z.number(), vz: z.number(), s: z.number(), setir: z.number(), tenaga: z.number(),
-  item: z.enum(ITEM).nullable(), angin: z.number(), goyah: z.number(), pelindung: z.number(),
+  item: z.enum(ITEM).nullable(), angin: z.number(), goyah: z.number(), pelindung: z.number(), kabut: z.number(), ikan: z.number(), kail: z.number(), kailKe: z.number(),
   finis: z.number().nonnegative().nullable(),
 }));
 
@@ -24,7 +28,9 @@ const StateBahtera = z.object({
   jumlah: z.number(),
   indeks: z.number(),
   tahap: z.enum(['ronde', 'hasil', 'juara']),
-  langkah: z.enum(['siap', 'balap', 'akhir']),
+  langkah: z.enum(['pilih', 'siap', 'balap', 'akhir']),
+  /** Kapal per tim, null kalau nakhodanya belum memilih. */
+  kapal: z.array(z.enum(KAPAL).nullable()),
   /** Saat bahtera boleh jalan, sesudah hitung mundur. */
   mulaiPada: z.number(),
   tutupPada: z.number(),
@@ -40,7 +46,9 @@ export type StateBahtera = z.infer<typeof StateBahtera>;
 /** Minimal dua orang per tim kalau orangnya cukup, supaya ada yang mengetuk. */
 export const jumlahTim = (diminta: number, orang: number) => (orang < 4 ? Math.min(2, orang) : Math.min(diminta, Math.floor(orang / 2)));
 
-export function buatLogikaBahtera(acak: () => number = Math.random): LogikaGame<StateBahtera, never, OpsiBahtera> {
+const jadwal = (hitungMulai: number) => ({ mulaiPada: hitungMulai + HITUNG_MUNDUR, tutupPada: hitungMulai + HITUNG_MUNDUR + WAKTU_BALAP });
+
+export function buatLogikaBahtera(acak: () => number = Math.random): LogikaGame<StateBahtera, InputBahtera, OpsiBahtera> {
   /** Bergiliran tiap balapan. Yang terputus dilewati. */
   const pilihNakhoda = (tim: readonly string[], giliran: number, hadir: readonly string[]) => {
     const ada = tim.filter((id) => hadir.includes(id));
@@ -52,9 +60,13 @@ export function buatLogikaBahtera(acak: () => number = Math.random): LogikaGame<
     indeks >= s.jumlah
       ? { ...s, tahap: 'juara' }
       : {
-          ...s, indeks, tahap: 'ronde', langkah: 'siap', mulaiPada: kini + HITUNG_MUNDUR, tutupPada: kini + HITUNG_MUNDUR + WAKTU_BALAP,
+          ...s, indeks, tahap: 'ronde', langkah: 'pilih', kapal: s.tim.map(() => null), ...jadwal(kini + WAKTU_PILIH),
           nakhoda: s.tim.map((t) => pilihNakhoda(t, indeks, hadir)), laporan: siapkan(s.tim.length), hasil: [],
         };
+
+  /** Yang tidak memilih memakai kapal seimbang. */
+  const siapBalap = (s: StateBahtera, kini: number): StateBahtera =>
+    ({ ...s, langkah: 'siap', ...jadwal(kini), laporan: siapkan(s.tim.length, s.kapal.map((k): Kapal => k ?? 'bahtera')) });
 
   const tutupBalapan = (s: StateBahtera): StateBahtera => {
     const hasil = s.tim.map(() => ({ urutan: 0, poin: 0 }));
@@ -82,7 +94,7 @@ export function buatLogikaBahtera(acak: () => number = Math.random): LogikaGame<
     minPemain: 2,
     opsiSchema: OpsiBahtera,
     // Setir dan ketukan tidak lewat sini, lihat `core/gerak.ts`.
-    inputSchema: z.never(),
+    inputSchema: InputBahtera,
     stateSchema: StateBahtera,
     infoPengaturan: () => null,
 
@@ -92,7 +104,7 @@ export function buatLogikaBahtera(acak: () => number = Math.random): LogikaGame<
       acakDaftar(hadir, acak).forEach((id, i) => tim[i % tim.length]!.push(id));
       return bukaBalapan(
         {
-          sesi: buatId(), jumlah: opsi.jumlah, indeks: 0, tahap: 'ronde', langkah: 'siap', mulaiPada: 0, tutupPada: 0,
+          sesi: buatId(), jumlah: opsi.jumlah, indeks: 0, tahap: 'ronde', langkah: 'pilih', kapal: [], mulaiPada: 0, tutupPada: 0,
           tim, nakhoda: [], laporan: [], hasil: [], skorTim: tim.map(() => 0), skor: {},
         },
         0, kini, hadir,
@@ -106,13 +118,20 @@ export function buatLogikaBahtera(acak: () => number = Math.random): LogikaGame<
       if (s.tahap === 'hasil') return ev.jenis === 'lanjut' ? bukaBalapan(rapikan(s, hadir), s.indeks + 1, kini, hadir) : s;
 
       switch (ev.jenis) {
+        case 'input': {
+          const t = s.nakhoda.indexOf(ev.playerId);
+          if (s.langkah !== 'pilih' || t < 0) return s;
+          const kapal = s.kapal.map((lama, i) => (i === t ? ev.input.kapal : lama));
+          const baru = { ...s, kapal, laporan: siapkan(s.tim.length, kapal.map((k): Kapal => k ?? 'bahtera')) };
+          return kapal.includes(null) ? baru : siapBalap(baru, kini);
+        }
         case 'lewati':
           return bukaBalapan(rapikan(s, hadir), s.indeks + 1, kini, hadir);
         case 'geser':
           return { ...s, mulaiPada: s.mulaiPada + ev.ms, tutupPada: s.tutupPada + ev.ms };
         case 'laporan': {
           const baca = Laporan.length(s.tim.length).safeParse(ev.laporan);
-          if (!baca.success || s.langkah === 'siap') return s;
+          if (!baca.success || s.langkah === 'pilih' || s.langkah === 'siap') return s;
           const baru: StateBahtera = { ...s, laporan: baca.data };
           const finis = baca.data.filter((b) => b.finis !== null).length;
           if (finis === s.tim.length) return tutupBalapan(baru);
@@ -120,6 +139,7 @@ export function buatLogikaBahtera(acak: () => number = Math.random): LogikaGame<
         }
         case 'detak': {
           const baru = rapikan(s, hadir);
+          if (s.langkah === 'pilih') return kini >= s.mulaiPada - HITUNG_MUNDUR ? siapBalap(baru, kini) : baru;
           if (kini < s.mulaiPada) return baru;
           if (s.langkah === 'siap') return { ...baru, langkah: 'balap' };
           return kini >= s.tutupPada ? tutupBalapan(baru) : baru;
@@ -139,12 +159,14 @@ export function buatLogikaBahtera(acak: () => number = Math.random): LogikaGame<
     publicState: (s, { kini }): BahteraPublik => ({
       nomor: s.indeks + 1,
       total: s.jumlah,
-      sisa: Math.max(0, (s.langkah === 'siap' ? s.mulaiPada : s.tutupPada) - kini),
+      sisa: Math.max(0, (s.langkah === 'pilih' ? s.mulaiPada - HITUNG_MUNDUR : s.langkah === 'siap' ? s.mulaiPada : s.tutupPada) - kini),
       langkah: s.langkah,
       tim: s.tim,
       nakhoda: s.nakhoda,
+      kapal: s.kapal,
       // Ikut siaran biasa (paling sering 1 per detik), supaya kuota jalur cadangan tetap aman.
       item: s.laporan.map((b) => b.item),
+      finis: s.laporan.map((b) => (b.finis === null ? null : s.laporan.filter((l) => l.finis !== null && l.finis < b.finis!).length + 1)),
       skorTim: s.skorTim,
       hasil: s.tahap === 'ronde' ? null : s.hasil,
     }),

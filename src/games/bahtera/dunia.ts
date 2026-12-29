@@ -2,9 +2,9 @@ import {
   BackSide, BufferAttribute, CanvasTexture, Color, DataTexture, DataUtils, HalfFloatType, InstancedMesh, LinearFilter, Mesh, MeshBasicMaterial, MeshToonMaterial, Object3D, PlaneGeometry,
   RedFormat, RepeatWrapping, RGFormat, RingGeometry, ShaderMaterial, SphereGeometry, SRGBColorSpace, Vector2, type Texture, Vector3, type IUniform,
 } from 'three';
-import { alang, batu, palem, pelampung, rumah, semak, tenda, tiangGapura, zaitun } from '../../grafis/benda';
+import { alang, batu, palem, rumah, semak, tenda, tiangGapura, zaitun } from '../../grafis/benda';
 import { bahanToon, pasang, pasangBanyak, type Bentuk } from '../../grafis/toon';
-import { BATU, di, FINIS, MULAI, SAMPEL } from './lintasan';
+import { BATU, di, GARIS, PANJANG, SAMPEL } from './lintasan';
 
 /** Pemandangan sungai: daratan, air, langit, dan semua yang tidak bergerak. */
 
@@ -47,8 +47,7 @@ function tinggi(x: number, z: number, d: number) {
   const pantai = Math.min(d, 6) * 0.2;
   const tebing = 11 * lembut(0.52, 0.62, derau(x / 85 + 3, z / 85));
   const bukit = 16 * derau(x / 60, z / 60 + 9) + 5 * derau(x / 21, z / 21);
-  const laut = lembut(-1230, -1130, z);
-  return pantai + (lembut(5, 13, d) * (1.2 + tebing) + lembut(12, 85, d) * bukit) * laut;
+  return pantai + lembut(5, 13, d) * (1.2 + tebing) + lembut(12, 85, d) * bukit;
 }
 
 /** Derau dibaca dari tekstur acak kecil: jauh lebih ringan daripada dihitung di tiap piksel. */
@@ -82,7 +81,8 @@ function toonDunia(nama: string, uniforms: Record<string, IUniform>, kepala: str
 
 function daratan(uDerau: IUniform): { tanah: Mesh; peta: DataTexture; asal: Vector2; ukuran: Vector2 } {
   const xs = SAMPEL.map((p) => p.x);
-  const [x0, x1, z0, z1] = [Math.min(...xs) - TEPI, Math.max(...xs) + TEPI, -1260, 110];
+  const zs = SAMPEL.map((p) => p.z);
+  const [x0, x1, z0, z1] = [Math.min(...xs) - TEPI, Math.max(...xs) + TEPI, Math.min(...zs) - TEPI, Math.max(...zs) + TEPI];
   const [nx, nz] = [Math.ceil((x1 - x0) / KISI) + 1, Math.ceil((z1 - z0) / KISI) + 1];
   const titik = new Float32Array(nx * nz * 3);
   const jarak = new Uint16Array(nx * nz);
@@ -145,7 +145,6 @@ function perairan({ peta, asal, ukuran }: ReturnType<typeof daratan>, uWaktu: IU
   m.polygonOffset = true;
   m.polygonOffsetFactor = m.polygonOffsetUnits = 1;
   const air = new Mesh(new PlaneGeometry(4000, 4000).rotateX(-Math.PI / 2), m);
-  air.position.set(0, 0, -900);
   air.receiveShadow = true;
   air.renderOrder = 2;
   return air;
@@ -252,7 +251,7 @@ function taburan(rendah: boolean): Object3D {
     const kunci = `${jenis}:${Math.floor(s / POTONG)}`;
     isi.set(kunci, [...(isi.get(kunci) ?? []), letak(x, y - 0.15, z, putar, skala)]);
   };
-  for (let s = 4; s < 1180; s += 6) {
+  for (let s = 4; s < PANJANG; s += 6) {
     for (const sisi of [-1, 1]) {
       const r = acak();
       if (r < 0.34) taruh('palem', s, sisi, 4 + acak() * 9, 0.85 + acak() * 0.5);
@@ -264,10 +263,10 @@ function taburan(rendah: boolean): Object3D {
   }
   // Kampung kecil dan perkemahan di beberapa tempat.
   const hadapSungai = (s: number, sisi: number) => { const p = di(s); return Math.atan2(p.tz * sisi, -p.tx * sisi); };
-  for (const [s, sisi] of [[62, 1], [250, -1], [505, 1], [770, -1], [1010, 1], [1040, -1]] as const) {
+  for (const [s, sisi] of [[60, 1], [250, -1], [450, -1], [640, -1], [815, -1]] as const) {
     for (let i = 0; i < 4; i++) taruh('rumah', s + i * 11, sisi, 14 + (i % 2) * 9, 0.95 + acak() * 0.25, hadapSungai(s, sisi) + (acak() - 0.5) * 0.4);
   }
-  for (const [s, sisi] of [[130, -1], [385, 1], [655, 1], [900, -1]] as const) {
+  for (const [s, sisi] of [[130, -1], [350, -1], [560, -1], [735, -1]] as const) {
     for (let i = 0; i < 3; i++) taruh('tenda', s + i * 8, sisi, 11 + (i % 2) * 6, 0.9 + acak() * 0.3, hadapSungai(s, sisi) + (acak() - 0.5) * 0.7);
   }
   for (const [kunci, letakan] of isi) {
@@ -283,7 +282,7 @@ function taburan(rendah: boolean): Object3D {
   BATU.forEach((b, i) => { const o = letak(b.x, 0.03, b.z, i, b.r); o.updateMatrix(); buih.setMatrixAt(i, o.matrix); });
   akar.add(buih);
 
-  for (const [s, teks] of [[MULAI + 9, 'MULAI'], [FINIS, 'FINIS']] as const) {
+  for (const [s, teks] of [[GARIS, 'FINIS'], [PANJANG / 2, 'PMK']] as const) {
     const p = di(s);
     const lebar = p.lebar + 1.5;
     const gapura = new Object3D();
@@ -299,10 +298,17 @@ function taburan(rendah: boolean): Object3D {
     gapura.rotation.y = Math.atan2(-p.tx, -p.tz);
     akar.add(gapura);
   }
-  const tali = [];
-  const f = di(FINIS);
-  for (let i = -f.lebar + 3; i < f.lebar - 2; i += 2.4) tali.push(letak(f.x - f.tz * i, 0, f.z + f.tx * i, i, 0.8));
-  akar.add(pasangBanyak(pelampung(), tali));
+  // Garis kotak-kotak di permukaan air, dilewati tiap putaran.
+  const f = di(GARIS);
+  const kotak = [];
+  for (let i = 0; i < Math.floor(f.lebar - 1); i++) for (const sisi of [-1, 1]) for (const baris of [0, 1]) {
+    const [samping, maju] = [(i + 0.5) * 1.1 * sisi, baris * 1.1];
+    kotak.push({ o: letak(f.x - f.tz * samping + f.tx * maju, 0.06, f.z + f.tx * samping + f.tz * maju, Math.atan2(-f.tx, -f.tz), 1.1), gelap: (i + baris + (sisi > 0 ? 1 : 0)) % 2 === 0 });
+  }
+  const ubin = new InstancedMesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new MeshBasicMaterial(), kotak.length);
+  kotak.forEach(({ o, gelap }, i) => { o.updateMatrix(); ubin.setMatrixAt(i, o.matrix); ubin.setColorAt(i, new Color(gelap ? '#2b1712' : '#fff8e6')); });
+  ubin.renderOrder = 3;
+  akar.add(ubin);
   return akar;
 }
 

@@ -15,6 +15,7 @@ WARNA = {
     'wol': 'FFFDF6', 'krem': 'FBE8CC', 'cokelat': '8A5530', 'cokelat_tua': '5E3719', 'emas': 'F0B23E', 'emas_muda': 'FFD479', 'surai': 'B4561F',
     'kayu': 'B87A43', 'kayu_muda': 'DDA763', 'kayu_tua': '7C4A24', 'atap': 'C8693A', 'gelap': '3A2418', 'logam': 'F4C64E', 'tim': 'C9A227',
     'putih': 'FFFFFF', 'sayap': 'DDE6F2', 'daun': '58A85C', 'laut': '3C9CC0', 'laut_muda': 'C9EEF2', 'unta': 'E0A862', 'unta_tua': 'B97C3E', 'unta_muda': 'F6D7A0', 'abu': 'A7A2B0', 'abu_tua': '6E6878', 'jambul': '3E3444', 'merah_muda': 'F2A9A0',
+    'kaktus': '63B870', 'kaktus_tua': '3E8E57', 'merah': 'E2553F', 'bunga': 'FFC93C', 'biji': 'A9693A', 'perak': 'C7CEDA', 'perak_tua': '8C95A8', 'layar': 'C4ECF6', 'malam': '3D4866', 'cangkir': 'FBF5EA', 'kopi': '6E4427', 'pot': 'D07A4A', 'cat': 'EAF3F4',
     'muka_hitam': '2B1712', 'muka_putih': 'FFFFFF', 'muka_iris': 'B5652A', 'muka_iris_biru': '3E8FC4', 'muka_pipi': 'FF9F8A', 'muka_mulut': '8A3326',
 }
 
@@ -34,9 +35,11 @@ def bahan(nama):
     return m
 
 
-def benda(bm, warna, halus=True):
+def benda(bm, warna, halus=True, luar=False):
+    """`luar`: muka sudah menghadap ke luar. Hitung ulang bisa salah pada bentuk yang sangat pipih."""
     me = bpy.data.meshes.new('m')
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if not luar:
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(me)
     bm.free()
     for p in me.polygons:
@@ -53,7 +56,7 @@ def bola(pos, r, warna, putar=(0, 0, 0), detail=16):
     bmesh.ops.create_uvsphere(bm, u_segments=detail, v_segments=max(6, detail * 5 // 8), radius=1)
     rot = Matrix.Rotation(putar[2], 4, 'Z') @ Matrix.Rotation(putar[1], 4, 'Y') @ Matrix.Rotation(putar[0], 4, 'X')
     bm.transform(Matrix.Translation(pos) @ rot @ Matrix.Diagonal((*r, 1)))
-    return benda(bm, warna)
+    return benda(bm, warna, luar=True)
 
 
 def tabung(titik, jari, warna, sisi=8):
@@ -128,18 +131,18 @@ def lebur(bagian, voxel=0.035, ulang=6, sisa=0.35):
     return terapkan(o, ('REMESH', {'mode': 'VOXEL', 'voxel_size': voxel}), ('SMOOTH', {'factor': 0.6, 'iterations': ulang}), ('DECIMATE', {'ratio': sisa * 0.45}))
 
 
-def muka(y, z, jarak, iris, besar=1.0, mulut_z=-0.17, mulut_y=0.0, pipi=0.27):
+def muka(y, z, jarak, iris, besar=1.0, mulut_z=-0.17, mulut_y=0.0, pipi=0.27, pipi_y=-0.05, serong=0.32):
     """Mata besar ala anime: oval gelap, iris di bawah, dua kilau."""
     b = []
     for s in (-1, 1):
-        x, t = s * jarak, s * -0.32
+        x, t = s * jarak, s * -serong
         b += [
             bola((x, y, z), (0.082 * besar, 0.03, 0.125 * besar), 'muka_hitam', (0, 0, t)),
             bola((x, y + 0.012, z - 0.035 * besar), (0.06 * besar, 0.03, 0.075 * besar), iris, (0, 0, t)),
             bola((x - 0.024 * besar, y + 0.026, z + 0.05 * besar), (0.032 * besar, 0.022, 0.04 * besar), 'muka_putih', (0, 0, t), 10),
             bola((x + 0.03 * besar, y + 0.028, z - 0.06 * besar), (0.015 * besar, 0.018, 0.018 * besar), 'muka_putih', (0, 0, t), 8),
             tabung([(x - 0.09 * besar, y - 0.012, z + 0.09 * besar), (x, y + 0.02, z + 0.135 * besar), (x + 0.09 * besar, y - 0.012, z + 0.09 * besar)], [0.008, 0.02, 0.008], 'muka_hitam', 6),
-            bola((s * pipi, y - 0.05, z - 0.14), (0.06, 0.022, 0.035), 'muka_pipi', (0, 0, s * -0.6), 10),
+            bola((s * pipi, y + pipi_y, z - 0.14), (0.06, 0.022, 0.035), 'muka_pipi', (0, 0, s * -0.6), 10),
         ]
     m = z + mulut_z
     b.append(tabung([(-0.055, y + mulut_y, m + 0.012), (-0.028, y + mulut_y + 0.012, m - 0.014), (0, y + mulut_y + 0.014, m + 0.008), (0.028, y + mulut_y + 0.012, m - 0.014), (0.055, y + mulut_y, m + 0.012)], 0.011, 'muka_mulut', 6))
@@ -304,7 +307,134 @@ def kedo():
         tangan(s, 'abu', 'abu_tua', (s * 0.24, 0.03, 0.6))
 
 
-def bahtera():
+def papan_bulat(pos, ukuran, warna, sudut=0.06, putar=(0, 0, 0)):
+    return terapkan(kotak(pos, ukuran, warna, putar), ('BEVEL', {'width': sudut, 'segments': 3}))
+
+
+def badan_kecil(warna, ujung, *tambahan):
+    gabung('badan', [lebur([bola((0, 0, 0.42), (0.26, 0.24, 0.3), warna)], 0.03, 2, 0.4), *kaki(warna, ujung), *syal(0.7, 0.24), *tambahan])
+
+
+def sepasang(warna, ujung):
+    for s in (-1, 1):
+        tangan(s, warna, ujung, (s * 0.23, 0.03, 0.6))
+
+
+DATAR = {'pipi_y': 0.0, 'serong': 0.0}
+
+
+def tusi():
+    """Kaktus di dalam pot."""
+    gabung('badan', [
+        tabung([(0, 0, 0.12), (0, 0, 0.5)], [0.2, 0.3], 'pot', 18), tabung([(0, 0, 0.46), (0, 0, 0.6)], 0.335, 'pot', 18),
+        *kaki('kaktus', 'kaktus_tua'), *syal(0.7, 0.24),
+    ])
+    gabung('kepala', [
+        lebur([bola((0, 0, 1.1), (0.34, 0.32, 0.42), 'kaktus', detail=24),
+               *[tabung([(s * 0.28, 0, 1.08), (s * 0.5, 0, 1.1), (s * 0.52, 0, 1.36 + s * 0.05)], [0.09, 0.1, 0.08], 'kaktus', 10) for s in (-1, 1)]], 0.03, 3, 0.45),
+        # Rusuk di punggung dan duri
+        *[tabung([(math.sin(a) * 0.345, -math.cos(a) * 0.325, 0.85), (math.sin(a) * 0.36, -math.cos(a) * 0.34, 1.12), (math.sin(a) * 0.23, -math.cos(a) * 0.21, 1.42)], 0.02, 'kaktus_tua', 6) for a in (-1.1, -0.55, 0, 0.55, 1.1)],
+        *[tabung([(x, y, z), (x * 1.25, y * 1.25, z + 0.03)], [0.016, 0.003], 'krem', 5) for x, y, z in ((-0.3, 0.13, 1.28), (0.3, 0.13, 1.28), (-0.26, 0.2, 0.86), (0.26, 0.2, 0.86), (0.55, 0.06, 1.25), (-0.55, 0.06, 1.2))],
+        *[bola((math.cos(k * 1.257) * 0.09, math.sin(k * 1.257) * 0.09, 1.54), (0.075, 0.075, 0.045), 'merah_muda', detail=10) for k in range(5)], bola((0, 0, 1.57), 0.05, 'bunga', detail=10),
+        *muka(0.315, 1.14, 0.155, 'muka_iris', pipi=0.25),
+    ], (0, 0, 0.8))
+    sepasang('kaktus', 'kaktus_tua')
+
+
+def jami():
+    """Jamur bertopi merah."""
+    badan_kecil('krem', 'wol')
+    gabung('kepala', [
+        lebur([bola((0, 0, 1.04), (0.33, 0.31, 0.3), 'krem', detail=24)], 0.03, 2, 0.4),
+        lebur([bola((0, 0, 1.36), (0.55, 0.53, 0.33), 'merah', detail=28), bola((0, 0, 1.24), (0.53, 0.51, 0.13), 'merah', detail=24)], 0.035, 5, 0.45),
+        *[bola((0.55 * math.cos(b) * math.sin(a) * 0.97, 0.53 * math.cos(b) * math.cos(a) * 0.97, 1.36 + 0.33 * math.sin(b) * 0.97), (r, r, r * 0.55), 'wol', (-(math.pi / 2 - b), 0, -a), 12)
+          for a, b, r in ((0, 0.75, 0.12), (1.1, 0.35, 0.1), (-1.15, 0.5, 0.11), (2.2, 0.7, 0.12), (-2.3, 0.3, 0.1), (3.1, 0.35, 0.11), (0.5, 0.1, 0.06), (-0.5, 0.12, 0.07))],
+        *muka(0.3, 1.03, 0.15, 'muka_iris', besar=0.92, pipi=0.25),
+    ], (0, 0, 0.8))
+    sepasang('krem', 'wol')
+
+
+def suri():
+    """Bunga matahari."""
+    badan_kecil('kaktus', 'kaktus_tua', *[bola((s * 0.27, -0.12, 0.42), (0.18, 0.03, 0.09), 'kaktus_tua', (0, s * -0.5, s * 0.5), 12) for s in (-1, 1)])
+    gabung('kepala', [
+        *[bola((math.sin(a) * r, y, 1.14 + math.cos(a) * r), (0.115, 0.04, 0.2), w, (0, a, 0), 12)
+          for r, y, w, geser in ((0.4, -0.02, 'bunga', 0), (0.36, -0.1, 'emas', 0.24)) for a in (k * math.tau / 13 + geser for k in range(13))],
+        lebur([bola((0, 0, 1.14), (0.33, 0.2, 0.33), 'biji', detail=24)], 0.03, 2, 0.45),
+        bola((0, 0.06, 1.13), (0.285, 0.165, 0.285), 'emas_muda', detail=22),
+        *muka(0.215, 1.17, 0.14, 'muka_iris', besar=0.9, pipi=0.215, pipi_y=-0.045, serong=0.2),
+    ], (0, 0, 0.8))
+    sepasang('kaktus', 'kaktus_tua')
+
+
+def lapi():
+    """Laptop yang terbuka: layarnya jadi muka."""
+    badan_kecil('perak', 'perak_tua')
+    gabung('kepala', [
+        papan_bulat((0, 0, 1.18), (0.98, 0.1, 0.7), 'perak'), papan_bulat((0, 0.045, 1.18), (0.87, 0.04, 0.59), 'layar', 0.03),
+        papan_bulat((0, 0.27, 0.8), (0.98, 0.5, 0.07), 'perak', 0.03),
+        *[kotak((-0.33 + i * 0.132, 0.17 + j * 0.1, 0.842), (0.1, 0.07, 0.02), 'malam') for i in range(6) for j in range(2)], kotak((0, 0.42, 0.838), (0.28, 0.12, 0.015), 'perak_tua'),
+        # Lambang hati di punggung layar
+        bola((-0.05, -0.055, 1.21), (0.065, 0.02, 0.065), 'tim', detail=12), bola((0.05, -0.055, 1.21), (0.065, 0.02, 0.065), 'tim', detail=12), kotak((0, -0.055, 1.17), (0.105, 0.03, 0.105), 'tim', (0, math.pi / 4, 0)),
+        *muka(0.075, 1.22, 0.2, 'muka_iris_biru', pipi=0.33, **DATAR),
+    ], (0, 0, 0.8))
+    sepasang('perak', 'perak_tua')
+
+
+def hapi():
+    """HP yang berdiri tegak."""
+    badan_kecil('malam', 'perak_tua')
+    gabung('kepala', [
+        papan_bulat((0, 0, 1.24), (0.66, 0.14, 0.94), 'malam', 0.065), papan_bulat((0, 0.058, 1.25), (0.57, 0.05, 0.8), 'layar', 0.03),
+        kotak((0, 0.088, 1.6), (0.16, 0.01, 0.03), 'malam'), tabung([(0.33, 0, 1.3), (0.33, 0, 1.44)], 0.022, 'perak', 6),
+        papan_bulat((-0.17, -0.075, 1.52), (0.2, 0.04, 0.26), 'perak_tua', 0.03), *[bola((-0.17, -0.1, z), (0.055, 0.025, 0.055), 'layar', detail=12) for z in (1.46, 1.58)],
+        *muka(0.095, 1.28, 0.145, 'muka_iris_biru', besar=0.95, pipi=0.22, **DATAR),
+        *[kotak((x, 0.09, 0.93), (0.07, 0.01, 0.07), w) for x, w in ((-0.15, 'kaktus'), (0, 'bunga'), (0.15, 'merah'))],
+    ], (0, 0, 0.8))
+    sepasang('malam', 'perak_tua')
+
+
+def kopi():
+    """Cangkir kopi yang masih mengepul."""
+    badan_kecil('cangkir', 'kopi')
+    gabung('kepala', [
+        tabung([(0, 0, 0.78), (0, 0, 0.84), (0, 0, 1.4)], [0.26, 0.31, 0.36], 'cangkir', 26), tabung([(0, 0, 1.38), (0, 0, 1.44)], 0.385, 'cangkir', 26), tabung([(0, 0, 1.43), (0, 0, 1.452)], 0.33, 'kopi', 24),
+        tabung([(0.33, -0.02, 1.3), (0.5, -0.04, 1.32), (0.58, -0.05, 1.15), (0.5, -0.04, 0.97), (0.31, -0.02, 0.96)], 0.05, 'cangkir', 10),
+        *[tabung([(x, 0, 1.52), (x + 0.05, 0, 1.6), (x - 0.03, 0, 1.69), (x + 0.02, 0, 1.79)], [0.02, 0.035, 0.03, 0.004], 'wol', 8) for x in (-0.12, 0.08)],
+        *[tabung([(math.cos(a) * 0.318, math.sin(a) * 0.318, 0.9) for a in (math.pi * 1.05 + k * math.pi * 0.9 / 12 for k in range(13))], 0.03, 'tim', 6)],
+        *muka(0.335, 1.16, 0.155, 'muka_iris', pipi=0.255),
+    ], (0, 0, 0.8))
+    sepasang('cangkir', 'kopi')
+
+
+def prisma_yz(titik, warna):
+    o = prisma([(-y, z) for y, z in titik], -0.03, 0.03, warna)
+    o.data.transform(Matrix.Rotation(-math.pi / 2, 4, 'Z'))
+    return o
+
+
+def rumah(b):
+    """Rumah di haluan, rendah supaya jalan di depan tetap terlihat."""
+    b.append(kotak((0, 2.25, 0.85), (1.7, 1.15, 0.95), 'kayu_muda'))
+    b.append(prisma([(-1.08, 1.24), (0, 1.88), (1.08, 1.24), (1.02, 1.12), (0, 1.72), (-1.02, 1.12)], 1.5, 3.0, 'atap'))
+    b.append(prisma([(-0.85, 1.28), (0, 1.76), (0.85, 1.28)], 1.69, 2.81, 'kayu_muda'))
+    b.append(tabung([(0, 1.46, 1.87), (0, 3.04, 1.87)], 0.06, 'kayu_tua'))
+    b.append(kotak((0, 1.67, 0.78), (0.52, 0.04, 0.72), 'gelap'))
+    for s in (-1, 1):
+        b.append(kotak((s * 0.31, 1.65, 0.8), (0.07, 0.06, 0.82), 'kayu_tua'))
+        b.append(kotak((s * 0.86, 2.25, 0.95), (0.05, 0.42, 0.36), 'gelap'))
+    b.append(kotak((0, 1.65, 1.2), (0.72, 0.06, 0.08), 'kayu_tua'))
+
+
+def layar():
+    bahtera('layar')
+
+
+def rakit():
+    bahtera('rakit')
+
+
+def bahtera(jenis='bahtera'):
     N, Y0, Y1 = 22, -3.7, 4.1
 
     def bentuk(t):
@@ -344,6 +474,8 @@ def bahtera():
         return o
 
     papan = [(0, 0.13, 'kayu_muda'), (0.13, 0.3, 'tim'), (0.3, 0.46, 'kayu'), (0.46, 0.62, 'kayu_muda'), (0.62, 0.8, 'kayu'), (0.8, 1, 'kayu_tua')]
+    if jenis == 'layar':
+        papan = [(0, 0.13, 'kayu_tua'), (0.13, 0.46, 'cat'), (0.46, 0.62, 'tim'), (0.62, 1, 'laut')]
     b = [kulit(u0, u1, w, 0.03 if w == 'tim' else 0) for u0, u1, w in papan]
     # Sambungan papan, supaya lambungnya tidak polos.
     for u in (0.13, 0.3, 0.46, 0.62, 0.8):
@@ -359,6 +491,21 @@ def bahtera():
     b.append(tabung([(-lebar, Y0, atas + 0.03), (0, Y0 - 0.06, atas + 0.16), (lebar, Y0, atas + 0.03)], 0.1, 'kayu_tua', 8))
     for z in (0.12, 0.5, 0.88):
         b.append(kotak((0, Y0 - 0.06, z), (lebar * (1.5 if z < 0.4 else 1.85), 0.03, 0.04), 'kayu_tua'))
+    if jenis == 'rakit':
+        for o in b:
+            bpy.data.objects.remove(o)
+        b = []
+        for i in range(7):
+            x = -1.5 + i * 0.5
+            y = 0.18 * ((i * 3) % 4)
+            b.append(tabung([(x, -3.75 + y * 0.5, 0.05), (x, 3.7 - abs(x) * 0.45 + y, 0.05)], 0.27, 'kayu' if i % 2 else 'kayu_muda', 12))
+            b.append(tabung([(x, -3.8 + y * 0.5, 0.05), (x, -3.74 + y * 0.5, 0.05)], 0.2, 'krem', 12))
+        for y in (-2.9, -0.2, 2.5):
+            b.append(tabung([(-1.85, y, 0.36), (1.85, y, 0.36)], 0.1, 'kayu_tua', 8))
+            for i in range(7):
+                b.append(tabung([(-1.5 + i * 0.5, y - 0.13, 0.34), (-1.5 + i * 0.5, y + 0.13, 0.34)], 0.07, 'krem', 6))
+        for s in (-1, 1):
+            b.append(tabung([(s * 1.6, -2.9, 0.4), (s * 1.6, -2.9, 1.0), (s * 1.6, 2.2, 1.0), (s * 1.6, 2.2, 0.4)], 0.055, 'tim', 7))
     # Lambang matahari
     b.append(bola((0, Y0 - 0.08, 0.72), (0.34, 0.06, 0.34), 'tim', detail=20))
     b.append(bola((0, Y0 - 0.12, 0.72), (0.18, 0.06, 0.18), 'logam', detail=16))
@@ -366,7 +513,7 @@ def bahtera():
         a = k * math.tau / 8
         b.append(tabung([(math.cos(a) * 0.23, Y0 - 0.13, 0.72 + math.sin(a) * 0.23), (math.cos(a) * 0.32, Y0 - 0.12, 0.72 + math.sin(a) * 0.32)], [0.035, 0.012], 'logam', 5))
     # Geladak dan panggung nakhoda
-    for i in range(9):
+    for i in range(9 if jenis != 'rakit' else 0):
         t0, t1 = 0.02 + i * 0.1, 0.02 + (i + 1) * 0.1 - 0.008
         (y0, l0, *_), (y1, l1, *_) = bentuk(t0), bentuk(t1)
         bm = bmesh.new()
@@ -377,22 +524,30 @@ def bahtera():
     b.append(kotak((0, -3.0, 0.9), (2.45, 1.32, 0.09), 'kayu_muda'))
     for y in (-1.75, -0.75, 0.25, 1.25):
         b.append(kotak((0, y, 0.62), (2.7, 0.34, 0.09), 'kayu_tua'))
-    # Rumah di haluan, rendah supaya jalan di depan tetap terlihat
-    b.append(kotak((0, 2.25, 0.85), (1.7, 1.15, 0.95), 'kayu_muda'))
-    b.append(prisma([(-1.08, 1.24), (0, 1.88), (1.08, 1.24), (1.02, 1.12), (0, 1.72), (-1.02, 1.12)], 1.5, 3.0, 'atap'))
-    b.append(prisma([(-0.85, 1.28), (0, 1.76), (0.85, 1.28)], 1.69, 2.81, 'kayu_muda'))
-    b.append(tabung([(0, 1.46, 1.87), (0, 3.04, 1.87)], 0.06, 'kayu_tua'))
-    b.append(kotak((0, 1.67, 0.78), (0.52, 0.04, 0.72), 'gelap'))
-    for s in (-1, 1):
-        b.append(kotak((s * 0.31, 1.65, 0.8), (0.07, 0.06, 0.82), 'kayu_tua'))
-        b.append(kotak((s * 0.86, 2.25, 0.95), (0.05, 0.42, 0.36), 'gelap'))
-    b.append(kotak((0, 1.65, 1.2), (0.72, 0.06, 0.08), 'kayu_tua'))
+    if jenis == 'bahtera':
+        rumah(b)
+    elif jenis == 'layar':
+        # Layar searah haluan, jadi dari kamera belakang jalan di depan tetap terlihat.
+        b.append(tabung([(0, 1.9, 0.4), (0, 1.9, 5.3)], [0.1, 0.06], 'kayu_tua', 8))
+        b.append(tabung([(0, 1.95, 1.75), (0, -0.5, 1.95)], 0.05, 'kayu_tua', 7))
+        b.append(prisma_yz([(1.78, 5.0), (1.78, 2.0), (-0.35, 2.12), (0.35, 3.2)], 'tim'))
+        b.append(prisma_yz([(2.02, 4.7), (2.02, 1.9), (3.9, 1.85)], 'cat'))
+    else:
+        b.append(tabung([(-0.55, 2.4, 0.4), (-0.55, 2.4, 0.75), (-0.55, 2.4, 1.15)], [0.33, 0.42, 0.33], 'kayu', 14))
+        for z in (0.55, 0.98):
+            b.append(tabung([(-0.55, 2.4, z), (-0.55, 2.4, z + 0.07)], 0.41, 'logam', 14))
+        b.append(papan_bulat((0.55, 2.35, 0.72), (0.8, 0.75, 0.68), 'kayu_muda', 0.05))
+        b.append(kotak((0.55, 2.35, 0.72), (0.16, 0.79, 0.72), 'tim'))
     # Haluan
-    b.append(tabung([(0, 3.7, 0.4), (0, 4.12, 1.2), (0, 4.2, 2.1), (0, 4.0, 2.45)], [0.12, 0.14, 0.11, 0.06], 'kayu_tua', 8))
-    b.append(bola((0, 3.98, 2.5), 0.13, 'logam', detail=14))
+    if jenis != 'rakit':
+        b.append(tabung([(0, 3.7, 0.4), (0, 4.12, 1.2), (0, 4.2, 2.1), (0, 4.0, 2.45)], [0.12, 0.14, 0.11, 0.06], 'kayu_tua', 8))
+        b.append(bola((0, 3.98, 2.5), 0.13, 'logam', detail=14))
     # Tiang
-    b.append(tabung([(0, 3.15, 0.4), (0, 3.15, 3.9)], [0.075, 0.05], 'kayu_tua', 8))
-    b.append(bola((0, 3.15, 3.95), 0.1, 'logam', detail=12))
+    if jenis == 'layar':
+        b.append(bola((0, 1.9, 5.55), 0.1, 'logam', detail=12))
+    else:
+        b.append(tabung([(0, 3.15, 0.4), (0, 3.15, 3.9)], [0.075, 0.05], 'kayu_tua', 8))
+        b.append(bola((0, 3.15, 3.95), 0.1, 'logam', detail=12))
     gabung('lambung', b)
 
     bm = bmesh.new()
@@ -401,7 +556,7 @@ def bahtera():
         for j in (0, 1):
             bm.faces.new((a[j], c[j], c[j + 1], a[j + 1]))
     bendera = terapkan(benda(bm, 'tim'), ('SOLIDIFY', {'thickness': 0.03}))
-    gabung('bendera', [bendera]).location = (0, 3.15, 3.42)
+    gabung('bendera', [bendera]).location = (0, 1.9, 5.05) if jenis == 'layar' else (0, 3.15, 3.42)
 
     gabung('kemudi', [
         tabung([(0, 0.75, 0.62), (0, -1.5, -0.9)], [0.045, 0.055], 'kayu_tua', 8),
@@ -414,7 +569,7 @@ def bahtera():
     ])
 
 
-for nama, buat in (('dombi', dombi), ('leo', leo), ('pati', pati), ('iko', iko), ('uta', uta), ('kedo', kedo), ('bahtera', bahtera)):
+for nama, buat in (('dombi', dombi), ('leo', leo), ('pati', pati), ('iko', iko), ('uta', uta), ('kedo', kedo), ('tusi', tusi), ('jami', jami), ('suri', suri), ('lapi', lapi), ('hapi', hapi), ('kopi', kopi), ('bahtera', bahtera), ('layar', layar), ('rakit', rakit)):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     buat()
     segitiga = sum(len(p.vertices) - 2 for o in bpy.data.objects for p in o.data.polygons)

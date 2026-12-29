@@ -62,7 +62,7 @@ Prioritas: W = wajib (MVP), P = penting (tahap 2), T = tambahan.
 | F-14 | Kembali ke menu game tanpa scan ulang | W | UC03 |
 | F-15 | Layar bisa membisukan suara dan layar penuh | P | UC11 |
 | F-16 | Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | P | UC06 |
-| F-17 | Game arena: Balap Bahtera 3D (2–4 tim, nakhoda menyetir dan memakai item, pendayung mengetuk, rintangan, layar terbagi per tim) dan game joystick | T | UC06 |
+| F-17 | Game arena: Balap Bahtera 3D (2–4 tim, 3 putaran, nakhoda memilih kapal, menyetir, dan memakai item, pendayung mengetuk, rintangan, layar terbagi per tim) dan game joystick | T | UC06 |
 
 ## 5. Spesifikasi use case
 ### UC01 Buat Room

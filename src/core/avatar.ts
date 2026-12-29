@@ -6,6 +6,12 @@ export const AVATAR = [
   { id: 'leo', nama: 'Leo' },
   { id: 'uta', nama: 'Uta' },
   { id: 'kedo', nama: 'Kedo' },
+  { id: 'tusi', nama: 'Tusi' },
+  { id: 'jami', nama: 'Jami' },
+  { id: 'suri', nama: 'Suri' },
+  { id: 'lapi', nama: 'Lapi' },
+  { id: 'hapi', nama: 'Hapi' },
+  { id: 'kopi', nama: 'Kopi' },
 ] as const;
 
 export type AvatarId = (typeof AVATAR)[number]['id'];

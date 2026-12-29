@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Euler, IcosahedronGeometry, ExtrudeGeometry, Matrix4, Quaternion, Shape, Vector3,
+  BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Euler, IcosahedronGeometry, ExtrudeGeometry, Matrix4, Quaternion, Shape, SphereGeometry, TorusGeometry, Vector3,
 } from 'three';
 import { beriWarna, buatBentuk, type Bentuk } from './toon';
 
@@ -147,4 +147,23 @@ export function gulungan(): Bentuk {
     return kotak(0.07 + (i % 4) * 0.03, 0.09, 0.09, i % 3 ? '#8fe0e0' : '#ffffff', [-0.95 + i * 0.09, y, y < 0.75 ? 2.6 - (y + 0.4) * 1.13 : 1.3 - (y - 0.75) * 0.8]);
   });
   return buatBentuk([taruh(badan, '#2fa7bd', NOL), ...buih], punggung);
+}
+
+/** Ikan besar yang menarik kapal; kepalanya di -z. */
+export function ikanBesar(): Bentuk {
+  const badan = ubah(new SphereGeometry(1, 20, 14), (v) => { v.set(v.x * 1.35 * (v.z > 0 ? 1 - v.z * 0.55 : 1), v.y * 1.05, v.z * 2.6); });
+  return buatBentuk([
+    taruh(badan, '#3f7fb8', NOL), taruh(new SphereGeometry(1, 18, 10), '#dff1f5', [0, -0.28, -0.25], NOL, [1.22, 0.86, 2.3]),
+    ...[-1, 1].map((s) => taruh(new SphereGeometry(1, 10, 6), '#2f6799', [s * 0.75, 0.45, 3], [0, s * 0.7, 0], [0.85, 0.12, 0.45])),
+    ...[-1, 1].map((s) => taruh(new SphereGeometry(1, 10, 6), '#2f6799', [s * 1.55, -0.2, -0.3], [0, s * 0.5, s * -0.5], [0.8, 0.1, 0.4])),
+    ...[-1, 1].map((s) => taruh(new SphereGeometry(0.17, 10, 8), '#1d1a22', [s * 1.05, 0.3, -1.45])),
+  ], [-1, 1].map((s) => taruh(new SphereGeometry(0.06, 8, 6), '#ffffff', [s * 1.16, 0.39, -1.53])));
+}
+
+/** Jala bulat dengan pelampung di pinggirnya. */
+export function jala(): Bentuk {
+  const tali = (panjang: number, letak: readonly [number, number, number], putar: number) => taruh(new CylinderGeometry(0.05, 0.05, panjang, 5), '#f3e3b6', letak, [0, putar, Math.PI / 2]);
+  const garis = [-1.4, -0.7, 0, 0.7, 1.4].flatMap((d) => { const p = 2 * Math.sqrt(2.2 ** 2 - d * d); return [tali(p, [0, 0.16, d], 0), tali(p, [d, 0.16, 0], Math.PI / 2)]; });
+  const apung = Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * Math.PI * 2; return taruh(new SphereGeometry(0.27, 10, 8), i % 2 ? '#e2553f' : '#fff6e2', [Math.cos(a) * 2.2, 0.16, Math.sin(a) * 2.2]); });
+  return buatBentuk([taruh(new TorusGeometry(2.2, 0.08, 6, 26), '#d9b877', [0, 0.16, 0], [Math.PI / 2, 0, 0]), ...garis, ...apung]);
 }

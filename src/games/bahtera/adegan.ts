@@ -7,8 +7,9 @@ import type { Kualitas } from '../../grafis/kualitas';
 import { bahanGaris, buang } from '../../grafis/toon';
 import { GudangModel, tanpaBayangan, type Tokoh } from './awak';
 import { buatDunia, MATAHARI, WARNA_KABUT, type Dunia } from './dunia';
-import { BendaLepas, GarisAngin, Konfeti, kubah, pitaArus } from './efek';
-import { LAMA_GOYAH, type Arena, type Bahtera, type Peristiwa } from './simulasi';
+import { BendaLepas, GarisAngin, Konfeti, kubah, pitaArus, pusaran } from './efek';
+import type { Kapal as JenisKapal } from './kapal';
+import { LAMA_GOYAH, SKALA, type Arena, type Bahtera, type Peristiwa } from './simulasi';
 import { WARNA_TIM } from './warna';
 
 /** Adegan 3D Balap Bahtera. Hanya membaca hasil simulasi, tidak pernah mengubahnya. */
@@ -71,7 +72,7 @@ class Jejak {
 
   perbarui(b: Bahtera) {
     const [sx, sz] = [Math.sin(b.arah), -Math.cos(b.arah)];
-    const kini = { x: b.x + sx * 1.5, z: b.z + sz * 1.5, nx: -sz, nz: sx, kuat: Math.min(1, Math.hypot(b.vx, b.vz) / 9) };
+    const kini = { x: b.x + sx, z: b.z + sz, nx: -sz, nz: sx, kuat: Math.min(1, Math.hypot(b.vx, b.vz) / 9) };
     const lama = this.titik[1];
     if (!lama || Math.hypot(lama.x - kini.x, lama.z - kini.z) > 0.8) this.titik.unshift(kini);
     this.titik[0] = kini;
@@ -79,7 +80,7 @@ class Jejak {
     for (let i = 0; i < JEJAK; i++) {
       const p = this.titik[Math.min(i, this.titik.length - 1)]!;
       const u = i / (JEJAK - 1);
-      const lebar = 1.75 + u * 5.5;
+      const lebar = 1.3 + u * 4.4;
       for (const [k, s] of [[0, -1], [1, 1]] as const) {
         this.posisi.setXYZ(i * 2 + k, p.x + p.nx * lebar * s, 0.05, p.z + p.nz * lebar * s);
         this.uv.setXYZ(i * 2 + k, s, u, p.kuat);
@@ -122,6 +123,7 @@ class Cipratan {
 }
 
 interface Kapal {
+  jenis: JenisKapal | null;
   akar: Object3D;
   goyang: Object3D;
   bendera: Object3D;
@@ -160,7 +162,7 @@ class Adegan {
   private pengamat: ResizeObserver;
   private waktu = 0;
   private tandaAwak = '';
-  private lepas = new BendaLepas();
+  private lepas: BendaLepas;
   private konfeti: Konfeti;
   private sejakMenang = 0;
   /** Hanya layar pemenang yang tampil, memenuhi layar. */
@@ -189,24 +191,40 @@ class Adegan {
     Object.assign(shadow.camera, { left: -44, right: 44, top: 44, bottom: -44, near: 1, far: 170 });
 
     this.cipratan = new Cipratan(this.tinggi ? 260 : 70);
+    this.lepas = new BendaLepas(jumlah);
     this.konfeti = new Konfeti(this.tinggi ? 170 : 60);
-    this.adegan.add(this.cipratan.mesh, this.konfeti.mesh, this.lepas.akar, pitaArus(this.dunia.waktu));
-    this.kapal = Array.from({ length: jumlah }, (_, t) => this.buatKapal(t));
+    this.adegan.add(this.cipratan.mesh, this.konfeti.mesh, this.lepas.akar, pitaArus(this.dunia.waktu), pusaran(this.dunia.waktu));
+    this.kapal = Array.from({ length: jumlah }, () => this.buatKapal());
     this.pengamat = new ResizeObserver(this.ukur);
     this.pengamat.observe(wadah);
     this.ukur();
   }
 
-  private buatKapal(t: number): Kapal {
+  private buatKapal(): Kapal {
     const [akar, goyang] = [new Object3D(), new Object3D()];
-    const warna = WARNA_TIM[t]!.kain;
-    const [lambung, bendera, kemudi] = ['lambung', 'bendera', 'kemudi'].map((b) => this.gudang.ambil('bahtera', b, warna)) as [Object3D, Object3D, Object3D];
-    goyang.add(lambung, bendera, kemudi);
+    akar.scale.setScalar(SKALA);
     const [pelindung, angin] = [kubah(), new GarisAngin()];
     akar.add(goyang, pelindung, angin.mesh);
     const jejak = new Jejak(this.dunia.waktu);
     this.adegan.add(akar, jejak.mesh);
-    return { akar, goyang, bendera, kemudi, nakhoda: null, kursi: [], jejak, kamera: new PerspectiveCamera(60, 1, 0.3, 1500), arahKamera: 0, dorong: 0, guncang: 0, garis: [], awak: [], pelindung, angin };
+    return { jenis: null, akar, goyang, bendera: new Object3D(), kemudi: new Object3D(), nakhoda: null, kursi: [], jejak, kamera: new PerspectiveCamera(60, 1, 0.3, 1500), arahKamera: 0, dorong: 0, guncang: 0, garis: [], awak: [], pelindung, angin };
+  }
+
+  /** Kapal bisa berganti selama nakhoda masih memilih. */
+  private aturKapal(k: Kapal, t: number, jenis: JenisKapal) {
+    if (k.jenis === jenis) return;
+    k.jenis = jenis;
+    k.goyang.remove(...k.goyang.children.filter((o) => o.userData.kapal));
+    const [lambung, bendera, kemudi] = ['lambung', 'bendera', 'kemudi'].map((b) => this.gudang.ambil(jenis, b, WARNA_TIM[t]!.kain)) as [Object3D, Object3D, Object3D];
+    for (const o of [lambung, bendera, kemudi]) o.userData.kapal = true;
+    k.goyang.add(lambung, bendera, kemudi);
+    Object.assign(k, { bendera, kemudi });
+    this.kumpulkanGaris(k);
+  }
+
+  private kumpulkanGaris(k: Kapal) {
+    k.garis = [];
+    k.goyang.traverse((o) => { if (o instanceof Mesh && o.material === bahanGaris) k.garis.push(o); });
   }
 
   aturAwak(awak: readonly AwakBahtera[]) {
@@ -237,14 +255,13 @@ class Adegan {
         return { id, tokoh, dayung, sisi, fase: i * 0.12 };
       });
       k.awak = [...(k.nakhoda ? [k.nakhoda.akar] : []), ...k.kursi.flatMap((x) => [x.tokoh.akar, x.dayung])];
-      k.garis = [];
-      k.goyang.traverse((o) => { if (o instanceof Mesh && o.material === bahanGaris) k.garis.push(o); });
+      this.kumpulkanGaris(k);
     });
   }
 
   peristiwa(daftar: readonly Peristiwa[]) {
     for (const p of daftar) {
-      if (p.jenis === 'terhempas') this.kapal[p.tim]!.guncang = 1;
+      if (p.jenis === 'terhempas' || p.jenis === 'terjala') this.kapal[p.tim]!.guncang = 1;
       if ('keras' in p && p.keras >= 1.2) this.kapal[p.tim]!.guncang = Math.min(1, p.keras / 7);
     }
   }
@@ -263,6 +280,7 @@ class Adegan {
   }
 
   private gerakkan(k: Kapal, b: Bahtera, bingkai: Bingkai, t: number, dt: number) {
+    this.aturKapal(k, t, b.kapal);
     const w = this.waktu + t * 1.7;
     const laju = Math.hypot(b.vx, b.vz);
     const [mx, mz] = [Math.sin(b.arah), -Math.cos(b.arah)];
@@ -300,8 +318,9 @@ class Adegan {
       for (const [tangan, s] of [[bagian.tanganKi, -1], [bagian.tanganKa, 1]] as const) tangan.rotation.set(menang ? 2.7 : 0.95 - ayun * 0.5 * luas, 0, menang ? s * 0.4 : 0);
       // Dayung masuk air: ciprat.
       if (angkat < -0.6 && Math.random() < tenaga * dt * 26) {
-        const samping = -p.sisi * 3.4;
-        this.cipratan.sembur(b.x - mz * samping - mx * p.tokoh.akar.position.z, 0.1, b.z + mx * samping - mz * p.tokoh.akar.position.z, -mx * 2 + rentang(1), 2.2 + Math.random() * 1.6, -mz * 2 + rentang(1), 0.08 + Math.random() * 0.1);
+        const samping = -p.sisi * 3.4 * SKALA;
+        const maju = -p.tokoh.akar.position.z * SKALA;
+        this.cipratan.sembur(b.x - mz * samping + mx * maju, 0.1, b.z + mx * samping + mz * maju, -mx * 2 + rentang(1), 2.2 + Math.random() * 1.6, -mz * 2 + rentang(1), 0.08 + Math.random() * 0.1);
       }
     }
     k.jejak.perbarui(b);
@@ -309,7 +328,7 @@ class Adegan {
     const banyak = Math.max(0, laju - 6) * dt * 7 + k.guncang * dt * 60;
     for (let i = 0; i < banyak || (i === 0 && Math.random() < banyak); i++) {
       const s = Math.random() < 0.5 ? -1 : 1;
-      const [depan, samping] = [2.4 + Math.random(), s * 1.25];
+      const [depan, samping] = [(2.4 + Math.random()) * SKALA, s * 1.25 * SKALA];
       this.cipratan.sembur(b.x + mx * depan - mz * samping, 0.15, b.z + mz * depan + mx * samping, b.vx * 0.55 - mz * s * 2.4 + rentang(1), 1.6 + Math.random() * 2, b.vz * 0.55 + mx * s * 2.4 + rentang(1), 0.07 + Math.random() * 0.13);
       if (i > 12) break;
     }
@@ -328,13 +347,13 @@ class Adegan {
     const putar = akhir ? Math.PI * 0.82 + (this.diam ? 0 : Math.sin(this.waktu * 0.35) * 0.35) : buka * Math.PI * 0.86;
     const a = k.arahKamera + putar;
     const dekat = Math.max(buka, akhir ? 1 : 0);
-    const jauh = MathUtils.lerp(9.6 + k.dorong * 0.7, 8.8, dekat);
-    const tinggi = MathUtils.lerp(5.3, 3.3, dekat);
+    const jauh = MathUtils.lerp(8.2 + k.dorong * 0.7, 6.8, dekat);
+    const tinggi = MathUtils.lerp(4.7, 2.6, dekat);
     const [mx, mz] = [Math.sin(a), -Math.cos(a)];
     const goncang = this.diam ? 0 : k.guncang * 0.16;
     k.kamera.position.set(b.x - mx * jauh + rentang(goncang), tinggi + rentang(goncang), b.z - mz * jauh);
     const lihat = MathUtils.lerp(7.5, 0, dekat);
-    k.kamera.lookAt(b.x + mx * lihat, MathUtils.lerp(1.1, menang === null ? 1.5 : 0.1, dekat), b.z + mz * lihat);
+    k.kamera.lookAt(b.x + mx * lihat, MathUtils.lerp(0.9, menang === null ? 1.1 : 0.1, dekat), b.z + mz * lihat);
     if (!this.diam) k.kamera.rotateZ(-b.setir * 0.035 * (1 - dekat));
     k.kamera.fov = 58 + (this.diam ? 0 : k.dorong * 9 * (1 - dekat));
   }

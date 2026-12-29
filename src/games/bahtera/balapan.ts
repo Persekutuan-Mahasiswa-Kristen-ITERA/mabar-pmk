@@ -10,7 +10,7 @@ import { bukaArena, langkah, TENAGA_SENDIRI, urutkan, type Arena, type Kemudi, t
 
 type Masukan = Pick<PropsHost<StateBahtera>, 'state' | 'pemain' | 'gerak' | 'lapor' | 'jeda'>;
 export interface Kabar {
-  bahtera: { x: number; z: number; s: number; posisi: number; tenaga: number; finis: number | null; item: Item | null }[];
+  bahtera: { x: number; z: number; s: number; posisi: number; tenaga: number; finis: number | null; item: Item | null; kabut: boolean }[];
   /** Gambar terus tersendat, sebaiknya pindah ke kualitas rendah. */
   tersendat: boolean;
 }
@@ -26,7 +26,8 @@ function bunyi(p: Peristiwa) {
   if ('keras' in p) { if (p.keras > 2.5) bunyikan('bentur'); }
   else if (p.jenis === 'pakai') bunyikan(p.item);
   else if (p.jenis === 'peti') bunyikan('ambil');
-  else bunyikan(p.jenis);
+  // Kabutnya sudah berbunyi saat dipakai.
+  else if (p.jenis !== 'terkabut') bunyikan(p.jenis);
 }
 
 const muatAdegan = () => import('./adegan');
@@ -35,6 +36,7 @@ export const siapkanBahtera = () => void muatAdegan().catch(() => {});
 export class Balapan {
   private arena: Arena = bukaArena([]);
   private ronde = '';
+  private kapal = '';
   private bingkai = 0;
   private terakhir = performance.now();
   private kabarPada = 0;
@@ -84,7 +86,9 @@ export class Balapan {
       const arah = gerak(state.nakhoda[t]!);
       const tekan = arah !== null && arah.y < -0.5;
       // Selama tertahan, item yang baru didapat langsung terpakai: orang menekan-nekan sambil mendekati peti.
-      return { setir: arah && (tekan ? arah.x / -arah.y : arah.x), tenaga, pakai: tekan };
+      const x = arah && (tekan ? arah.x / -arah.y : arah.x);
+      // Geseran kecil berarti belokan yang jauh lebih kecil, jadi menyetir lurus tidak perlu presisi.
+      return { setir: x && Math.sign(x) * Math.abs(x) ** 1.5, tenaga, pakai: tekan };
     });
   }
 
@@ -96,12 +100,15 @@ export class Balapan {
     const m = this.masukan();
     const { state } = m;
     const ronde = `${state.sesi}:${state.indeks}`;
-    if (ronde !== this.ronde) {
+    // Selama memilih kapal, state di logika yang menentukan.
+    const kapal = state.laporan.map((b) => b.kapal).join();
+    if (ronde !== this.ronde || kapal !== this.kapal) {
       this.ronde = ronde;
+      this.kapal = kapal;
       this.arena = bukaArena(state.laporan.map((b) => ({ ...b })));
     }
     const waktu = (Date.now() - state.mulaiPada) / 1000;
-    const jalan = state.tahap === 'hasil' || (state.langkah !== 'siap' && !m.jeda);
+    const jalan = state.tahap === 'hasil' || (state.langkah !== 'pilih' && state.langkah !== 'siap' && !m.jeda);
     if (jalan) {
       const kemudi = this.kemudi(m);
       const belum = this.arena.bahtera.filter((b) => b.finis === null).length;
@@ -129,7 +136,7 @@ export class Balapan {
       const urutan = urutkan(this.arena.bahtera);
       this.kabari({
         tersendat: this.kurang > LAMA_KURANG,
-        bahtera: this.arena.bahtera.map((b, t) => ({ x: b.x, z: b.z, s: b.s, posisi: urutan.indexOf(t) + 1, tenaga: b.tenaga, finis: b.finis, item: b.item })),
+        bahtera: this.arena.bahtera.map((b, t) => ({ x: b.x, z: b.z, s: b.s, posisi: urutan.indexOf(t) + 1, tenaga: b.tenaga, finis: b.finis, item: b.item, kabut: b.kabut > 0 })),
       });
     }
   };
@@ -141,7 +148,7 @@ export class Balapan {
       pendayung: anggota.filter((id) => id !== state.nakhoda[t]).flatMap(orang),
     })));
     const menang = state.tahap === 'hasil' ? state.hasil.findIndex((h) => h.urutan === 1) : null;
-    this.adegan!.gambar({ arena: this.arena, waktu, menujuMulai: state.langkah === 'siap' ? (state.mulaiPada - Date.now()) / 1000 : -1, ketuk: this.ketuk, menang }, dt);
+    this.adegan!.gambar({ arena: this.arena, waktu, menujuMulai: state.langkah === 'pilih' ? 99 : state.langkah === 'siap' ? (state.mulaiPada - Date.now()) / 1000 : -1, ketuk: this.ketuk, menang }, dt);
     this.catatan.gambar++;
   }
 

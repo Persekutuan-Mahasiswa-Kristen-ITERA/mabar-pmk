@@ -1,11 +1,11 @@
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, Color, DoubleSide, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry, ShaderMaterial,
+  BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, Color, CylinderGeometry, DoubleSide, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry, ShaderMaterial,
   SphereGeometry, type IUniform,
 } from 'three';
-import { batangKayu, gulungan, peti } from '../../grafis/benda';
+import { batangKayu, gulungan, ikanBesar, jala, peti } from '../../grafis/benda';
 import { pasang } from '../../grafis/toon';
-import { ARUS, BATANG, di, letak, letakBatang, PETI } from './lintasan';
-import type { Arena } from './simulasi';
+import { ARUS, BATANG, di, letak, letakBatang, PETI, PUSARAN } from './lintasan';
+import { SKALA, type Arena } from './simulasi';
 
 /** Benda dan efek yang bergerak selama balapan. */
 
@@ -53,19 +53,54 @@ export function pitaArus(uWaktu: IUniform<number>) {
   return akar;
 }
 
-/** Peti, batang hanyut, dan ombak kiriman. */
+/** Pusaran air: lengan spiral yang berputar ke tengah. */
+export function pusaran(uWaktu: IUniform<number>) {
+  const m = new ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { uWaktu },
+    vertexShader: 'varying vec2 vP; void main() { vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: /* glsl */`
+      varying vec2 vP; uniform float uWaktu;
+      void main() {
+        float r = length(vP); if (r > 1.0) discard;
+        float lengan = fract(atan(vP.y, vP.x) / 6.2831853 * 3.0 + log(r + 0.08) * 1.5 + uWaktu * 0.9);
+        vec3 w = mix(vec3(0.03, 0.22, 0.36), vec3(0.09, 0.50, 0.60), smoothstep(0.1, 0.8, r));
+        if (lengan < 0.2 + r * 0.12) w = vec3(0.93, 1.0, 0.98);
+        if (r < 0.13) w = vec3(0.02, 0.12, 0.22);
+        gl_FragColor = vec4(w, r > 0.9 ? 0.6 : 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const akar = new Object3D();
+  for (const p of PUSARAN) {
+    const mesh = new Mesh(new CircleGeometry(1, 40).rotateX(-Math.PI / 2), m);
+    mesh.position.set(p.x, 0.06, p.z);
+    mesh.scale.setScalar(p.r + 0.6);
+    mesh.renderOrder = 4;
+    akar.add(mesh);
+  }
+  return akar;
+}
+
+/** Peti, batang hanyut, jala, tali kail, ikan besar, dan ombak kiriman. */
 export class BendaLepas {
   readonly akar = new Object3D();
   private peti: Object3D[];
   private batang: Object3D[];
   private ombak: Object3D[] = [];
   private bentukOmbak = gulungan();
+  private jala: Object3D[];
+  private ikan: Object3D[];
+  private tali: Mesh[];
 
-  constructor() {
-    const [bentukPeti, bentukBatang] = [peti(), batangKayu()];
+  constructor(jumlah: number) {
+    const [bentukPeti, bentukBatang, bentukJala, bentukIkan] = [peti(), batangKayu(), jala(), ikanBesar()];
+    this.jala = Array.from({ length: 10 }, () => pasang(bentukJala, false));
+    this.ikan = Array.from({ length: jumlah }, () => pasang(bentukIkan));
+    const [silinder, coklat] = [new CylinderGeometry(0.07, 0.07, 1, 6).rotateX(Math.PI / 2), new MeshBasicMaterial({ color: '#4a2a14' })];
+    this.tali = Array.from({ length: jumlah }, () => new Mesh(silinder, coklat));
     this.peti = PETI.map((p) => { const o = pasang(bentukPeti); o.position.set(p.x, 0, p.z); return o; });
     this.batang = BATANG.map(() => pasang(bentukBatang));
-    this.akar.add(...this.peti, ...this.batang);
+    this.akar.add(...this.peti, ...this.batang, ...this.jala, ...this.ikan, ...this.tali);
   }
 
   perbarui(arena: Arena, waktu: number, balapan: number) {
@@ -82,6 +117,30 @@ export class BendaLepas {
       const l = letakBatang(b, balapan);
       o.position.set(l.x, Math.sin(waktu * 1.8 + i) * 0.1, l.z);
       o.rotation.set(Math.sin(waktu * 0.9 + i) * 0.35, hadap(b.s) + Math.sin(waktu * 0.5 + i) * 0.3, 0);
+    });
+    this.jala.forEach((o, i) => {
+      const j = arena.jala[i];
+      o.visible = j !== undefined;
+      if (j) o.position.set(j.x, 0.05 + Math.sin(waktu * 2 + i) * 0.06, j.z);
+    });
+    arena.bahtera.forEach((b, t) => {
+      const [ikan, tali] = [this.ikan[t]!, this.tali[t]!];
+      const [mx, mz] = [Math.sin(b.arah), -Math.cos(b.arah)];
+      ikan.visible = b.ikan > 0;
+      if (ikan.visible) {
+        const lompat = Math.sin(waktu * 7);
+        ikan.position.set(b.x + mx * 7.5, 0.55 + lompat * 0.6, b.z + mz * 7.5);
+        ikan.rotation.set(Math.cos(waktu * 7) * 0.25, -b.arah, 0, 'YXZ');
+        ikan.scale.setScalar(1.25 * Math.min(1, b.ikan * 2));
+      }
+      // Tali dari haluan ke yang dikait, atau ke ikan yang menarik.
+      const sasaran = b.ikan > 0 ? ikan.position : b.kail > 0 ? arena.bahtera[b.kailKe] : undefined;
+      tali.visible = sasaran !== undefined;
+      if (!sasaran) return;
+      const [ax, az] = [b.x + mx * 3 * SKALA, b.z + mz * 3 * SKALA];
+      tali.position.set((ax + sasaran.x) / 2, 1, (az + sasaran.z) / 2);
+      tali.scale.set(1, 1, Math.hypot(sasaran.x - ax, sasaran.z - az));
+      tali.rotation.y = Math.atan2(sasaran.x - ax, sasaran.z - az);
     });
     while (this.ombak.length < arena.ombak.length) {
       const o = pasang(this.bentukOmbak);

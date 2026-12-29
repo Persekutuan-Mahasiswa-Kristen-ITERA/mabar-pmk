@@ -13,6 +13,9 @@ const KREM = '#F8EFDC';
 const HIJAU = '#2E7D4F';
 const MERAH = '#B3412F';
 const PIPI = '#E79A7F';
+const DAUN = '#63B870';
+const DAUN_TUA = '#3E8E57';
+const BATA = '#D07A4A';
 
 const garis = `stroke="${TINTA}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
 const bentuk = (d, isi) => `<path d="${d}" fill="${isi}" ${garis}/>`;
@@ -120,6 +123,45 @@ const KARAKTER = {
       noda(54, 81, 2.6, TINTA), noda(74, 81, 2.6, TINTA)),
     wajah(rasa, { mata: [50, 78], y: 58, mx: 64, my: 88, pipi: false }),
   ],
+  tusi: (rasa) => [
+    lapis('kaki', bentuk('M46 108V120H57V108ZM71 108V120H82V108Z', DAUN_TUA)),
+    lapis('lengan', bentuk('M36 70Q14 74 14 54V44Q15 36 22 36T30 44V52Q30 58 38 56ZM92 64Q114 68 114 46V38Q113 30 106 30T98 38V44Q98 52 90 50Z', DAUN)),
+    lapis('badan', bentuk('M64 14Q94 14 94 50V90H34V50Q34 14 64 14Z', DAUN), `<path d="M44 26V38M84 26V38M64 20V32" stroke="${DAUN_TUA}" stroke-width="4" stroke-linecap="round"/>`),
+    lapis('pot', bentuk('M36 90H92L86 114H42Z', BATA), bentuk('M30 82H98V94H30Z', BATA)),
+    lapis('bunga', ...[[54, 14], [64, 7], [74, 14], [70, 21], [58, 21]].map(([x, y]) => bulat(x, y, 6, PIPI)), noda(64, 15, 5, EMAS_MUDA)),
+    wajah(rasa, { mata: [51, 77], y: 52, mx: 64, my: 66 }),
+  ],
+  jami: (rasa) => [
+    lapis('kaki', bentuk('M48 104V119H59V104ZM69 104V119H80V104Z', KREM)),
+    lapis('badan', bentuk('M42 58Q36 112 48 114H80Q92 112 86 58Z', KREM)),
+    lapis('topi', bentuk('M64 8Q112 10 118 52Q118 66 104 66H24Q10 66 10 52Q16 10 64 8Z', MERAH), noda(64, 24, 12, PUTIH, 9), noda(32, 44, 9, PUTIH), noda(97, 43, 10, PUTIH), noda(66, 53, 7, PUTIH, 5)),
+    wajah(rasa, { mata: [53, 75], y: 82, mx: 64, my: 94 }),
+  ],
+  suri: (rasa) => [
+    lapis('batang', bentuk('M58 88H70V120H58Z', DAUN), bentuk('M58 112Q36 114 30 98Q50 94 58 108ZM70 112Q92 114 98 98Q78 94 70 108Z', DAUN)),
+    lapis('kelopak', ...Array.from({ length: 12 }, (_, i) => `<g transform="rotate(${i * 30} 64 52)">${bulat(64, 15, 11, EMAS_MUDA, 14)}</g>`)),
+    lapis('kepala', bulat(64, 52, 32, '#B87A43'), noda(64, 53, 26, '#F6D58A')),
+    wajah(rasa, { mata: [53, 75], y: 49, mx: 64, my: 62 }),
+  ],
+  lapi: (rasa) => [
+    lapis('kaki', bentuk('M44 106V120H55V106ZM73 106V120H84V106Z', '#8C95A8')),
+    lapis('layar', bentuk('M20 14H108Q114 14 114 20V84H14V20Q14 14 20 14Z', '#C7CEDA'), `<path d="M24 24H104V76H24Z" fill="#CDEFF8"/>`),
+    lapis('papan', bentuk('M14 84H114L122 106H6Z', '#C7CEDA'), `<path d="M26 91H102M23 98H45M57 98H71M83 98H105" stroke="${TINTA}" stroke-width="4" stroke-linecap="round"/>`),
+    wajah(rasa, { mata: [48, 80], y: 46, mx: 64, my: 59 }),
+  ],
+  hapi: (rasa) => [
+    lapis('kaki', bentuk('M46 106V120H57V106ZM71 106V120H82V106Z', '#8C95A8')),
+    lapis('badan', bentuk('M42 8H86Q98 8 98 20V98Q98 110 86 110H42Q30 110 30 98V20Q30 8 42 8Z', '#3D4866'), `<path d="M38 22H90V98H38Z" fill="#CDEFF8"/>`, `<path d="M58 15H70" stroke="${PUTIH}" stroke-width="4" stroke-linecap="round"/>`),
+    lapis('aplikasi', noda(48, 88, 5, DAUN), noda(64, 88, 5, EMAS), noda(80, 88, 5, MERAH)),
+    wajah(rasa, { mata: [52, 76], y: 50, mx: 64, my: 64 }),
+  ],
+  kopi: (rasa) => [
+    lapis('uap', tali('M50 24Q42 16 50 8', PUTIH, 4), tali('M72 24Q64 16 72 8', PUTIH, 4)),
+    lapis('kaki', bentuk('M44 104V119H55V104ZM69 104V119H80V104Z', COKLAT)),
+    lapis('gagang', tali('M94 50Q118 48 114 68Q110 86 90 82', '#FBF5EA', 9)),
+    lapis('cangkir', bentuk('M24 36H100L94 100Q92 110 82 110H42Q32 110 30 100Z', '#FBF5EA'), bulat(62, 36, 38, '#FBF5EA', 9), noda(62, 36, 30, '#6E4427', 5), `<path d="M29.500 92H94.500L94 100H30Z" fill="${EMAS}"/>`),
+    wajah(rasa, { mata: [49, 75], y: 64, mx: 62, my: 78 }),
+  ],
 };
 
 const akar = new URL('../public/sprites/', import.meta.url);
@@ -129,19 +171,4 @@ const tulis = (nama, lebar, tinggi, isi) =>
 for (const [nama, gambar] of Object.entries(KARAKTER)) {
   mkdirSync(new URL(`${nama}/`, akar), { recursive: true });
   for (const rasa of ['biasa', 'senang', 'sedih']) tulis(`${nama}/${rasa}.svg`, 128, 128, gambar(rasa).join(''));
-}
-
-/** Bahtera menghadap kanan. Bendera dan garis lambung diwarnai per tim; pemain berdiri di geladak. */
-const TIM = { emas: EMAS, hijau: HIJAU, merah: MERAH, krem: KREM };
-mkdirSync(new URL('bahtera/', akar), { recursive: true });
-for (const [nama, warna] of Object.entries(TIM)) {
-  tulis(`bahtera/${nama}.svg`, 260, 150, [
-    lapis('tiang', bentuk('M30 74V8H36V74Z', COKLAT), bentuk('M36 10H84L74 24L84 38H36Z', warna)),
-    lapis('rumah', bentuk('M50 74V52H108V74Z', '#A8713A'), bentuk('M42 54L54 38H104L116 54Z', COKLAT), bentuk('M70 74V60H86V74Z', TINTA)),
-    lapis('lambung',
-      bentuk('M8 72H252Q246 120 206 140H54Q14 122 8 72Z', COKLAT),
-      `<path d="M13 86H247L244 100H17Z" fill="${warna}"/>`,
-      goresan('M30 116H230', 4), goresan('M92 104V114M150 104V114M120 118V136M182 118V136', 4),
-      bentuk('M4 66H256V78H4Z', '#A8713A')),
-  ].join(''));
 }

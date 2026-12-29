@@ -8,6 +8,7 @@ import type { PropsPemain } from '../tipe';
 import { pakaiSisa } from '../waktu';
 import { IkonItem } from './IkonItem';
 import { NAMA_ITEM } from './item';
+import { KAPAL, SIFAT, type Kapal } from './kapal';
 import { BahteraPublik, JUMLAH_BALAPAN, JUMLAH_TIM, TIM } from './tipe';
 import { WARNA_TIM } from './warna';
 
@@ -19,7 +20,7 @@ export const IRAMA_PENDAYUNG = 2_000;
 
 export const BahteraPengaturan = buatPengaturan(
   'Balap Bahtera',
-  'Satu nakhoda menyetir dan memakai item, yang lain mengetuk HP untuk mendayung. Tiap tim minimal dua orang, jadi jumlah tim bisa dikurangi otomatis.',
+  'Tiga putaran sungai. Nakhoda memilih kapal, menyetir, dan memakai item; yang lain mengetuk untuk mendayung. HP dipegang melintang. Tiap tim minimal dua orang, jadi jumlah tim bisa dikurangi otomatis.',
   { judul: 'Jumlah balapan', pilihan: JUMLAH_BALAPAN, awal: 1 },
   { judul: 'Jumlah tim', pilihan: JUMLAH_TIM, awal: 2, satuan: ' tim' },
 );
@@ -29,9 +30,9 @@ export function BahteraPlayer(props: PropsPemain) {
   if (!baca.success) return <DataRusak />;
   const game = baca.data;
   const t = game.tim.findIndex((anggota) => anggota.includes(props.saya));
-  if (t < 0) return <section className="status-besar" role="status"><h1>Sebentar</h1><p>{game.hasil ? 'Kamu ikut di balapan berikutnya.' : 'Kamu sedang dimasukkan ke tim.'}</p></section>;
+  if (t < 0) return <div className="konsol hasil-konsol"><section className="status-besar" role="status"><h1>Sebentar</h1><p>{game.hasil ? 'Kamu ikut di balapan berikutnya.' : 'Kamu sedang dimasukkan ke tim.'}</p></section></div>;
   return game.hasil
-    ? <Hasil {...props} game={game} t={t} />
+    ? <div className="konsol hasil-konsol"><Hasil {...props} game={game} t={t} /></div>
     : <Main key={props.roundId} {...props} game={game} t={t} />;
 }
 
@@ -40,16 +41,60 @@ type Props = PropsPemain & { game: BahteraPublik; t: number };
 function Main(props: Props) {
   const { game, t, roundId, saya, gerak } = props;
   const detik = Math.ceil(pakaiSisa(`${roundId}:${game.langkah}`, game.sisa, true) / 1000);
-  const habis = game.langkah !== 'siap' && detik === 0;
-  const Peran = game.nakhoda[t] === saya ? Nakhoda : Pendayung;
+  const habis = game.langkah !== 'siap' && game.langkah !== 'pilih' && detik === 0;
+  const nakhoda = game.nakhoda[t] === saya;
+  const Peran = nakhoda ? Nakhoda : Pendayung;
+  const mulai = game.langkah === 'balap' || game.langkah === 'akhir' || (game.langkah === 'siap' && detik === 0);
+  const finis = game.finis[t];
+  if (finis) return (
+    <div className="konsol hasil-konsol">
+      <section className="status-besar" role="status"><h1>{TIM[t]!.nama} finis ke-{finis}!</h1><p>Lihat layar, menunggu tim lain.</p></section>
+    </div>
+  );
+  return (
+    <div className="konsol">
+      <Kepala detik={detik}>Balapan {game.nomor}/{game.total}</Kepala>
+      {habis ? <WaktuHabis /> : nakhoda && game.langkah === 'pilih' ? <PilihKapal {...props} /> : <Peran {...props} jalan={mulai} />}
+      {gerak.jalur === 'cadangan' && !habis && <p className="joystick-jalur" role="status">Lewat internet, gerakan bisa sedikit telat.</p>}
+    </div>
+  );
+}
+
+function PilihKapal({ game, t, kirim }: Props) {
+  const [pilihan, setPilihan] = useState<Kapal | null>(null);
+  const diterima = game.kapal[t] ?? null;
+  const pakai = pilihan ?? diterima;
+  const kirimRef = useRef(kirim);
+  useEffect(() => { kirimRef.current = kirim; });
+  // Diulang sampai laptop membalas dengan kapal yang sama. Mengirim dua kali tidak mengubah apa pun.
+  useEffect(() => {
+    if (!pilihan || pilihan === diterima) return;
+    const lagi = () => void kirimRef.current({ kapal: pilihan }).catch(() => {});
+    lagi();
+    const id = setInterval(lagi, ULANG_KIRIM);
+    return () => clearInterval(id);
+  }, [pilihan, diterima]);
   return (
     <>
-      <Kepala detik={detik}>Balapan {game.nomor}/{game.total}</Kepala>
-      {habis ? <WaktuHabis /> : <Peran {...props} jalan={game.langkah !== 'siap' || detik === 0} />}
-      {gerak.jalur === 'cadangan' && !habis && <p className="joystick-jalur" role="status">Lewat internet, gerakan bisa sedikit telat.</p>}
+      <h1 className="dayung-tim">Kamu nakhoda {TIM[t]!.nama}. Pilih kapal</h1>
+      <div className="daftar-kapal">
+        {KAPAL.map((k) => (
+          <button key={k} className="kartu-kapal" aria-pressed={pakai === k} onClick={() => setPilihan(k)}>
+            <img src={`/3d/${k}-kartu.webp`} alt="" width={320} height={200} />
+            <strong>{SIFAT[k].nama}</strong>
+            <span className="ringkas">{SIFAT[k].ringkas}</span>
+            {(['laju', 'belok', 'tahan'] as const).map((s) => (
+              <span key={s} className="nilai" aria-label={`${SEBUTAN[s]} ${SIFAT[k].nilai[s]} dari 5`}><span>{SEBUTAN[s]}</span><i style={{ width: `${SIFAT[k].nilai[s] * 20}%` }} /></span>
+            ))}
+          </button>
+        ))}
+      </div>
+      <p className="peran" role="status">{pakai && pakai !== diterima ? `Mengirim ${SIFAT[pakai].nama}…` : pakai ? `${SIFAT[pakai].nama} dipakai. Menunggu tim lain, masih bisa ganti.` : 'Kalau waktunya habis, kamu memakai Bahtera.'}</p>
     </>
   );
 }
+const ULANG_KIRIM = 2_500;
+const SEBUTAN = { laju: 'Laju', belok: 'Belok', tahan: 'Kokoh' } as const;
 
 /** Tombol item ditahan minimal selama ini, supaya tetap terkirim di jalur cadangan yang lambat. */
 const LAMA_TEKAN = 600;
@@ -80,7 +125,7 @@ function Nakhoda({ game, t, saya, pemain, gerak, jalan }: Props & { jalan: boole
   return (
     <>
       <h1 className="dayung-tim">Kamu nakhoda {TIM[t]!.nama}</h1>
-      <p className="peran">Geser jempol untuk menyetir, hindari batu.</p>
+      <p className="peran">Sentuh di mana saja di kotak ini, lalu geser kiri atau kanan.</p>
       <Joystick mendatar gerak={setir} warna={WARNA_TIM[t]!.ui}>
         {aku && <Avatar id={aku.avatar} />}
       </Joystick>
@@ -119,7 +164,7 @@ function Pendayung({ game, t, saya, pemain, gerak, jalan }: Props & { jalan: boo
       >
         {aku && <span className={`dayung-avatar ${ketukan ? `ketuk-${ketukan % 2}` : ''}`}><Avatar id={aku.avatar} rasa={jalan ? 'senang' : 'biasa'} /></span>}
         <strong>{jalan ? 'Ketuk!' : 'Siap-siap'}</strong>
-        <span>{jalan ? 'Makin cepat, makin kencang' : `Nakhodamu ${nakhoda ?? 'sedang dipilih'}`}</span>
+        <span>{jalan ? 'Makin cepat, makin kencang' : game.langkah === 'pilih' ? `${nakhoda ?? 'Nakhoda'} sedang memilih kapal` : `Nakhodamu ${nakhoda ?? 'sedang dipilih'}`}</span>
       </button>
     </>
   );
@@ -165,5 +210,5 @@ function Hasil({ game, t, saya, pemain }: Props) {
 export function BahteraAkhir({ data, saya, pemain }: Pick<PropsPemain, 'data' | 'saya' | 'pemain'>) {
   const baca = BahteraPublik.safeParse(data);
   if (!baca.success) return <DataRusak />;
-  return <AkhirTim tim={baca.data.tim} skorTim={baca.data.skorTim} saya={saya} pemain={pemain} nama="Balap Bahtera" />;
+  return <div className="konsol hasil-konsol"><AkhirTim tim={baca.data.tim} skorTim={baca.data.skorTim} saya={saya} pemain={pemain} nama="Balap Bahtera" /></div>;
 }

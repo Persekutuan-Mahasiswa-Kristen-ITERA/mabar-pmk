@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Konteks } from '../tipe';
-import { buatLogikaBahtera, HITUNG_MUNDUR, jumlahTim, WAKTU_AKHIR, WAKTU_BALAP, type StateBahtera } from './logika';
+import { buatLogikaBahtera, HITUNG_MUNDUR, jumlahTim, WAKTU_AKHIR, WAKTU_BALAP, WAKTU_PILIH, type StateBahtera } from './logika';
 
 const game = buatLogikaBahtera(() => 0.5);
 const semua = ['a', 'b', 'c', 'd'];
 const k = (kini: number, hadir: readonly string[] = semua): Konteks => ({ kini, hadir });
-const MULAI = HITUNG_MUNDUR;
-const buka = (hadir = semua, jumlah: 1 | 3 | 5 = 1) => game.init({ jumlah, waktu: 2 }, k(0, hadir))!;
-const jalan = (s: StateBahtera, hadir = semua) => game.reduce(s, { jenis: 'detak' }, k(s.mulaiPada, hadir));
+const MULAI = WAKTU_PILIH + HITUNG_MUNDUR;
+const buka = (hadir = semua, jumlah: 1 | 2 | 3 = 1) => game.init({ jumlah, waktu: 2 }, k(0, hadir))!;
+const siap = (s: StateBahtera, hadir = semua) => game.reduce(s, { jenis: 'detak' }, k(s.mulaiPada - HITUNG_MUNDUR, hadir));
+const jalan = (awal: StateBahtera, hadir = semua, s = siap(awal, hadir)) => game.reduce(s, { jenis: 'detak' }, k(s.mulaiPada, hadir));
 const lapor = (s: StateBahtera, isi: Partial<StateBahtera['laporan'][number]>[], kini: number) =>
   game.reduce(s, { jenis: 'laporan', laporan: s.laporan.map((b, i) => ({ ...b, ...isi[i] })) }, k(kini));
 
@@ -33,10 +34,29 @@ describe('Balap Bahtera', () => {
     expect(s.nakhoda[0]).toBe(pengganti);
   });
 
+  it('hanya nakhoda yang memilih kapal, dan hitung mundur mulai begitu semua memilih', () => {
+    let s = buka();
+    const pilih = (id: string, kapal: 'layar' | 'rakit', kini: number) => { s = game.reduce(s, { jenis: 'input', playerId: id, input: { kapal } }, k(kini)); };
+    const [n0, n1] = s.nakhoda as [string, string];
+    const awal = s;
+    pilih(s.tim[0]!.find((id) => id !== n0)!, 'layar', 100);
+    expect(s).toBe(awal);
+    pilih(n0, 'layar', 200);
+    pilih(n0, 'rakit', 300);
+    expect([s.langkah, s.kapal[0], s.laporan[0]!.kapal]).toEqual(['pilih', 'rakit', 'rakit']);
+    pilih(n1, 'layar', 400);
+    expect([s.langkah, s.mulaiPada, ...s.laporan.map((b) => b.kapal)]).toEqual(['siap', 400 + HITUNG_MUNDUR, 'rakit', 'layar']);
+    pilih(n1, 'rakit', 500);
+    expect(s.kapal[1]).toBe('layar');
+    // Tidak memilih sampai habis waktu: kapal seimbang.
+    expect(siap(awal).laporan.map((b) => b.kapal)).toEqual(['bahtera', 'bahtera']);
+  });
+
   it('laporan rusak atau sebelum mulai diabaikan', () => {
-    const siap = buka();
-    expect(lapor(siap, [{ s: 90 }], 100)).toBe(siap);
-    const s = jalan(siap);
+    const pilih = buka();
+    expect(lapor(pilih, [{ s: 90 }], 100)).toBe(pilih);
+    const s = jalan(pilih);
+    expect(s.langkah).toBe('balap');
     for (const laporan of [null, [], [{ s: 1 }], [...s.laporan, s.laporan[0]]]) expect(game.reduce(s, { jenis: 'laporan', laporan }, k(MULAI + 100))).toBe(s);
   });
 

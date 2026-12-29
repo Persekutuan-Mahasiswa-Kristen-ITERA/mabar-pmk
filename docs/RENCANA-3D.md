@@ -7,7 +7,7 @@ Satu dunia yang sama untuk semua game: **pesisir tanah Alkitab menjelang matahar
 | Game | Tempat |
 |---|---|
 | Lobby, podium | Dermaga saat senja |
-| Balap Bahtera | Sungai berkelok menuju laut |
+| Balap Bahtera | Sirkuit sungai berkelok |
 | Sumo Bola | Panggung batu bundar di atas air |
 | Tangkap Manna | Perkemahan di padang gurun pagi hari |
 | Labirin Kompak | Lorong tembok kota batu pasir |
@@ -54,20 +54,21 @@ Tombolnya di laptop, di sebelah tombol suara, dan pilihannya diingat. Bawaannya 
 **Anggaran:** unduhan pertama sebuah game maks. 12 MB, tekstur 1K (maks. 2K untuk tanah), model GLB terkompresi.
 
 ## Karakter
-Enam avatar yang sama (Dombi, Pati, Iko, Leo, Uta, Kedo) dibuat ulang sebagai 3D **buatan sendiri** di Blender lewat skrip. Tidak ada paket CC0 yang memuat keenamnya dengan gaya yang sama. Gerakannya: diam, jalan, dayung, senang, jatuh. Gambar thumbnail dan ikon HP dirender dari model yang sama. Skill `sprite-karakter` (gaya datar, tanpa software 3D) diperbarui begitu karakternya disetujui. Keenamnya sudah jadi.
+Enam avatar hewan (Dombi, Pati, Iko, Leo, Uta, Kedo) dibuat ulang sebagai 3D **buatan sendiri** di Blender lewat skrip. Tidak ada paket CC0 yang memuat keenamnya dengan gaya yang sama. Gerakannya: diam, jalan, dayung, senang, jatuh. Gambar thumbnail dan ikon HP dirender dari model yang sama. Skill `sprite-karakter` (gaya datar, tanpa software 3D) diperbarui begitu karakternya disetujui. Keenamnya sudah jadi, ditambah enam karakter tumbuhan dan benda atas permintaan pemilik proyek: Tusi (kaktus), Jami (jamur), Suri (bunga matahari), Lapi (laptop), Hapi (HP), Kopi (cangkir).
 
 ## Balap Bahtera
-![Pembuka 4 tim, balapan 4 tim, 3 tim dengan peta besar, layar juara](gambar/bahtera-lengkap.webp)
+![Memilih kapal, balapan 4 tim, kabut, ikan besar, HP nakhoda](gambar/bahtera-lengkap.webp)
 
 - **Kamera** di belakang bahtera, sedikit di atas, ikut miring di belokan. Layar dibagi: 1 penuh, 2 kiri-kanan, 3–4 kisi 2×2 (3 tim: kotak keempat berisi minimap besar).
-- **Lintasan** sungai yang melebar ke laut, panjang sekitar 75 detik, dengan belokan, batu, batang kayu, arus cepat, dan gapura finis. Menabrak memperlambat, tidak menghentikan.
-- **Nakhoda** menyetir kiri-kanan dengan HP potret dan menekan tombol item. Dipilih acak dan berganti tiap balapan. Kalau terputus, anggota lain menggantikan.
+- **Kapal** dipilih nakhoda sebelum hitung mundur (paling lama 20 detik): *Bahtera* (kokoh), *Perahu Layar* (kencang, belok lebar), *Rakit* (lincah, pelan). Ketiganya dibuat seimbang.
+- **Lintasan** sirkuit sungai tertutup 864 m, 3 putaran, sekitar 3 menit, dengan belokan, batu, batang kayu, pusaran air, arus cepat, dan gapura finis. Menabrak memperlambat, tidak menghentikan.
+- **Nakhoda** menyetir dengan jempol kiri dan menekan tombol item dengan jempol kanan. HP melintang; kalau dipegang tegak, halamannya yang diputar. Dipilih acak dan berganti tiap balapan. Kalau terputus, anggota lain menggantikan.
 - **Anggota** mengetuk untuk tenaga. Tenaga tim = rata-rata ketukan anggota, jadi jumlah anggota tidak membuat menang. Tanpa ketukan bahtera tetap melaju pelan.
 - **Tim tanpa pengetuk** (nakhoda sendirian) mendapat tenaga otomatis setara ketukan sedang. Kalau nakhodanya terputus, bahtera mengikuti arus di tengah sungai sampai ia kembali.
 - **Jumlah tim** paling banyak 4 dan dikurangi otomatis: 1 pemain 1 tim, 2–3 pemain 2 tim, mulai 4 pemain minimal dua orang per tim. Jadi 5 pemain bermain dalam 2 tim.
-- **Selesai** 30 detik setelah tim pertama finis, atau paling lama 150 detik. Yang belum finis diurutkan menurut jarak.
+- **Selesai** 30 detik setelah tim pertama finis, atau paling lama 5 menit. Yang belum finis diurutkan menurut jarak.
 - **Pemain telat** masuk sebagai anggota tim yang paling sedikit orangnya.
-- **Item** dari peti terapung, satu per bahtera: *angin dorong* (cepat 2,5 detik), *ombak* (menggoyang bahtera di depan), *pelindung* (menahan satu ombak atau tabrakan). Tim di belakang lebih sering dapat angin.
+- **Item** dari peti terapung, satu per bahtera: *angin dorong* (cepat 2,5 detik), *ombak* (menggoyang bahtera di depan), *pelindung* (menahan satu gangguan atau tabrakan), *jala* (ditinggal di belakang, menjerat yang lewat), *kabut* (menutupi layar lawan 5 detik), *kail* (menarik ke kapal di depan), *ikan besar* (menarik kapal 4 detik dan kebal). Tim di belakang lebih sering dapat angin, kail, dan ikan; yang memimpin lebih sering dapat pelindung dan jala.
 - **Layar** menampilkan posisi, minimap, item, dan hitung mundur dengan aba-aba.
 - **Pesan:** pendayung mengirim kecepatan mengetuk, bukan tiap ketukan, jadi pesan yang hilang tidak merusak apa pun. WebRTC dulu. Cadangan Supabase: nakhoda 5 per detik (4 kalau 4 tim), anggota tiap 2 detik dengan waktu mulai diacak. Irama joystick yang sekarang (sekitar 1 per detik dengan 30 pemain) terlalu jarang untuk menyetir, jadi nakhoda punya irama sendiri. Tombol item menumpang pesan setir (y ke atas), jadi tidak menambah pesan. Item yang dipegang bukan rahasia (terlihat di layar), jadi ikut siaran biasa, paling sering 1 per detik.
 - Nama item, lintasan, dan bentuknya rancangan sendiri; tidak meniru game balap yang sudah ada.
@@ -101,7 +102,8 @@ Lisensi dicek di situs resminya pada 29 Desember 2026. Tiap aset yang jadi dipak
 |---|---|---|
 | 1 | Audit, rencana, daftar aset | Pemilik proyek menulis "lanjut" |
 | 2 | Prototipe Balap Bahtera: 1 lintasan, 2 tim, menyetir, tap, 2 karakter 3D, minimap, posisi, dua kualitas | Dicoba dengan HP asli |
-| 3 | Balap Bahtera lengkap: 3–4 tim, item, rintangan, 6 karakter, efek menang, suara | Dicoba dan disetujui |
+| 3 | Balap Bahtera lengkap: 3–4 tim, item, rintangan, 6 karakter, efek menang, suara | Dicoba |
+| 3b | Revisi: 3 putaran, pilih kapal, HP melintang, item baru, 6 karakter baru | Dicoba dan disetujui |
 | 4a–4g | Sumo, Manna, Labirin, Kuis, Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | Berhenti di tiap game |
 
 Thumbnail tiap game dibuat bersama gamenya. Lobby, podium, dan beranda ikut di langkah 4a karena memakai karakter yang sama.

@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { AVATAR_ID, gambarAvatar } from '../core/avatar';
+import { KAPAL } from '../games/bahtera/kapal';
 import { TIM } from '../games/bahtera/tipe';
 import { bunyiUntuk, type Tanda } from './suara';
 
@@ -21,5 +22,5 @@ it('memilih bunyi dari perubahan room', () => {
 
 it('semua gambar karakter dan bahtera ada', () => {
   for (const id of AVATAR_ID) for (const rasa of ['biasa', 'senang', 'sedih'] as const) expect(existsSync(`public${gambarAvatar(id, rasa)}`)).toBe(true);
-  for (const { gambar } of TIM) expect(existsSync(`public/sprites/bahtera/${gambar}.svg`)).toBe(true);
+  for (const kapal of KAPAL) for (const { gambar } of TIM) expect(existsSync(`public/3d/${kapal}-${gambar}.webp`)).toBe(true);
 });

@@ -8,8 +8,9 @@ import { pakaiSisaSampai } from '../waktu';
 import { Balapan, type Kabar } from './balapan';
 import { IkonItem } from './IkonItem';
 import { NAMA_ITEM } from './item';
-import { FINIS, MULAI, SAMPEL } from './lintasan';
-import type { StateBahtera } from './logika';
+import { SIFAT } from './kapal';
+import { di, GARIS, PUTARAN, putaranKe, SAMPEL } from './lintasan';
+import { HITUNG_MUNDUR, type StateBahtera } from './logika';
 import { TIM } from './tipe';
 import { WARNA_TIM } from './warna';
 
@@ -38,6 +39,7 @@ export function BahteraHost(props: PropsHost<StateBahtera>) {
   }, [kualitas]);
 
   const selesai = state.tahap === 'hasil';
+  const jalan = state.langkah === 'balap' || state.langkah === 'akhir';
   const nama = (id: string) => pemain.find((p) => p.id === id);
   return (
     <section className="adegan" data-tim={selesai ? 1 : state.tim.length}>
@@ -51,21 +53,25 @@ export function BahteraHost(props: PropsHost<StateBahtera>) {
           const pendayung = anggota.length - 1;
           return (
             <li key={t} className={`tim-${t}`}>
-              {state.langkah !== 'siap' && b && <strong className="posisi" key={b.posisi} aria-label={`Posisi ${b.posisi}`}>{b.posisi}</strong>}
+              {b?.kabut && <div className="kabut" aria-hidden><i /><i /><i /><i /><i /></div>}
+              {jalan && b && <strong className="posisi" key={b.posisi} aria-label={`Posisi ${b.posisi}`}>{b.posisi}</strong>}
               <div className="papan-tim">
                 <b>{TIM[t]!.nama}</b>
                 {nakhoda && <span className="nakhoda"><Avatar id={nakhoda.avatar} /> <span className="nama">{nakhoda.nama}</span></span>}
+                {jalan && b && <span className="putaran">Putaran {putaranKe(b.s)}/{PUTARAN}</span>}
                 <span className="pendayung">{pendayung ? `${pendayung} pendayung` : 'berlayar sendiri'}</span>
               </div>
+              {!jalan && <p className={`kapal-tim ${state.kapal[t] ? 'siap' : ''}`} key={state.kapal[t]}>{state.kapal[t] ? SIFAT[state.kapal[t]].nama : state.langkah === 'pilih' ? 'Nakhoda memilih kapal…' : SIFAT.bahtera.nama}</p>}
               {b?.item && <p className="item-tim" key={b.item}><IkonItem item={b.item} /> <span>{NAMA_ITEM[b.item]}</span></p>}
               {b && (b.finis !== null
                 ? <p className="finis">Finis! {b.finis.toFixed(1).replace('.', ',')} detik</p>
-                : state.langkah !== 'siap' && <div className="tenaga" role="meter" aria-label="Tenaga" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(b.tenaga * 100)}><i style={{ transform: `scaleX(${b.tenaga})` }} /></div>)}
+                : jalan && <div className="tenaga" role="meter" aria-label="Tenaga" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(b.tenaga * 100)}><i style={{ transform: `scaleX(${b.tenaga})` }} /></div>)}
             </li>
           );
         })}
       </ul>}
-      {!selesai && state.langkah !== 'siap' && <Peta kabar={kabar} rebah={state.tim.length === 3} />}
+      {!selesai && jalan && <Peta kabar={kabar} />}
+      {!selesai && state.langkah === 'pilih' && <PilihKapal sampai={state.mulaiPada - HITUNG_MUNDUR} />}
       {!selesai && state.langkah === 'siap' && <HitungMundur mulaiPada={state.mulaiPada} aba="Dayung!" />}
       {!selesai && state.langkah === 'akhir' && <SisaAkhir sampai={state.tutupPada} />}
       {!selesai && <p className="nomor-balapan">Balapan {state.indeks + 1} dari {state.jumlah}</p>}
@@ -83,29 +89,33 @@ export function BahteraHost(props: PropsHost<StateBahtera>) {
   );
 }
 
+function PilihKapal({ sampai }: { sampai: number }) {
+  return <p className="pilih-kapal" role="timer">Nakhoda, pilih kapalmu di HP <strong>{Math.ceil(pakaiSisaSampai(sampai) / 1000)}</strong></p>;
+}
+
 function SisaAkhir({ sampai }: { sampai: number }) {
   return <p className="sisa-akhir" role="timer">Ditutup dalam <strong>{Math.ceil(pakaiSisaSampai(sampai) / 1000)}</strong></p>;
 }
 
-const JALUR = SAMPEL.filter((_, i) => i * 2 >= MULAI && i * 2 <= FINIS && i % 5 === 0).map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(0)} ${p.z.toFixed(0)}`).join('');
-const [AWAL, AKHIR] = [SAMPEL[MULAI / 2]!, SAMPEL[FINIS / 2]!];
+const JALUR = `${SAMPEL.filter((_, i) => i % 5 === 0).map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(0)} ${p.z.toFixed(0)}`).join('')}Z`;
+const [KIRI, ATAS] = [Math.min(...SAMPEL.map((p) => p.x)) - 34, Math.min(...SAMPEL.map((p) => p.z)) - 34];
+const [LEBAR, TINGGI] = [Math.max(...SAMPEL.map((p) => p.x)) + 34 - KIRI, Math.max(...SAMPEL.map((p) => p.z)) + 34 - ATAS];
+const G = di(GARIS);
 
-/** `rebah`: garis finis di kanan, untuk mengisi kotak keempat saat ada tiga tim. */
-function Peta({ kabar, rebah }: { kabar: Kabar | null; rebah: boolean }) {
-  const panjang = AWAL.z - AKHIR.z + 110;
+function Peta({ kabar }: { kabar: Kabar | null }) {
+  // Yang memimpin digambar terakhir supaya tidak tertutup.
+  const urut = kabar?.bahtera.map((b, t) => ({ ...b, t })).sort((a, b) => b.posisi - a.posisi);
   return (
-    <svg className="peta" viewBox={rebah ? `${-AWAL.z - 55} -125 ${panjang} 240` : `-125 ${AKHIR.z - 55} 240 ${panjang}`} role="img" aria-label="Peta sungai">
-      <g transform={rebah ? 'rotate(90)' : undefined}>
+    <svg className="peta" viewBox={`${KIRI} ${ATAS} ${LEBAR} ${TINGGI}`} role="img" aria-label="Peta sungai">
       <path d={JALUR} className="peta-tepi" />
       <path d={JALUR} className="peta-air" />
-      <path d={`M${AKHIR.x - 38} ${AKHIR.z}h76`} className="peta-finis" />
-      {kabar?.bahtera.map((b, t) => <circle key={t} r={25} fill={WARNA_TIM[t]!.kain} style={{ transform: `translate(${b.x + (t - (kabar.bahtera.length - 1) / 2) * 34}px, ${b.z}px)` }} />)}
-      </g>
+      <path d={`M${G.x - G.tz * 22} ${G.z + G.tx * 22}L${G.x + G.tz * 22} ${G.z - G.tx * 22}`} className="peta-finis" />
+      {urut?.map((b) => <circle key={b.t} r={13} fill={WARNA_TIM[b.t]!.kain} style={{ transform: `translate(${b.x}px, ${b.z}px)` }} />)}
     </svg>
   );
 }
 
 /** Podium per tim. */
 export const BahteraJuara = ({ state, pemain }: Pick<PropsHost<StateBahtera>, 'state' | 'pemain'>) => (
-  <JuaraTim tim={state.tim} skorTim={state.skorTim} pemain={pemain} gambar={(t) => <img src={`/sprites/bahtera/${TIM[t]!.gambar}.svg`} alt="" width={260} height={150} />} />
+  <JuaraTim tim={state.tim} skorTim={state.skorTim} pemain={pemain} gambar={(t) => <img src={`/3d/${state.kapal[t] ?? 'bahtera'}-${TIM[t]!.gambar}.webp`} alt="" width={320} height={200} />} />
 );

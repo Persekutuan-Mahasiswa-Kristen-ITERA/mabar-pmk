@@ -6,10 +6,10 @@ description: >-
 ---
 # Sprite dan karakter
 
-Keenam karakter punya dua versi: 3D bergaya anime untuk laptop (`scripts/3d/buat-model.py`, lihat skill `aset-visual`) dan sprite datar di bawah ini untuk HP dan daftar pemain. Ciri dan warnanya harus sama di keduanya.
+Semua karakter punya dua versi: 3D bergaya anime untuk laptop (`scripts/3d/buat-model.py`, lihat skill `aset-visual`) dan sprite datar di bawah ini untuk HP dan daftar pemain. Ciri dan warnanya harus sama di keduanya.
 
 ## Karakter avatar
-| Nama | Hewan | Ciri |
+| Nama | Wujud | Ciri |
 |---|---|---|
 | Dombi | domba | bulat, telinga turun |
 | Pati | merpati | putih, daun zaitun |
@@ -17,6 +17,14 @@ Keenam karakter punya dua versi: 3D bergaya anime untuk laptop (`scripts/3d/buat
 | Leo | singa | surai tebal |
 | Uta | unta | punuk, syal |
 | Kedo | keledai | telinga panjang |
+| Tusi | kaktus | pot, duri, bunga di kepala |
+| Jami | jamur | topi merah berbintik |
+| Suri | bunga matahari | kelopak kuning |
+| Lapi | laptop | wajah di layar, hati di punggung |
+| Hapi | HP | wajah di layar, kamera di punggung |
+| Kopi | cangkir | gagang, uap |
+
+Tidak harus hewan: tumbuhan dan benda boleh, asal punya mata dan siluet yang jelas.
 
 Tuhan Yesus tidak dijadikan avatar atau karakter yang bisa diserang.
 

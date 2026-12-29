@@ -21,7 +21,7 @@ Siluet harus terbaca dari 5 meter. Karakter lebih terang daripada latarnya.
 - Langsung catat di `public/CREDITS.md`: berkas, nama aset, pembuat, tautan, lisensi, perubahan.
 
 ## Karakter
-Dombi, Pati, Iko, Leo, Uta, Kedo, buatan sendiri. Sumbernya `scripts/3d/buat-model.py`, bukan berkas hasil yang diubah tangan. Bentuk kulit disatukan dengan `lebur`, bagian yang bergerak (`badan`, `kepala`, `tanganKi`, `tanganKa`) dipisah. Ciri tiap karakter mengikuti skill `sprite-karakter`. Satu kerangka gerak: diam, jalan, dayung, senang, jatuh.
+Dua belas karakter (daftarnya di skill `sprite-karakter`), buatan sendiri. Sumbernya `scripts/3d/buat-model.py`, bukan berkas hasil yang diubah tangan. Bentuk kulit disatukan dengan `lebur`, bagian yang bergerak (`badan`, `kepala`, `tanganKi`, `tanganKa`) dipisah. Ciri tiap karakter mengikuti skill `sprite-karakter`. Satu kerangka gerak: diam, jalan, dayung, senang, jatuh.
 
 ## Mengolah
 | Jenis | Bentuk akhir | Batas |

@@ -1,8 +1,8 @@
-/** Lintasan sungai: murni angka, dipakai simulasi, peta kecil, dan adegan 3D. Satuan meter, maju ke arah -z. */
+/** Sirkuit sungai yang tertutup: murni angka, dipakai simulasi, peta kecil, dan adegan 3D. Satuan meter.
+ * `s` terus bertambah melewati satu putaran, jadi tim yang lebih jauh selalu punya `s` lebih besar. */
 
 const TITIK: readonly (readonly [number, number])[] = [
-  [0, 0], [0, -80], [35, -160], [75, -225], [70, -300], [5, -350], [-60, -400], [-85, -475], [-45, -545], [20, -590],
-  [35, -660], [-5, -730], [-20, -810], [0, -900], [0, -1020], [0, -1140],
+  [0, 0], [0, -75], [12, -145], [70, -185], [130, -150], [158, -80], [222, -48], [238, 25], [185, 75], [115, 52], [55, 92], [8, 66],
 ];
 const JARAK_SAMPEL = 2;
 
@@ -26,50 +26,56 @@ function lengkung(p: readonly number[], t: number) {
   return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3);
 }
 
+const putar = (i: number, n: number) => ((i % n) + n) % n;
+
 function buatSampel(): Sampel[] {
+  const n = TITIK.length;
   const halus: [number, number][] = [];
-  for (let i = 0; i < TITIK.length - 1; i++) {
-    const p = [TITIK[Math.max(0, i - 1)]!, TITIK[i]!, TITIK[i + 1]!, TITIK[Math.min(TITIK.length - 1, i + 2)]!];
-    for (let k = 0; k < 60; k++) halus.push([lengkung(p.map((q) => q[0]), k / 60), lengkung(p.map((q) => q[1]), k / 60)]);
+  for (let i = 0; i <= n; i++) {
+    const p = [-1, 0, 1, 2].map((k) => TITIK[putar(i + k, n)]!);
+    for (let k = 0; k < (i < n ? 60 : 1); k++) halus.push([lengkung(p.map((q) => q[0]), k / 60), lengkung(p.map((q) => q[1]), k / 60)]);
   }
-  const rata: [number, number][] = [halus[0]!];
-  let sisa = JARAK_SAMPEL;
-  for (let i = 1; i < halus.length; i++) {
-    let [x, z] = halus[i - 1]!;
-    const [xb, zb] = halus[i]!;
-    let d = Math.hypot(xb - x, zb - z);
-    while (d >= sisa) {
-      x += ((xb - x) * sisa) / d;
-      z += ((zb - z) * sisa) / d;
-      d -= sisa;
-      sisa = JARAK_SAMPEL;
-      rata.push([x, z]);
-    }
-    sisa -= d;
-  }
+  const jauh = [0];
+  for (let i = 1; i < halus.length; i++) jauh.push(jauh[i - 1]! + Math.hypot(halus[i]![0] - halus[i - 1]![0], halus[i]![1] - halus[i - 1]![1]));
+  // Dibagi rata supaya sampel terakhir bersambung tepat dengan yang pertama.
+  const jumlah = Math.round(jauh.at(-1)! / JARAK_SAMPEL);
+  let k = 0;
+  const rata = Array.from({ length: jumlah }, (_, i): [number, number] => {
+    const mau = (i * jauh.at(-1)!) / jumlah;
+    while (jauh[k + 1]! < mau) k++;
+    const t = (mau - jauh[k]!) / (jauh[k + 1]! - jauh[k]!);
+    const [a, b] = [halus[k]!, halus[k + 1]!];
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  });
   return rata.map(([x, z], i) => {
-    const [ax, az] = rata[Math.max(0, i - 1)]!;
-    const [bx, bz] = rata[Math.min(rata.length - 1, i + 1)]!;
-    const n = Math.hypot(bx - ax, bz - az);
+    const [ax, az] = rata[putar(i - 1, jumlah)]!;
+    const [bx, bz] = rata[putar(i + 1, jumlah)]!;
+    const panjang = Math.hypot(bx - ax, bz - az);
+    // Lebih lebar di garis mulai, menyempit dan melebar tiga kali per putaran.
     const s = i * JARAK_SAMPEL;
-    // Melebar di garis mulai, sedikit bernapas di tengah, lalu membuka ke laut setelah finis.
-    const lebar = 14 + 5 * (1 - lembut(30, 110, s)) + 2.5 * Math.sin(s / 47) + 75 * lembut(1090, 1230, s);
-    return { x, z, tx: (bx - ax) / n, tz: (bz - az) / n, lebar };
+    const lebar = 18 + 3 * (1 - lembut(40, 100, Math.min(s, jumlah * JARAK_SAMPEL - s))) + 2.5 * Math.sin((i / jumlah) * Math.PI * 6);
+    return { x, z, tx: (bx - ax) / panjang, tz: (bz - az) / panjang, lebar };
   });
 }
 
 export const SAMPEL: readonly Sampel[] = buatSampel();
+export const PANJANG = SAMPEL.length * JARAK_SAMPEL;
+export const PUTARAN = 3;
 export const MULAI = 24;
-export const FINIS = 1070;
+/** Garis mulai, sekaligus garis finis. */
+export const GARIS = 34;
+export const FINIS = GARIS + PUTARAN * PANJANG;
+export const putaranKe = (s: number) => Math.min(PUTARAN, Math.max(1, Math.floor((s - GARIS) / PANJANG) + 1));
+/** Selisih letak di sirkuit, positif kalau `a` ada di depan `b`. Putarannya tidak dihitung. */
+export const beda = (a: number, b: number) => putar(a - b + PANJANG / 2, PANJANG) - PANJANG / 2;
 
-const batas = (i: number) => Math.min(SAMPEL.length - 1, Math.max(0, i));
+const sampel = (i: number) => SAMPEL[putar(i, SAMPEL.length)]!;
 
-/** Titik di tengah sungai, `s` meter dari hulu. */
+/** Titik di tengah sungai, `s` meter dari awal. */
 export function di(s: number): Sampel {
   const k = s / JARAK_SAMPEL;
-  const a = SAMPEL[batas(Math.floor(k))]!;
-  const b = SAMPEL[batas(Math.floor(k) + 1)]!;
-  const t = Math.min(1, Math.max(0, k - Math.floor(k)));
+  const [a, b] = [sampel(Math.floor(k)), sampel(Math.floor(k) + 1)];
+  const t = k - Math.floor(k);
   const campur = (p: number, q: number) => p + (q - p) * t;
   return { x: campur(a.x, b.x), z: campur(a.z, b.z), tx: campur(a.tx, b.tx), tz: campur(a.tz, b.tz), lebar: campur(a.lebar, b.lebar) };
 }
@@ -77,15 +83,15 @@ export function di(s: number): Sampel {
 /** Letak sebuah titik terhadap sungai. `s` lama membatasi pencarian supaya tidak melompat ke kelokan sebelah. */
 export function cari(x: number, z: number, sLama?: number): { s: number; samping: number; sampel: Sampel } {
   const tengah = sLama === undefined ? 0 : Math.round(sLama / JARAK_SAMPEL);
-  const [dari, sampai] = sLama === undefined ? [0, SAMPEL.length - 1] : [batas(tengah - 12), batas(tengah + 12)];
+  const [dari, sampai] = sLama === undefined ? [0, SAMPEL.length - 1] : [tengah - 12, tengah + 12];
   let terbaik = dari;
   let jarak = Infinity;
   for (let i = dari; i <= sampai; i++) {
-    const p = SAMPEL[i]!;
+    const p = sampel(i);
     const d = (p.x - x) ** 2 + (p.z - z) ** 2;
     if (d < jarak) [terbaik, jarak] = [i, d];
   }
-  const p = SAMPEL[terbaik]!;
+  const p = sampel(terbaik);
   const [dx, dz] = [x - p.x, z - p.z];
   // Kanan dari arah hilir: (-tz, tx).
   return { s: terbaik * JARAK_SAMPEL + dx * p.tx + dz * p.tz, samping: dx * -p.tz + dz * p.tx, sampel: p };
@@ -100,16 +106,20 @@ export function letak(s: number, pecahan: number) {
 
 const benda = (s: number, pecahan: number, r: number) => ({ s, r, ...letak(s, pecahan) });
 export const BATU = ([
-  [190, -0.35, 2.2], [238, 0.45, 2], [335, 0.12, 2.4], [372, -0.55, 1.9], [470, 0.5, 2.3], [520, -0.2, 2], [612, 0.05, 2.4],
-  [650, 0.6, 2], [745, -0.5, 2.3], [792, 0.25, 2.1], [880, -0.1, 2.3], [925, 0.5, 2], [1000, -0.4, 2.2],
+  [95, -0.5, 2.2], [104, 0.4, 1.8], [168, 0.05, 2.4], [205, -0.6, 2], [214, 0.55, 2.2], [262, -0.1, 2], [318, 0.5, 2.4], [326, -0.45, 1.9],
+  [372, 0.1, 2.3], [430, -0.55, 2.2], [441, 0.3, 1.9], [492, -0.05, 2.4], [548, 0.6, 2], [556, -0.4, 2.2], [612, 0.15, 2.1], [664, -0.6, 2.3],
+  [672, 0.35, 1.9], [728, -0.1, 2.3], [790, 0.5, 2.1], [800, -0.45, 2],
 ] as const).map(([s, p, r]) => benda(s, p, r));
 
 /** Batang kayu hanyut bolak-balik menyeberangi sungai. */
-export const BATANG = [{ s: 305, fase: 0 }, { s: 585, fase: 2 }, { s: 850, fase: 4 }, { s: 1030, fase: 1 }] as const;
+export const BATANG = [{ s: 140, fase: 0 }, { s: 290, fase: 2 }, { s: 405, fase: 4 }, { s: 520, fase: 1 }, { s: 700, fase: 3 }, { s: 812, fase: 5 }] as const;
 export const JARI_BATANG = 1.8;
-export const letakBatang = (b: (typeof BATANG)[number], waktu: number) => letak(b.s, 0.6 * Math.sin(waktu * 0.45 + b.fase));
+export const letakBatang = (b: (typeof BATANG)[number], waktu: number) => letak(b.s, 0.7 * Math.sin(waktu * 0.45 + b.fase));
+
+/** Pusaran menarik bahtera ke tengahnya dan memperlambat. */
+export const PUSARAN = ([[236, 0.35], [462, 0.45], [640, -0.4], [762, -0.35]] as const).map(([s, p]) => benda(s, p, 5));
 
 /** Arus cepat: lewat di atasnya menambah laju. */
-export const ARUS = ([[150, 0.45], [395, 0.4], [545, 0.5], [680, -0.45], [815, 0.55], [905, -0.5]] as const).map(([s, pecahan]) => ({ s, pecahan, panjang: 26, lebar: 3.2 }));
+export const ARUS = ([[176, 0.62], [340, 0.5], [576, 0.6], [806, 0.6]] as const).map(([s, pecahan]) => ({ s, pecahan, panjang: 26, lebar: 2.8 }));
 
-export const PETI = [118, 270, 430, 560, 705, 830, 965].flatMap((s) => [-0.6, 0, 0.6].map((p) => benda(s, p, 2.8)));
+export const PETI = [76, 190, 306, 416, 534, 654, 776].flatMap((s) => [-0.7, -0.25, 0.25, 0.7].map((p) => benda(s, p, 2.4)));

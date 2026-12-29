@@ -1,5 +1,5 @@
 # Progres
-Diperbarui 28 Desember 2026.
+Diperbarui 29 Desember 2026.
 
 | Tahap | Status |
 |---|---|
@@ -9,7 +9,25 @@ Diperbarui 28 Desember 2026.
 | 2b Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | Selesai dan lolos di Supabase, **menunggu uji HP asli** |
 | 3 Sprite, suara, Balap Bahtera | Selesai dan lolos di Supabase, **menunggu uji main bareng teman PMK** |
 | 4 Game joystick | Tiga game jadi, **menunggu uji nyata di HP dan WiFi kampus** |
-| Visual 3D (branch `visual-3d`) | Langkah 1 dan 2 disetujui. Langkah 3: Balap Bahtera lengkap, **menunggu dicoba pemilik proyek** |
+| Visual 3D (branch `visual-3d`) | Langkah 1 dan 2 disetujui. Langkah 3 dicoba dan direvisi (3b), **menunggu dicoba lagi** |
+
+## Visual 3D, langkah 3b: revisi Balap Bahtera
+Masukan pemilik proyek: setir susah dikendalikan, HP harus melintang, kapal kebesaran, tantangan kurang, lintasan per putaran, item lebih beragam, pilih kapal dulu, dan karakter jangan hewan saja.
+
+**Jadi:** sirkuit 3 putaran, sungai lebih lebar, kapal 28% lebih kecil, 20 batu, 6 batang hanyut, 4 pusaran air, tiga kapal pilihan, empat item baru (jala, kabut, kail, ikan besar), dan enam karakter baru (Tusi, Jami, Suri, Lapi, Hapi, Kopi).
+
+**Keputusan**
+- HP selalu melintang. iPhone tidak mengizinkan web memutar layar, jadi saat HP tegak halamannya yang diputar lewat CSS.
+- Titik tengah setir ada di tempat jempol mendarat. Geseran kecil berbelok sedikit, dan kapal meluruskan diri saat dilepas.
+- Nakhoda punya 20 detik untuk memilih kapal; kalau tidak memilih, ia memakai Bahtera. Balapan langsung dihitung mundur begitu semua sudah memilih.
+- Balapan kini sekitar 3 menit (paling lama 5), jadi pilihannya 1, 2, atau 3 balapan.
+- `core/avatar.ts` bertambah enam avatar, karena daftar avatar memang disimpan di sana.
+
+**Hasil uji:** 134 test dan build lolos. Balapan penuh 2 dan 4 tim (4 dan 8 HP simulasi) tamat dalam 161–170 detik. Empat tim di 1920×1080: sekitar 59 fps. `qa-tester` menemukan 7 hal (0 kritis), semuanya diperbaiki.
+
+**Dibiarkan:** jala, ombak, dan jeda peti hilang kalau laptop di-refresh.
+
+**Belum:** HP asli, 30 pemain sungguhan, dan penilaian suara oleh telinga manusia.
 
 ## Visual 3D, langkah 3: Balap Bahtera lengkap
 **Jadi:** 2–4 tim, item (angin dorong, ombak, pelindung), batu, batang hanyut, arus cepat, enam karakter 3D, layar juara dengan konfeti, suara air dan item, dan thumbnail di menu.
