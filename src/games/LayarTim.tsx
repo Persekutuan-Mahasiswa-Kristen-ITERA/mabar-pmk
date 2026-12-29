@@ -1,7 +1,9 @@
 import { useEffect, type ReactNode } from 'react';
 import { bunyikan } from '../host/suara';
+import { Dermaga3D } from '../host/Dermaga3D';
 import { Avatar, IkonMahkota } from '../ui';
 import { TIM } from './bahtera/tipe';
+import { WARNA_TIM } from './bahtera/warna';
 import type { PropsHost } from './tipe';
 import { pakaiSisaSampai } from './waktu';
 
@@ -39,8 +41,13 @@ export function JuaraTim({ tim, skorTim, pemain, gambar }: { tim: readonly strin
   const lain = tim.map((_, t) => t).filter((t) => !juara.includes(t)).sort((a, b) => skorTim[b]! - skorTim[a]!);
   const awak = (t: number) => pemain.filter((p) => tim[t]!.includes(p.id));
   return (
-    <section className={`juara juara-tim ${juara.length > 1 || (juara[0] !== undefined && awak(juara[0]).length > 10) ? 'padat' : ''}`}>
+    <section className={`juara juara-tim panggung ${juara.length > 1 || (juara[0] !== undefined && awak(juara[0]).length > 10) ? 'padat' : ''}`}>
       <h2>{juara.length === 0 ? 'Belum ada yang mendapat poin' : juara.length === 1 ? `${TIM[juara[0]!]!.nama} juara!` : 'Juaranya seri!'}</h2>
+      {juara.length > 0 && <p className="skor-juara">{juara.length > 1 && `${juara.map((t) => TIM[t]!.nama).join(' dan ')}, `}{tertinggi} poin</p>}
+      <Dermaga3D
+        orang={juara.flatMap((t) => awak(t).map((p) => ({ id: p.id, nama: p.nama, avatar: p.avatar, warna: WARNA_TIM[t]!.kain, sorak: true })))}
+        tutupKiri={0} pesta={juara.length > 0}
+      >
       <div className="tim-juara">
         {juara.map((t) => (
           <div key={t}>
@@ -51,6 +58,7 @@ export function JuaraTim({ tim, skorTim, pemain, gambar }: { tim: readonly strin
           </div>
         ))}
       </div>
+      </Dermaga3D>
       {lain.length > 0 && (
         <ol className="lainnya">
           {lain.map((t) => <li key={t}><b>{urutan(skorTim, t)}</b> <span className="nama">{TIM[t]!.nama}</span> <strong>{skorTim[t]}</strong></li>)}

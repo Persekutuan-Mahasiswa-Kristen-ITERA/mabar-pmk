@@ -16,7 +16,7 @@ Rencana dan alasan: `docs/RENCANA-3D.md`. Aset: skill `aset-visual`.
 
 ## Gaya anime
 - Bahan dari `src/grafis/toon.ts`: `buatBentuk` menggabungkan geometri berwarna jadi satu, `pasang` dan `pasangBanyak` menambah garis tepinya. Jangan memakai `MeshStandardMaterial` atau tekstur foto.
-- Warna permukaan besar (air, tanah) dihitung di shader dengan batas tegas (`toonDunia` di `bahtera/dunia.ts`), bukan gradasi.
+- Warna permukaan besar (air, tanah) dihitung di shader dengan batas tegas (`toonDunia` di `grafis/alam.ts`), bukan gradasi.
 - Derau shader dibaca dari tekstur acak bersama. Menghitungnya per piksel pernah membuat satu bingkai 21 ms, padahal dengan tekstur 13 ms.
 - Detail muka tidak diberi garis tepi: nama bahannya di Blender diawali `muka_`. Bahan bernama `tim` diganti warna tim.
 
@@ -25,6 +25,12 @@ Rencana dan alasan: `docs/RENCANA-3D.md`. Aset: skill `aset-visual`.
 - 1 satuan = 1 meter, Y ke atas, model menghadap -Z.
 - Tanpa tone mapping supaya warnanya tetap cerah, keluaran sRGB, kabut sewarna cakrawala.
 - Urutan gambar: benda, tanah, air, langit. Warna tim hanya di kain, bendera, dan garis lambung.
+
+## Modul bersama (`src/grafis/`)
+- `lukisan.ts`: dasar adegan satu kamera (cahaya, partikel, label nama, ukuran layar, pembersihan) dan `gerakkanTokoh`. Turunannya memanggil `mulaiGambar(dt)`, mengatur isi dan kamera, lalu `selesaiGambar()`.
+- `alam.ts` (tanah, air, langit, taburan), `teluk.ts` (dunia Sumo, lobby, podium), `gudang.ts` (model karakter dan kapal), `partikel.ts` (cipratan, konfeti).
+- Lobby dan podium: `src/host/dermaga.ts`, dibatasi sekitar 30 fps karena bisa lama terbuka.
+- Nama di atas adegan lewat `tulis()`: teks HTML yang diproyeksikan, bukan tekstur.
 
 ## Kamera
 - Mengikuti dari belakang dengan peredam yang tidak tergantung fps: `1 - exp(-k * dt)`.

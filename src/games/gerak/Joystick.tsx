@@ -3,8 +3,9 @@ import type { PropsPemain } from '../tipe';
 
 /** Goyangan jempol di tengah tidak dihitung. */
 const ZONA_DIAM = 0.14;
-/** Menyetir: titik tengahnya di tempat jempol mendarat, dan geseran sejauh ini sudah penuh. */
+/** Titik tengahnya di tempat jempol mendarat, dan geseran sejauh ini sudah penuh. */
 const GESER_SETIR = 85;
+const GESER = 60;
 const DIAM_SETIR = 0.05;
 /** Layar melintang yang diputar lewat CSS: kanan di layar berarti ke bawah di HP. */
 const diputar = (e: Element) => e.closest('.konsol') !== null && matchMedia('(orientation: portrait)').matches;
@@ -15,7 +16,7 @@ export function Joystick({ gerak, warna, mendatar = false, children }: { gerak: 
   const bidang = useRef<HTMLDivElement>(null);
   const kenop = useRef<HTMLDivElement>(null);
   const jari = useRef<number | null>(null);
-  const asal = useRef(0);
+  const asal = useRef<readonly [number, number] | null>(null);
   const panah = useRef(new Set<string>());
 
   const atur = (x: number, tegak: number) => {
@@ -32,17 +33,16 @@ export function Joystick({ gerak, warna, mendatar = false, children }: { gerak: 
   };
   const dariJari = (e: PointerEvent) => {
     // Jempol pertama diangkat selagi yang kedua menempel: yang kedua mengambil alih.
-    if (jari.current === null && e.buttons) [jari.current, asal.current] = [e.pointerId, Number.NaN];
+    if (jari.current === null && e.buttons) [jari.current, asal.current] = [e.pointerId, null];
     if (jari.current !== e.pointerId) return;
-    if (mendatar) {
-      const kini = diputar(e.currentTarget) ? e.clientY : e.clientX;
-      if (Number.isNaN(asal.current)) asal.current = kini;
-      // Titik tengah ikut terseret, jadi berbalik arah langsung terasa walau jempolnya sudah jauh.
-      asal.current = Math.min(kini + GESER_SETIR, Math.max(kini - GESER_SETIR, asal.current));
-      return atur((kini - asal.current) / GESER_SETIR, 0);
-    }
-    const rel = e.currentTarget.querySelector('.joystick-rel')!.getBoundingClientRect();
-    atur((e.clientX - rel.left - rel.width / 2) / (rel.width / 2), (e.clientY - rel.top - rel.height / 2) / (rel.height / 2));
+    const [x, y] = diputar(e.currentTarget) ? [e.clientY, -e.clientX] : [e.clientX, e.clientY];
+    const jangkau = mendatar ? GESER_SETIR : GESER;
+    asal.current ??= [x, y];
+    const [dx, dy] = [x - asal.current[0], mendatar ? 0 : y - asal.current[1]];
+    // Titik tengah ikut terseret, jadi berbalik arah langsung terasa walau jempolnya sudah jauh.
+    const lebih = Math.max(1, Math.hypot(dx, dy) / jangkau);
+    asal.current = [x - dx / lebih, y - dy / lebih];
+    atur(dx / lebih / jangkau, dy / lebih / jangkau);
   };
   const lepas = (e: PointerEvent) => {
     if (jari.current !== e.pointerId) return;
@@ -79,7 +79,7 @@ export function Joystick({ gerak, warna, mendatar = false, children }: { gerak: 
       ref={bidang} className={`joystick ${mendatar ? 'mendatar' : ''}`} role="application" aria-label={mendatar ? 'Setir. Sentuh di mana saja lalu geser ke kiri dan kanan, atau pakai tombol panah.' : 'Joystick. Geser jempol, atau pakai tombol panah.'} tabIndex={0}
       onPointerDown={(e) => {
         if (jari.current !== null) return;
-        [jari.current, asal.current] = [e.pointerId, Number.NaN];
+        [jari.current, asal.current] = [e.pointerId, null];
         e.currentTarget.setPointerCapture(e.pointerId);
         dariJari(e);
       }}

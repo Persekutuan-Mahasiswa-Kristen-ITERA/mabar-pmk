@@ -28,6 +28,7 @@ const BUNYI = {
   jala: { bentuk: 'triangle', keras: 0.22, nada: [[523, 0, 0.08], [392, 0.07, 0.08], [262, 0.14, 0.2]] },
   kabut: { bentuk: 'sine', keras: 0.24, nada: [[220, 0, 0.7], [277, 0.1, 0.7], [330, 0.2, 0.7]] },
   kail: { bentuk: 'triangle', keras: 0.22, nada: [[440, 0, 0.06], [587, 0.06, 0.06], [784, 0.12, 0.06], [1047, 0.18, 0.2]] },
+  runtuh: { bentuk: 'sawtooth', keras: 0.12, nada: [[82, 0, 0.3], [62, 0.12, 0.35], [49, 0.28, 0.4]] },
   ikan: { bentuk: 'sine', keras: 0.32, nada: [[165, 0, 0.35], [247, 0.18, 0.35], [330, 0.36, 0.5]] },
   terjala: { bentuk: 'triangle', keras: 0.26, nada: [[330, 0, 0.1], [262, 0.09, 0.1], [165, 0.18, 0.35]] },
   tangkis: { bentuk: 'triangle', keras: 0.24, nada: [[1319, 0, 0.1], [1760, 0.05, 0.25]] },

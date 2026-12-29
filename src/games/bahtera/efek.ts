@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, Color, CylinderGeometry, DoubleSide, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry, ShaderMaterial,
+  BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, CylinderGeometry, DoubleSide, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, ShaderMaterial,
   SphereGeometry, type IUniform,
 } from 'three';
 import { batangKayu, gulungan, ikanBesar, jala, peti } from '../../grafis/benda';
@@ -198,35 +198,6 @@ export class GarisAngin {
       alat.position.set(Math.cos(a) * (2.6 + (i % 4) * 0.7), 1.6 + Math.sin(a) * 1.7, 9 - t * 22);
       alat.scale.set(1, 1, 2.5 * Math.sin(t * Math.PI));
       alat.rotation.set(0, 0, 0);
-      alat.updateMatrix();
-      this.mesh.setMatrixAt(i, alat.matrix);
-    }
-    this.mesh.instanceMatrix.needsUpdate = true;
-  }
-}
-
-const WARNA_KONFETI = ['#f4c64e', '#d8452f', '#2f9e5c', '#fff6e2', '#3c9cc0'].map((w) => new Color(w));
-
-export class Konfeti {
-  readonly mesh: InstancedMesh;
-
-  constructor(private jumlah: number) {
-    this.mesh = new InstancedMesh(new PlaneGeometry(0.2, 0.32), new MeshBasicMaterial({ side: DoubleSide }), jumlah);
-    for (let i = 0; i < jumlah; i++) this.mesh.setColorAt(i, WARNA_KONFETI[i % 5]!);
-    this.mesh.frustumCulled = false;
-    this.mesh.visible = false;
-  }
-
-  /** `lama`: detik sejak mulai turun. */
-  perbarui(x: number, z: number, lama: number) {
-    this.mesh.visible = lama > 0;
-    for (let i = 0; i < this.jumlah && lama > 0; i++) {
-      const acak = (n: number) => { const v = Math.sin(i * n) * 43758.5; return v - Math.floor(v); };
-      const umur = lama * (0.9 + acak(1.3) * 0.7) - acak(7.7) * 2.5;
-      const y = 9 - ((((umur * 2.4) % 9.5) + 9.5) % 9.5);
-      alat.position.set(x + (acak(12.9) - 0.5) * 15 + Math.sin(umur * 2 + i) * 0.5, umur < 0 ? -50 : y, z + (acak(78.2) - 0.5) * 15);
-      alat.rotation.set(umur * 3 + i, umur * 2.2, i);
-      alat.scale.setScalar(1);
       alat.updateMatrix();
       this.mesh.setMatrixAt(i, alat.matrix);
     }

@@ -1,7 +1,6 @@
 import { Color, Mesh, Object3D } from 'three';
-import { AVATAR_ID, type AvatarId } from '../../core/avatar';
-import { KAPAL } from './kapal';
-import { bentukModel, muatModel, pasang, type Bentuk, type Model } from '../../grafis/toon';
+import type { AvatarId } from '../core/avatar';
+import { bentukModel, muatModel, pasang, type Bentuk, type Model } from './toon';
 
 const BAGIAN = ['badan', 'kepala', 'tanganKi', 'tanganKa'] as const;
 
@@ -14,8 +13,8 @@ export class GudangModel {
   private model = new Map<string, Model>();
   private bentuk = new Map<string, Bentuk>();
 
-  async muat() {
-    await Promise.all([...AVATAR_ID, ...KAPAL].map(async (n) => this.model.set(n, await muatModel(n))));
+  async muat(nama: readonly string[]) {
+    await Promise.all(nama.map(async (n) => this.model.set(n, await muatModel(n))));
   }
 
   /** Bentuk dengan warna tim yang sama dipakai bersama. */

@@ -52,7 +52,7 @@ Tipe soal: benar/salah, pilihan ganda, pilih 2 atau lebih, mengurutkan, isian. A
 | 2 | Gambar dan Tebak | 3 | Kanvas, teks |
 | 2 | Siapa Ngibul? (satu orang dapat kata beda) | 4 | Voting |
 | 3 | Balap Bahtera (3D, 3 putaran, 2–4 tim: nakhoda memilih kapal, menyetir, dan memakai item, pendayung mengetuk) | 2 | Setir, tombol item, dan tap |
-| 4 | Tangkap Manna, Sumo Bola, Labirin Kompak | 2–4 | Joystick |
+| 4 | Tangkap Manna, Sumo Bola (3D, lantai batu runtuh dari pinggir), Labirin Kompak | 2–4 | Joystick |
 | Nanti | Bom Waktu, Ular Tangga Kuis, Tebak Gambar, Survei ala Family 100 | — | — |
 
 ## 6. Arsitektur
@@ -67,7 +67,7 @@ Tipe soal: benar/salah, pilihan ganda, pilih 2 atau lebih, mengurutkan, isian. A
 **Batas yang perlu diperhatikan (Supabase paket Free):** 200 koneksi bersamaan dan 100 pesan per detik. Satu broadcast ke banyak HP dihitung per penerima. Kuis aman untuk 30 pemain kalau HP hanya mengirim saat menjawab. **Game joystick bisa melewati batas** (8 pemain × 10 pesan/detik = sekitar 160 kejadian/detik). Untuk tahap 4 dipakai WebRTC (HP langsung ke laptop, Supabase hanya untuk perkenalan awal). Kalau jaringan memblokir, HP otomatis memakai Supabase dengan irama lebih jarang: tetap bisa dimainkan, tetapi gerakannya kurang halus. Halaman `/tes` menunjukkan jalur mana yang didapat.
 
 ## 7. Kebutuhan lain
-- HP: layar potret, tombol minimal 48 px, ringan di HP lama.
+- HP: layar potret (game joystick dan Balap Bahtera selalu melintang), tombol minimal 48 px, ringan di HP lama.
 - Laptop: terbaca dari jarak 5 meter, rasio 16:9, ada tombol layar penuh dan matikan suara.
 - Privasi: hanya nama panggilan; tidak menyimpan data pribadi.
 - Konten: nama, gambar, suara, dan soal buatan sendiri atau berlisensi bebas.

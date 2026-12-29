@@ -6,7 +6,7 @@ Satu dunia yang sama untuk semua game: **pesisir tanah Alkitab menjelang matahar
 
 | Game | Tempat |
 |---|---|
-| Lobby, podium | Dermaga saat senja |
+| Lobby, podium | Undakan batu di tepi teluk, dengan kampung di belakangnya |
 | Balap Bahtera | Sirkuit sungai berkelok |
 | Sumo Bola | Panggung batu bundar di atas air |
 | Tangkap Manna | Perkemahan di padang gurun pagi hari |
@@ -74,7 +74,7 @@ Enam avatar hewan (Dombi, Pati, Iko, Leo, Uta, Kedo) dibuat ulang sebagai 3D **b
 - Nama item, lintasan, dan bentuknya rancangan sendiri; tidak meniru game balap yang sudah ada.
 
 ## Game lain
-- **Sumo Bola:** kamera tetap, miring dari belakang. Karakter di dalam bola kaca, tepi panggung runtuh saat arena menyusut, cipratan saat jatuh.
+- **Sumo Bola:** kamera miring dari belakang yang pelan-pelan mendekat. Karakter di dalam bola kaca. Lantai terdiri dari enam cincin batu yang memerah dan bergetar 1,5 detik, lalu runtuh satu per satu dari luar. Yang jatuh mengapung di air.
 - **Tangkap Manna:** 1–4 pemain memakai layar terbagi dengan kamera di belakang tiap karakter. Lebih dari 4 pemain memakai satu kamera dari belakang rombongan, karena 30 kamera tidak mungkin terbaca.
 - **Labirin Kompak:** layar terbagi per tim, kamera belakang-atas mengikuti bola, dengan minimap kecil.
 - **Adu Kuis:** panggung di belakang panel soal; karakter pemain bereaksi. Field `gambar` opsional per soal: berkas lokal beserta teks alternatif dan sumbernya.
@@ -86,7 +86,7 @@ Lisensi dicek di situs resminya pada 29 Desember 2026. Tiap aset yang jadi dipak
 | Kebutuhan | Kandidat | Lisensi |
 |---|---|---|
 | Karakter, bahtera, gapura, panggung, item | Buatan sendiri di Blender | Milik proyek |
-| Langit, air, tanah, tumbuhan, bangunan, partikel | Buatan sendiri di kode (`src/grafis/`, `dunia.ts` tiap game) | Milik proyek |
+| Langit, air, tanah, tumbuhan, bangunan, partikel | Buatan sendiri di kode (`src/grafis/`, `bahtera/dunia.ts`) | Milik proyek |
 | Efek suara | Kenney: Impact Sounds, Interface Sounds | CC0 |
 | Musik pendek | Kenney: Music Jingles | CC0 |
 | Suara air dan angin | Dibangkitkan browser, seperti suara sekarang | Milik proyek |

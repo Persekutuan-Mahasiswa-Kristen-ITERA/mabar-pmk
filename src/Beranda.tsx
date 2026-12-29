@@ -9,6 +9,10 @@ export function Beranda() {
   const salah = kode.length === 4 && !sah;
   return (
     <main className="beranda">
+      <picture className="beranda-latar">
+        <source media="(max-width: 799px)" srcSet="/3d/beranda-hp.webp" />
+        <img src="/3d/beranda.webp" alt="" width={1190} height={1080} />
+      </picture>
       <section className="sambutan">
         <Logo />
         <h1>Mabar PMK</h1>

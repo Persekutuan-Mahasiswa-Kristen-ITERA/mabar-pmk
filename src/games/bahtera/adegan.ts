@@ -1,14 +1,16 @@
 import {
-  BufferAttribute, BufferGeometry, DirectionalLight, DoubleSide, DynamicDrawUsage, Fog, HemisphereLight, IcosahedronGeometry,
-  InstancedMesh, MathUtils, Mesh, MeshBasicMaterial, NoToneMapping, Object3D, PCFShadowMap, PerspectiveCamera, Scene, ShaderMaterial, Vector3, WebGLRenderer,
+  BufferAttribute, BufferGeometry, DirectionalLight, DoubleSide, DynamicDrawUsage, Fog, HemisphereLight,
+  MathUtils, Mesh, NoToneMapping, Object3D, PCFShadowMap, PerspectiveCamera, Scene, ShaderMaterial, WebGLRenderer,
 } from 'three';
-import type { AvatarId } from '../../core/avatar';
+import { AVATAR_ID, type AvatarId } from '../../core/avatar';
 import type { Kualitas } from '../../grafis/kualitas';
+import { MATAHARI, WARNA_KABUT, type Dunia } from '../../grafis/alam';
+import { GudangModel, tanpaBayangan, type Tokoh } from '../../grafis/gudang';
+import { Cipratan, Konfeti, rentang } from '../../grafis/partikel';
 import { bahanGaris, buang } from '../../grafis/toon';
-import { GudangModel, tanpaBayangan, type Tokoh } from './awak';
-import { buatDunia, MATAHARI, WARNA_KABUT, type Dunia } from './dunia';
-import { BendaLepas, GarisAngin, Konfeti, kubah, pitaArus, pusaran } from './efek';
-import type { Kapal as JenisKapal } from './kapal';
+import { buatDunia } from './dunia';
+import { BendaLepas, GarisAngin, kubah, pitaArus, pusaran } from './efek';
+import { KAPAL, type Kapal as JenisKapal } from './kapal';
 import { LAMA_GOYAH, SKALA, type Arena, type Bahtera, type Peristiwa } from './simulasi';
 import { WARNA_TIM } from './warna';
 
@@ -90,38 +92,6 @@ class Jejak {
   }
 }
 
-/** Butir air bergaya kartun: bola putih kecil yang terlempar lalu mengecil. */
-class Cipratan {
-  readonly mesh: InstancedMesh;
-  private butir: { p: Vector3; v: Vector3; umur: number; lama: number; besar: number }[] = [];
-  private alat = new Object3D();
-
-  constructor(private maks: number) {
-    this.mesh = new InstancedMesh(new IcosahedronGeometry(1, 1), new MeshBasicMaterial({ color: '#fdfdf6' }), maks);
-    this.mesh.frustumCulled = false;
-    this.mesh.count = 0;
-  }
-
-  sembur(x: number, y: number, z: number, vx: number, vy: number, vz: number, besar: number) {
-    if (this.butir.length >= this.maks) return;
-    this.butir.push({ p: new Vector3(x, y, z), v: new Vector3(vx, vy, vz), umur: 0, lama: 0.45 + Math.random() * 0.35, besar });
-  }
-
-  perbarui(dt: number) {
-    this.butir = this.butir.filter((b) => (b.umur += dt) < b.lama && b.p.y > -0.3);
-    this.butir.forEach((b, i) => {
-      b.v.y -= 13 * dt;
-      b.p.addScaledVector(b.v, dt);
-      this.alat.position.copy(b.p);
-      this.alat.scale.setScalar(b.besar * Math.sin(Math.min(1, (b.umur / b.lama) * 1.2 + 0.25) * Math.PI));
-      this.alat.updateMatrix();
-      this.mesh.setMatrixAt(i, this.alat.matrix);
-    });
-    this.mesh.count = this.butir.length;
-    this.mesh.instanceMatrix.needsUpdate = true;
-  }
-}
-
 interface Kapal {
   jenis: JenisKapal | null;
   akar: Object3D;
@@ -146,7 +116,7 @@ export async function buatAdegan(wadah: HTMLElement, jumlah: number, kualitas: K
   const gudang = new GudangModel();
   const [renderer] = await Promise.all([
     Promise.resolve().then(() => new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })),
-    gudang.muat(),
+    gudang.muat([...AVATAR_ID, ...KAPAL]),
     document.fonts.load("800 92px 'Oxanium Variable'"),
   ]);
   return new Adegan(wadah, renderer, gudang, jumlah, kualitas);
@@ -413,5 +383,3 @@ class Adegan {
     this.renderer.domElement.remove();
   }
 }
-
-const rentang = (n: number) => (Math.random() - 0.5) * 2 * n;

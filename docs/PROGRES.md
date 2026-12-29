@@ -9,7 +9,23 @@ Diperbarui 29 Desember 2026.
 | 2b Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | Selesai dan lolos di Supabase, **menunggu uji HP asli** |
 | 3 Sprite, suara, Balap Bahtera | Selesai dan lolos di Supabase, **menunggu uji main bareng teman PMK** |
 | 4 Game joystick | Tiga game jadi, **menunggu uji nyata di HP dan WiFi kampus** |
-| Visual 3D (branch `visual-3d`) | Langkah 1 dan 2 disetujui. Langkah 3 dicoba dan direvisi (3b), **menunggu dicoba lagi** |
+| Visual 3D (branch `visual-3d`) | Langkah 1 dan 2 disetujui. Langkah 3 dicoba dan direvisi (3b). Langkah 4a (Sumo, lobby, podium, beranda) **menunggu dicoba** |
+
+## Visual 3D, langkah 4a: Sumo Bola, lobby, podium, beranda
+**Jadi:** Sumo Bola 3D di panggung batu di tengah teluk; lobby 3D tempat karakter pemain melompat masuk; podium 3D untuk semua game; beranda bergambar; HP untuk Sumo, Manna, dan Labirin sekarang melintang seperti Balap Bahtera.
+
+**Keputusan**
+- Arena tidak lagi mengecil halus: enam cincin batunya runtuh satu per satu, dari sepertiga ronde sampai 93%. Cincin yang akan runtuh memerah dan bergetar dulu. Poin tidak berubah.
+- Bagian 3D Balap Bahtera yang bisa dipakai bersama pindah ke `src/grafis/`.
+- Titik tengah joystick ada di tempat jempol mendarat, di mana saja di dalam kotaknya.
+- Di beranda, gambar latarnya hasil tangkapan adegan, jadi HP tidak mengunduh Three.js.
+- Kalau WebGL gagal: Sumo memakai denah dari atas, lobby dan podium memakai tampilan biasa.
+
+**Hasil uji:** 134 test dan build lolos. Sumo dengan 1, 2, 3, 4, 6, dan 30 HP simulasi sampai podium, 60 fps di 1366×768 dan (30 pemain) 1920×1080. Refresh, pemain pergi, tanpa WebGL, dan kualitas rendah lolos. `qa-tester` menemukan 8 hal tampilan (0 kritis); 6 diperbaiki. Ditemukan juga bahwa simulasi berhenti saat tab laptop disembunyikan padahal waktunya jalan; sudah diperbaiki di Sumo dan Balap Bahtera.
+
+**Dibiarkan:** papan hasil bisa menutupi pemain yang mengapung; angka hitung mundur sesaat menutupi bola di depan; Manna dan Labirin masih berhenti saat tab laptop disembunyikan, sampai pindah ke 3D.
+
+**Belum:** HP asli dan 30 pemain sungguhan.
 
 ## Visual 3D, langkah 3b: revisi Balap Bahtera
 Masukan pemilik proyek: setir susah dikendalikan, HP harus melintang, kapal kebesaran, tantangan kurang, lintasan per putaran, item lebih beragam, pilih kapal dulu, dan karakter jangan hewan saja.

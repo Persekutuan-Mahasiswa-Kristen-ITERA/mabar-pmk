@@ -20,7 +20,7 @@ Token ada di `:root` pada `src/gaya.css`; jangan menulis hex langsung di kompone
 Oxanium (judul, tombol, kode, angka) dan Exo 2 (teks lain). Playfair Display, Plus Jakarta Sans, Fredoka, dan Nunito sudah diganti atas permintaan pemilik proyek; jangan dipakai lagi.
 
 ## Ciri khas
-- Segel: cincin emas bersegmen yang berputar pelan membingkai QR di lobby (`src/host/SegelQr.tsx`); timer memakai segmen yang sama. Pemain duduk di kiri dan kanannya.
+- Segel: cincin emas bersegmen yang berputar pelan membingkai QR di lobby (`src/host/SegelQr.tsx`); timer memakai segmen yang sama. Panelnya di kiri; pemain berdiri di undakan 3D di kanan.
 - Sudut terpotong memakai `corner-shape: bevel`; browser yang belum mendukung menampilkan sudut membulat.
 - Logo resmi tidak diubah dan tidak dipotong.
 
@@ -28,7 +28,7 @@ Oxanium (judul, tombol, kode, angka) dan Exo 2 (teks lain). Playfair Display, Pl
 16:9, pertanyaan minimal 48 px, satu fokus per layar, timer besar, kode room selalu terlihat di lobby.
 
 ## HP
-Potret, satu tangan, tombol minimal 48 px, tanpa scroll saat menjawab. Selalu jelas statusnya: menunggu, terkirim, benar, salah, terputus.
+Potret (game joystick dan Balap Bahtera memakai `.konsol` yang selalu melintang), satu tangan, tombol minimal 48 px, tanpa scroll saat menjawab. Selalu jelas statusnya: menunggu, terkirim, benar, salah, terputus.
 
 ## Rasa permainan
 Animasi 150–300 ms, efek suara di layar saja, ada tombol mute, hormati `prefers-reduced-motion`.

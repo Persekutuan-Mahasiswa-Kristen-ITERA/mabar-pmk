@@ -2,7 +2,6 @@ import type { Arah } from '../../core/gerak';
 
 export const PUSAT = { x: 640, y: 360 };
 export const JARI_AWAL = 330;
-const JARI_AKHIR = 70;
 const DORONG = 1500;
 const GESEKAN = 1.9;
 /** Lebih dari 1 supaya benturan terasa melempar. */
@@ -15,13 +14,30 @@ export interface Bola {
   vy: number;
 }
 
+/** Dua bola bertemu di titik ini. */
+export interface Kena {
+  x: number;
+  y: number;
+  keras: number;
+  antara: readonly [string, string];
+}
+
 /** Makin ramai makin kecil, supaya semua muat berdiri. */
 export const jariBola = (peserta: number) => Math.max(24, 48 - peserta);
 
-/** Arena utuh di seperempat awal, lalu menyusut terus. */
+/** Lantai arena tersusun dari cincin batu yang runtuh satu per satu dari luar. */
+export const CINCIN = 6;
+export const LEBAR_CINCIN = 42;
+/** Cincin berikutnya bergetar dulu selama ini, dalam ms. */
+export const PERINGATAN = 1_500;
+
+/** Kapan cincin ke-`i` (0 yang terluar) runtuh. Arena utuh di sepertiga awal. */
+export const runtuhPada = (i: number, durasi: number) => durasi * (0.33 + (0.6 * i) / (CINCIN - 1));
+
 export function jariArena(lewat: number, durasi: number): number {
-  const t = Math.min(1, Math.max(0, (lewat / durasi - 0.25) / 0.7));
-  return JARI_AWAL + (JARI_AKHIR - JARI_AWAL) * t;
+  let runtuh = 0;
+  while (runtuh < CINCIN && lewat >= runtuhPada(runtuh, durasi)) runtuh++;
+  return JARI_AWAL - LEBAR_CINCIN * runtuh;
 }
 
 export function susunBola(peserta: readonly string[]): Map<string, Bola> {
@@ -33,7 +49,7 @@ export function susunBola(peserta: readonly string[]): Map<string, Bola> {
 }
 
 /** Maju `dt` detik. Yang jatuh dikeluarkan dari `bola` dan dikembalikan. */
-export function majuSumo(bola: Map<string, Bola>, dt: number, arah: (id: string) => Arah | null, r: number, jari: number): { jatuh: string[]; benturan: number } {
+export function majuSumo(bola: Map<string, Bola>, dt: number, arah: (id: string) => Arah | null, r: number, jari: number): { jatuh: string[]; benturan: number; kena: Kena[] } {
   const rem = Math.exp(-GESEKAN * dt);
   for (const [id, b] of bola) {
     const a = arah(id) ?? { x: 0, y: 0 };
@@ -44,7 +60,9 @@ export function majuSumo(bola: Map<string, Bola>, dt: number, arah: (id: string)
   }
 
   let benturan = 0;
+  const kena: Kena[] = [];
   const daftar = [...bola.values()];
+  const nama = [...bola.keys()];
   for (let i = 0; i < daftar.length; i++) {
     for (let j = i + 1; j < daftar.length; j++) {
       const [a, b] = [daftar[i]!, daftar[j]!];
@@ -66,10 +84,11 @@ export function majuSumo(bola: Map<string, Bola>, dt: number, arah: (id: string)
       b.vx += dorong * nx;
       b.vy += dorong * ny;
       benturan = Math.max(benturan, dekat);
+      kena.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, keras: dekat, antara: [nama[i]!, nama[j]!] });
     }
   }
 
   const jatuh = [...bola].filter(([, b]) => Math.hypot(b.x - PUSAT.x, b.y - PUSAT.y) > jari).map(([id]) => id);
   for (const id of jatuh) bola.delete(id);
-  return { jatuh, benturan };
+  return { jatuh, benturan, kena };
 }

@@ -38,6 +38,7 @@ export class Balapan {
   private ronde = '';
   private kapal = '';
   private bingkai = 0;
+  private detak = 0;
   private terakhir = performance.now();
   private kabarPada = 0;
   private laporPada = 0;
@@ -49,6 +50,8 @@ export class Balapan {
 
   constructor(private masukan: () => Masukan, private kabari: (k: Kabar) => void) {
     this.bingkai = requestAnimationFrame(this.putar);
+    // Tab yang disembunyikan tidak mendapat frame, padahal waktunya tetap jalan.
+    this.detak = window.setInterval(() => document.hidden && this.jalan(), 250);
   }
 
   /** Menolak kalau WebGL atau modelnya gagal dimuat. */
@@ -72,6 +75,7 @@ export class Balapan {
   tutup() {
     this.versi++;
     cancelAnimationFrame(this.bingkai);
+    clearInterval(this.detak);
     suara.aturAir(null);
     this.lepasAdegan();
   }
@@ -92,11 +96,16 @@ export class Balapan {
     });
   }
 
-  private putar = (kini: number) => {
+  private putar = () => {
     this.bingkai = requestAnimationFrame(this.putar);
+    this.jalan();
+  };
+
+  private jalan() {
+    const kini = performance.now();
     const nyata = (kini - this.terakhir) / 1000;
     this.terakhir = kini;
-    const dt = Math.min(0.1, Math.max(0, nyata));
+    const dt = Math.min(document.hidden ? 1.5 : 0.1, Math.max(0, nyata));
     const m = this.masukan();
     const { state } = m;
     const ronde = `${state.sesi}:${state.indeks}`;
@@ -129,7 +138,7 @@ export class Balapan {
     }
     const cepat = Math.max(0, ...this.arena.bahtera.map((b) => Math.hypot(b.vx, b.vz)));
     suara.aturAir(m.jeda ? null : 0.35 + Math.min(1, cepat / 20) * 0.65);
-    if (this.adegan) this.lukis(m, dt, waktu);
+    if (this.adegan && !document.hidden) this.lukis(m, dt, waktu);
     if (this.adegan && !document.hidden) this.ukurFps(nyata);
     if (kini - this.kabarPada > JEDA_KABAR) {
       this.kabarPada = kini;
@@ -139,7 +148,7 @@ export class Balapan {
         bahtera: this.arena.bahtera.map((b, t) => ({ x: b.x, z: b.z, s: b.s, posisi: urutan.indexOf(t) + 1, tenaga: b.tenaga, finis: b.finis, item: b.item, kabut: b.kabut > 0 })),
       });
     }
-  };
+  }
 
   private lukis({ state, pemain }: Masukan, dt: number, waktu: number) {
     const orang = (id: string) => pemain.filter((p) => p.id === id).map(({ avatar }) => ({ id, avatar }));

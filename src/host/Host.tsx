@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MAKS_PEMAIN, type Room } from '../core/room';
 import { infoGame } from '../games/daftar';
 import { GAME_HOST } from '../games/host';
 import { pakaiToko } from '../core/toko';
 import { Avatar, HalamanPesan, IkonBisu, IkonLayarPenuh, IkonMahkota, IkonPutus, IkonSuara, Logo, Pita } from '../ui';
 import { kualitasGambar } from '../grafis/kualitas';
+import { warnaPeserta } from '../games/gerak/warna';
+import { Dermaga3D } from './Dermaga3D';
 import { Juara } from './Juara';
 import { SegelQr } from './SegelQr';
 import { SesiHost } from './sesi';
@@ -46,7 +48,7 @@ export function Host() {
           <Logo />
           <h1>{infoGame(room.game.id)?.nama}</h1>
           <p className="kode-kecil">Kode <strong>{room.kode}</strong></p>
-          {modul.tigaD && modul.logika.tahap(state) !== 'juara' && <TombolKualitas />}
+          {(modul.tigaD || modul.logika.tahap(state) === 'juara') && <TombolKualitas />}
           <TombolSuara />
           <LayarPenuh />
         </header>
@@ -58,25 +60,24 @@ export function Host() {
   }
 
   const lokal = ['localhost', '127.0.0.1'].includes(location.hostname);
-  // Pemain mengisi dua sisi bergantian, jadi urutan bergabung tetap terbaca dari atas.
-  const kiri = room.pemain.filter((_, i) => i % 2 === 0);
-  const kanan = room.pemain.filter((_, i) => i % 2 === 1);
-  const baris = Math.max(10, kiri.length);
-
   return (
-    <main className="layar" style={{ '--baris': baris } as CSSProperties}>
+    <main className="layar">
       {pita}
+      <Dermaga3D
+        orang={room.pemain.map((p, i) => ({ id: p.id, nama: p.nama, avatar: p.avatar, warna: warnaPeserta(i), terputus: p.terputusSejak !== null, master: p.id === room.masterId }))}
+        tutupKiri={0.36} pesta={false}
+      >
+        <DaftarPemain pemain={room.pemain} masterId={room.masterId} />
+      </Dermaga3D>
       <header>
         <Logo />
         <h1>{room.game ? `Berikutnya: ${infoGame(room.game.id)?.nama}` : 'Mabar PMK'}</h1>
         {room.coba && <p className="tanda-coba">Mode coba</p>}
         <p className="jumlah"><strong>{room.pemain.length}</strong> dari {MAKS_PEMAIN} pemain</p>
+        <TombolKualitas />
         <TombolSuara />
         <LayarPenuh />
       </header>
-      <Sisi nama="kiri" pemain={kiri} masterId={room.masterId}>
-        Arahkan kamera HP ke lingkaran ini.
-      </Sisi>
       <section className="tengah" aria-label="Cara bergabung">
         <SegelQr alamat={`${location.origin}/play/${room.kode}`} />
         <p>
@@ -86,25 +87,14 @@ export function Host() {
         </p>
         <p className="kode">{room.kode}</p>
       </section>
-      <Sisi nama="kanan" pemain={kanan} masterId={room.masterId}>
-        {room.pemain.length === 0 ? 'Yang pertama masuk jadi master room.' : 'Ajak teman di sebelahmu, masih banyak tempat.'}
-      </Sisi>
+      {room.pemain.length < 2 && <p className="ajakan">{room.pemain.length === 0 ? 'Arahkan kamera HP ke lingkaran. Yang pertama masuk jadi master room.' : 'Ajak teman di sebelahmu, masih banyak tempat.'}</p>}
     </main>
   );
 }
 
-interface SisiProps {
-  nama: 'kiri' | 'kanan';
-  pemain: Room['pemain'];
-  masterId: string | null;
-  /** Ajakan yang tampil selama sisi ini belum ditempati. */
-  children: string;
-}
-
-function Sisi({ nama, pemain, masterId, children }: SisiProps) {
-  if (pemain.length === 0) return <p className={`sisi ajakan ${nama}`}>{children}</p>;
+function DaftarPemain({ pemain, masterId }: { pemain: Room['pemain']; masterId: string | null }) {
   return (
-    <ul className={`sisi ${nama}`} aria-label={`Pemain di sisi ${nama}`}>
+    <ul className="hadir" aria-label="Pemain di room">
       {pemain.map((p) => (
         <li key={p.id} className={p.terputusSejak === null ? '' : 'terputus'}>
           <Avatar id={p.avatar} rasa={p.terputusSejak === null ? 'biasa' : 'sedih'} />

@@ -38,7 +38,7 @@ export function RuangMain({ sesi, state }: { sesi: SesiPemain; state: StatePemai
           {game.tahap === 'juara' ? (
             modul.AkhirView
               ? <modul.AkhirView data={game.data} saya={identitas.id} pemain={room.pemain} />
-              : <Akhir room={room} saya={identitas.id} />
+              : modul.gerak ? <div className="konsol hasil-konsol"><Akhir room={room} saya={identitas.id} /></div> : <Akhir room={room} saya={identitas.id} />
           ) : (
             <modul.PlayerView
               data={game.data} rahasia={rahasia?.roundId === game.roundId ? rahasia.data : null} tahap={game.tahap} roundId={game.roundId} saya={identitas.id} pemain={room.pemain}
