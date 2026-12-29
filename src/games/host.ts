@@ -21,7 +21,7 @@ import type { SisiHost } from './tipe';
 export const GAME_HOST: Record<string, SisiHost> = {
   kuis: { logika: logikaKuis, HostView: KuisHost, siapkan: siapkanPanggung, tigaD: true } as unknown as SisiHost,
   angka: { logika: logikaAngka, HostView: AngkaHost, siapkan: siapkanPanggung, tigaD: true } as unknown as SisiHost,
-  gambar: { logika: logikaGambar, HostView: GambarHost } as unknown as SisiHost,
+  gambar: { logika: logikaGambar, HostView: GambarHost, siapkan: siapkanPanggung, tigaD: true } as unknown as SisiHost,
   ngibul: { logika: logikaNgibul, HostView: NgibulHost } as unknown as SisiHost,
   bahtera: { logika: logikaBahtera, HostView: BahteraHost, JuaraView: BahteraJuara, siapkan: siapkanBahtera, tigaD: true } as unknown as SisiHost,
   manna: { logika: logikaManna, HostView: MannaHost, siapkan: siapkanManna, tigaD: true } as unknown as SisiHost,

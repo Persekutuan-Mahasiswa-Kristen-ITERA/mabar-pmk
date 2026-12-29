@@ -9,7 +9,21 @@ Diperbarui 29 Desember 2026.
 | 2b Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | Selesai dan lolos di Supabase, **menunggu uji HP asli** |
 | 3 Sprite, suara, Balap Bahtera | Selesai dan lolos di Supabase, **menunggu uji main bareng teman PMK** |
 | 4 Game joystick | Tiga game jadi, **menunggu uji nyata di HP dan WiFi kampus** |
-| Visual 3D (branch `visual-3d`) | Langkah 1 dan 2 disetujui. Langkah 3 dicoba dan direvisi (3b). Langkah 4a (Sumo, lobby, podium, beranda), 4b (Tangkap Manna), 4c (Labirin Kompak), dan 4d (Adu Kuis) **menunggu dicoba** |
+| Visual 3D (branch `visual-3d`) | Langkah 1 dan 2 disetujui. Langkah 3 dicoba dan direvisi (3b). Langkah 4a (Sumo, lobby, podium, beranda), 4b (Tangkap Manna), 4c (Labirin Kompak), 4d (Adu Kuis), 4e (Tebak Angka), dan 4f (Gambar dan Tebak) **menunggu dicoba** |
+
+## Visual 3D, langkah 4e dan 4f: Tebak Angka, Gambar dan Tebak
+**Jadi:** Tebak Angka memakai panggung Adu Kuis; setelah ronde selesai tiap karakter memegang papan angka tebakannya. Gambar dan Tebak punya bengkel lukis: kertas di penyangga, penggambar di atas peti, penebak berbaris. Keduanya punya thumbnail.
+
+**Keputusan**
+- Aturan, poin, dan tampilan HP tidak berubah.
+- Kertas gambar tetap SVG di HTML supaya tajam; penyangga 3D mengikuti letaknya di layar. Kertasnya jadi lebih kecil daripada versi lama, dan mengecil lagi di atas 17 pemain.
+- Daftar tebakan di laptop dibatasi empat baris (tadinya sampai tujuh), supaya tidak menutupi pemain.
+
+**Hasil uji:** 138 test dan build lolos. Dimainkan dengan 3 sampai 30 HP simulasi, tanpa WebGL, kualitas rendah, beberapa giliran sampai podium, penggambar terputus, dan gambar 4000 titik. `qa-tester` tidak menemukan kebocoran; 1 temuan sedang dan 1 ringan diperbaiki.
+
+**Dibiarkan:** panel kanan terpotong di jendela 1024x768 ke bawah; nama panjang terpotong saat pemain banyak; salah ketik satu huruf pada tebakan tetap tampil di laptop.
+
+**Belum:** HP asli dan sentuhan jari.
 
 ## Visual 3D, langkah 4d: Adu Kuis
 **Jadi:** Adu Kuis di panggung kayu bertirai dengan lentera. Semua pemain (sampai 30) berdiri di bawah panel soal dan bereaksi. Soal boleh bergambar, dan ada thumbnail.

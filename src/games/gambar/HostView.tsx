@@ -1,9 +1,14 @@
 import { memo } from 'react';
 import { Avatar, IkonBenar } from '../../ui';
 import { Papan, Timer } from '../Layar';
+import { warnaPeserta } from '../gerak/warna';
+import type { OrangPentas } from '../panggung/adegan';
+import { Panggung3D } from '../panggung/Panggung3D';
 import type { PropsHost } from '../tipe';
 import { panjangKata, type StateGambar } from './logika';
 import { UKURAN } from './tipe';
+
+const BARIS_TEBAKAN = 4;
 
 export function GambarHost({ state, pemain }: PropsHost<StateGambar>) {
   const hasil = state.tahap !== 'ronde';
@@ -11,8 +16,16 @@ export function GambarHost({ state, pemain }: PropsHost<StateGambar>) {
   const nama = (id: string) => pemain.find((p) => p.id === id)?.nama ?? 'Pemain';
   const penggambar = pemain.find((p) => p.id === state.penggambar);
   const benar = pemain.filter((p) => Object.hasOwn(state.benar, p.id));
+  // Panelnya hanya muat empat baris; lebih dari itu menutupi pemain di bawahnya.
+  const kena = benar.slice(state.tebakan.length ? -2 : -BARIS_TEBAKAN);
+  const salah = state.tebakan.slice(kena.length - BARIS_TEBAKAN);
+  const orang = pemain.map((p, i): OrangPentas => ({
+    id: p.id, nama: p.nama, avatar: p.avatar, warna: warnaPeserta(i), terputus: p.terputusSejak !== null, pelukis: p.id === state.penggambar,
+    sikap: Object.hasOwn(state.benar, p.id) || (hasil && (state.poin[p.id] ?? 0) > 0) ? 'benar' : !hasil ? 'pikir' : state.jumlahTebak[p.id] ? 'salah' : 'diam',
+    poin: hasil ? state.poin[p.id] : undefined,
+  }));
   return (
-    <section className="kuis">
+    <Panggung3D orang={orang} kelas={`kuis gambar-3d ${pemain.length > 17 ? 'ramai' : ''}`} tempat="bengkel">
       <p className="kuis-info">
         <strong>Giliran {state.indeks + 1} dari {state.kata.length}</strong>
         {penggambar && <span><Avatar id={penggambar.avatar} /> {penggambar.nama} menggambar</span>}
@@ -42,15 +55,15 @@ export function GambarHost({ state, pemain }: PropsHost<StateGambar>) {
               </div>
             </div>
             <ul className="tebakan" aria-label="Tebakan terbaru">
-              {benar.slice(-4).map((p) => <li key={p.id} className="kena"><IkonBenar /> <span className="nama">{p.nama}</span> berhasil!</li>)}
-              {state.tebakan.slice(benar.length ? -3 : -6).map((t, i) => (
+              {kena.map((p) => <li key={p.id} className="kena"><IkonBenar /> <span className="nama">{p.nama}</span> berhasil!</li>)}
+              {salah.map((t, i) => (
                 <li key={i}><strong className="nama">{nama(t.id)}</strong> <span className="nama">{t.teks ?? 'hampir benar!'}</span></li>
               ))}
             </ul>
           </div>
         )}
       </div>
-    </section>
+    </Panggung3D>
   );
 }
 

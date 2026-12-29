@@ -78,7 +78,9 @@ Enam avatar hewan (Dombi, Pati, Iko, Leo, Uta, Kedo) dibuat ulang sebagai 3D **b
 - **Tangkap Manna:** 1–4 pemain memakai layar terbagi dengan kamera di belakang tiap karakter (3 pemain: kotak keempat menampilkan seluruh lapangan). Lebih dari 4 pemain memakai satu kamera dari belakang rombongan, karena 30 kamera tidak mungkin terbaca. Arah kameranya tetap, tidak ikut berputar, supaya "atas" di joystick selalu berarti menjauh dari kamera. Cincin di pasir menandai tempat manna mendarat, dan bakul di punggung terisi menurut poin.
 - **Labirin Kompak:** layar terbagi per tim, kamera belakang-atas mengikuti bola, dengan minimap kecil (3 tim: kotak keempat berisi peta besar). Tiap tim punya labirin sendiri dengan jalan yang sama. Kamera memperlihatkan seluruh labirin selama hitung mundur, lalu turun ke bola. Arahnya tetap, seperti Tangkap Manna. Sampai empat anggota terlihat berlari di belakang bola.
 - **Adu Kuis:** panggung kayu bertirai di belakang panel soal, dengan lentera di tepi. Semua pemain berdiri di sepertiga bawah layar: berpikir, melompat sekali saat jawabannya masuk, lalu bersorak atau menunduk setelah ronde selesai. Sampai 16 orang satu baris, selebihnya dua baris. Field `gambar` opsional per soal (`public/soal/`, dengan teks alternatif dan sumber), hanya tampil di laptop.
-- **Tebak Angka, Gambar dan Tebak, Siapa Ngibul?:** panggung masing-masing seperti tabel di atas.
+- **Tebak Angka:** panggung yang sama dengan Adu Kuis. Setelah ronde selesai tiap karakter memegang papan berisi angka tebakannya; selama ronde angkanya disembunyikan supaya tidak ditiru.
+- **Gambar dan Tebak:** bengkel lukis dengan kertas di penyangga. Kertasnya tetap HTML supaya tajam, dan penyangga 3D mengikuti letaknya. Penggambar berdiri di atas peti di samping kertas, penebak berbaris di depannya.
+- **Siapa Ngibul?:** panggungnya seperti tabel di atas.
 
 ## Daftar aset
 Lisensi dicek di situs resminya pada 29 Desember 2026. Tiap aset yang jadi dipakai dicek lagi, lalu dicatat di `public/CREDITS.md`.

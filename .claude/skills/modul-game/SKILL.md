@@ -30,6 +30,6 @@ Kerangka umum sudah menangani pilih/batal/mulai, cek master dan `roundId`, tombo
 - **Per tim:** pakai `LayarTim.tsx` (laptop) dan `HpTim.tsx` (HP).
 
 ## Three.js
-Game yang isinya panel (kuis, tebakan) dibungkus `Panggung3D` dari `src/games/panggung/`: beri daftar orang beserta sikapnya, isinya tetap HTML. Contoh: `kuis/HostView.tsx`.
+Game yang isinya panel (kuis, tebakan) dibungkus `Panggung3D` dari `src/games/panggung/`: beri daftar orang beserta sikapnya, isinya tetap HTML. Latarnya dipilih lewat `tempat` (`panggung` atau `bengkel`). Contoh: `kuis/HostView.tsx`, `gambar/HostView.tsx`.
 
 Game 3D memakai skill `grafis-3d`. Contoh: `src/games/sumo/` (satu kamera), `src/games/manna/` (layar terbagi atau satu kamera), `src/games/labirin/` (layar per tim), `src/games/bahtera/`.
