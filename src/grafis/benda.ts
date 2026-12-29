@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Euler, IcosahedronGeometry, ExtrudeGeometry, Matrix4, Quaternion, Shape, SphereGeometry, TorusGeometry, Vector3,
+  BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Euler, IcosahedronGeometry, ExtrudeGeometry, Matrix4, PlaneGeometry, Quaternion, Shape, SphereGeometry, TorusGeometry, Vector3,
 } from 'three';
 import { beriWarna, buatBentuk, type Bentuk } from './toon';
 
@@ -250,4 +250,34 @@ export function bolaTim(warna: string, pita: string): Bentuk {
   const cincin = (putar: Titik) => taruh(new TorusGeometry(0.965, 0.085, 7, 36), pita, NOL, putar);
   const kancing = ([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] as const).map((p) => taruh(new SphereGeometry(0.24, 12, 8), '#f4c64e', [p[0] * 0.88, p[1] * 0.88, p[2] * 0.88]));
   return buatBentuk([taruh(new SphereGeometry(1, 28, 20), warna, NOL), cincin(NOL), cincin([Math.PI / 2, 0, 0]), cincin([0, Math.PI / 2, 0]), ...kancing]);
+}
+
+/** Lentera gantung; titik asalnya di ujung atas talinya, lenteranya `tali` meter di bawah. */
+export function lentera(tali: number): Bentuk {
+  const y = -tali;
+  return buatBentuk([
+    taruh(new CylinderGeometry(0.025, 0.025, tali, 5), '#5e3719', [0, y / 2, 0]), taruh(new ConeGeometry(0.42, 0.3, 6), '#7c4a24', [0, y - 0.1, 0]),
+    taruh(new CylinderGeometry(0.3, 0.24, 0.62, 6), '#ffc94a', [0, y - 0.55, 0]), taruh(new CylinderGeometry(0.33, 0.33, 0.08, 6), '#7c4a24', [0, y - 0.26, 0]), taruh(new CylinderGeometry(0.29, 0.25, 0.1, 6), '#7c4a24', [0, y - 0.9, 0]),
+    ...Array.from({ length: 6 }, (_, i) => { const a = (i / 6) * Math.PI * 2; return taruh(new CylinderGeometry(0.022, 0.022, 0.64, 4), '#7c4a24', [Math.sin(a) * 0.28, y - 0.56, Math.cos(a) * 0.28]); }),
+  ], [taruh(new SphereGeometry(0.13, 8, 6), '#fff3b0', [0, y - 0.6, 0.2], NOL, [1, 1.5, 0.5])]);
+}
+
+/** Kain tirai berlipat menghadap +z, dari x 0 sampai `lebar`, dengan pinggiran emas di bawah. */
+export function tirai(lebar: number, tinggi: number, lipatan: number, terang: string, gelap: string): BufferGeometry {
+  const g = ubah(new PlaneGeometry(lebar, tinggi, lipatan * 8, 2).translate(lebar / 2, tinggi / 2, 0), (v) => {
+    // Baris tengahnya diturunkan jadi batas pinggiran emas.
+    if (Math.abs(v.y - tinggi / 2) < 0.01) v.y = 0.4;
+    v.z = Math.sin((v.x / lebar) * lipatan * Math.PI * 2) * 0.32 * (1.15 - (v.y / tinggi) * 0.3);
+  }).toNonIndexed();
+  const p = g.getAttribute('position');
+  const [a, b, emas] = [terang, gelap, '#e8b53a'].map((w) => new Color(w));
+  beriWarna(g, a!);
+  const warna = g.getAttribute('color');
+  // Warnanya per segitiga supaya batas lipatannya tegas.
+  for (let i = 0; i < p.count; i += 3) {
+    const [x, y] = [(p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, Math.min(p.getY(i), p.getY(i + 1), p.getY(i + 2))];
+    const w = y < 0.01 ? emas! : Math.sin((x / lebar) * lipatan * Math.PI * 2 + 0.5) > -0.35 ? a! : b!;
+    for (let k = i; k < i + 3; k++) warna.setXYZ(k, w.r, w.g, w.b);
+  }
+  return g;
 }

@@ -12,13 +12,14 @@ import { MannaHost, siapkanManna } from './manna/HostView';
 import { logikaManna } from './manna/logika';
 import { NgibulHost } from './ngibul/HostView';
 import { logikaNgibul } from './ngibul/logika';
+import { siapkanPanggung } from './panggung/Panggung3D';
 import { siapkanSumo, SumoHost } from './sumo/HostView';
 import { logikaSumo } from './sumo/logika';
 import type { SisiHost } from './tipe';
 
 /** Hanya untuk laptop: berisi soal, kunci, dan kata rahasia. Jangan diimpor dari `src/player`. */
 export const GAME_HOST: Record<string, SisiHost> = {
-  kuis: { logika: logikaKuis, HostView: KuisHost } as unknown as SisiHost,
+  kuis: { logika: logikaKuis, HostView: KuisHost, siapkan: siapkanPanggung, tigaD: true } as unknown as SisiHost,
   angka: { logika: logikaAngka, HostView: AngkaHost } as unknown as SisiHost,
   gambar: { logika: logikaGambar, HostView: GambarHost } as unknown as SisiHost,
   ngibul: { logika: logikaNgibul, HostView: NgibulHost } as unknown as SisiHost,

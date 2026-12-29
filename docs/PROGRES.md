@@ -9,7 +9,22 @@ Diperbarui 29 Desember 2026.
 | 2b Tebak Angka, Gambar dan Tebak, Siapa Ngibul? | Selesai dan lolos di Supabase, **menunggu uji HP asli** |
 | 3 Sprite, suara, Balap Bahtera | Selesai dan lolos di Supabase, **menunggu uji main bareng teman PMK** |
 | 4 Game joystick | Tiga game jadi, **menunggu uji nyata di HP dan WiFi kampus** |
-| Visual 3D (branch `visual-3d`) | Langkah 1 dan 2 disetujui. Langkah 3 dicoba dan direvisi (3b). Langkah 4a (Sumo, lobby, podium, beranda), 4b (Tangkap Manna), dan 4c (Labirin Kompak) **menunggu dicoba** |
+| Visual 3D (branch `visual-3d`) | Langkah 1 dan 2 disetujui. Langkah 3 dicoba dan direvisi (3b). Langkah 4a (Sumo, lobby, podium, beranda), 4b (Tangkap Manna), 4c (Labirin Kompak), dan 4d (Adu Kuis) **menunggu dicoba** |
+
+## Visual 3D, langkah 4d: Adu Kuis
+**Jadi:** Adu Kuis di panggung kayu bertirai dengan lentera. Semua pemain (sampai 30) berdiri di bawah panel soal dan bereaksi. Soal boleh bergambar, dan ada thumbnail.
+
+**Keputusan**
+- Selama ronde karakter hanya menunjukkan siapa yang sudah menjawab. Benar atau salah baru terlihat setelah ronde selesai, karena layarnya dilihat semua orang.
+- Gambar soal hanya tampil di laptop dan tidak dikirim ke HP. Belum ada soal yang bergambar.
+- Panggungnya (`games/panggung/`) dan barisan pemainnya (`grafis/barisan.ts`, dipakai juga lobby dan podium) dibuat bersama untuk game panel lain. Digambar sekitar 30 fps.
+- Pertanyaan panjang di layar setinggi 720 piksel memakai huruf 42 px, di bawah patokan 48 px, supaya muat di atas panggung.
+
+**Hasil uji:** 138 test dan build lolos. Dimainkan sampai podium dengan 3, 4, 5, 6, 14, dan 30 HP simulasi, di ukuran 1024×768 sampai 1920×1080, juga tanpa WebGL, kualitas rendah, dan setelah refresh. `qa-tester` menemukan 4 hal ringan; 3 diperbaiki.
+
+**Dibiarkan:** kalau pemain dikeluarkan, pemain sesudahnya berganti warna dan muncul ulang (sudah begitu di lobby).
+
+**Belum:** HP asli dan laptop acara.
 
 ## Visual 3D, langkah 4c: Labirin Kompak
 **Jadi:** Labirin Kompak 3D di lorong kota batu pasir, layar terbagi untuk 1–4 tim, minimap per tim (peta besar kalau 3 tim), anggota tim berlari di belakang bola, dan thumbnail. Phaser dihapus.

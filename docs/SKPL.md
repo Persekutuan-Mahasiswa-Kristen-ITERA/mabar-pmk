@@ -54,7 +54,7 @@ Prioritas: W = wajib (MVP), P = penting (tahap 2), T = tambahan.
 | F-06 | Master memilih game; game yang kurang pemain dikunci | W | UC03 |
 | F-07 | Master memilih kelompok, sub-kategori, jumlah soal, waktu | W | UC04 |
 | F-08 | Master memulai, melanjutkan, melewati, mengakhiri | W | UC05 |
-| F-09 | Kuis mendukung benar/salah, pilihan ganda, pilih banyak, urutkan, isian | W | UC06 |
+| F-09 | Kuis mendukung benar/salah, pilihan ganda, pilih banyak, urutkan, isian; soal boleh bergambar (tampil di laptop saja) | W | UC06 |
 | F-10 | Satu jawaban per pemain per ronde; jawaban telat ditolak | W | UC06 |
 | F-11 | Sistem menghitung poin dan menampilkan peringkat | W | UC07 |
 | F-12 | HP yang tersambung ulang memulihkan nama dan skor | W | UC09 |

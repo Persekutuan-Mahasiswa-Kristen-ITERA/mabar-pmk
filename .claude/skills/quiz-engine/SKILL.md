@@ -9,13 +9,19 @@ description: >-
 ## Tipe
 ```ts
 type Soal = { id: string; kelompok: 'sekolah'|'umum'|'pmk'; jenjang?: 'sd'|'smp'|'sma';
-  kategori: string; pertanyaan: string; sumber?: string } & (
+  kategori: string; pertanyaan: string; sumber?: string;
+  gambar?: { berkas: string; alt: string; sumber: string } } & (
   | { tipe: 'benar_salah'; kunci: boolean }
   | { tipe: 'pilihan_ganda'; opsi: string[]; kunci: number }
   | { tipe: 'pilih_banyak'; opsi: string[]; kunci: number[] }
   | { tipe: 'urutkan'; item: string[] }   // disimpan dalam urutan benar
   | { tipe: 'isian'; kunci: string[] });  // semua ejaan yang diterima
 ```
+
+`gambar` hanya tampil di laptop. `publikkan` tidak mengirimnya, karena nama berkas atau `alt` bisa membocorkan jawaban.
+
+## Tampilan laptop
+Panel HTML di atas panggung 3D (`src/games/panggung/`). Selama ronde karakter hanya menunjukkan siapa yang sudah menjawab; benar atau salah baru terlihat setelah ronde selesai.
 
 ## Tampilan HP
 - benar/salah: 2 tombol besar.

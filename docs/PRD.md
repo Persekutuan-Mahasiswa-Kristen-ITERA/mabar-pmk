@@ -47,7 +47,7 @@ Tipe soal: benar/salah, pilihan ganda, pilih 2 atau lebih, mengurutkan, isian. A
 ## 5. Daftar game
 | Tahap | Game | Min. pemain | Input HP |
 |---|---|---|---|
-| MVP | Adu Kuis | 1 | Tombol, teks |
+| MVP | Adu Kuis (3D, panggung bertirai) | 1 | Tombol, teks |
 | 2 | Tebak Angka (paling dekat menang) | 2 | Angka |
 | 2 | Gambar dan Tebak | 3 | Kanvas, teks |
 | 2 | Siapa Ngibul? (satu orang dapat kata beda) | 4 | Voting |

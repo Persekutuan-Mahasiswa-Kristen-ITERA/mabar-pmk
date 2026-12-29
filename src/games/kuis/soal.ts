@@ -11,6 +11,8 @@ const dasar = {
   // Batas panjang mengikuti ruang di layar laptop dan HP 360x640.
   pertanyaan: z.string().min(1).max(110),
   sumber: z.string().optional(),
+  /** Berkas di `public/soal/`. Hanya tampil di laptop; nama berkas dan `alt` bisa membocorkan jawaban, jadi tidak dikirim ke HP. */
+  gambar: z.object({ berkas: z.string().regex(/^[a-z0-9-]+\.(webp|png|jpg|svg)$/), alt: z.string().min(1).max(160), sumber: z.string().min(1) }).optional(),
 };
 const Teks = z.string().min(1).max(32);
 

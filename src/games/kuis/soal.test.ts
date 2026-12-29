@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BANK, BERKAS_SOAL, hitungTersedia } from './bank';
 import { KATEGORI, kunciKategori } from './kategori';
@@ -50,6 +51,12 @@ describe('nilai', () => {
   });
 });
 
+it('gambar tidak ikut ke HP, karena nama berkasnya bisa membocorkan jawaban', () => {
+  const s = tampil({ tipe: 'isian', kunci: ['Monas'], gambar: { berkas: 'monas.webp', alt: 'Tugu tinggi berpuncak emas', sumber: 'Buatan sendiri' } });
+  expect(JSON.stringify(publikkan(s))).not.toMatch(/monas|tugu/i);
+  expect(() => tampil({ tipe: 'isian', kunci: ['x'], gambar: { berkas: 'https://contoh.id/a.webp', alt: 'a', sumber: 'b' } })).toThrow();
+});
+
 it('poin: bonus cepat hanya untuk jawaban sempurna', () => {
   expect(hitungPoin(1, 20_000, 20_000)).toBe(1000);
   expect(hitungPoin(1, 10_000, 20_000)).toBe(750);
@@ -82,6 +89,14 @@ describe('bank soal', () => {
       expect(new Set(opsi.map((o) => o.toLowerCase())).size, s.id).toBe(opsi.length);
       if (s.tipe === 'pilih_banyak') expect(s.pertanyaan, s.id).toMatch(new RegExp(`\\b${s.kunci.length}\\b`));
       if (s.kelompok === 'pmk') expect(s.sumber, s.id).toBeTruthy();
+    }
+  });
+
+  it('soal bergambar: berkasnya ada dan pertanyaannya muat di samping gambar', () => {
+    for (const { id, gambar, pertanyaan } of BANK) {
+      if (!gambar) continue;
+      expect(existsSync(`public/soal/${gambar.berkas}`), id).toBe(true);
+      expect(pertanyaan.length, id).toBeLessThanOrEqual(60);
     }
   });
 

@@ -163,12 +163,12 @@ export abstract class Lukisan {
   }
 }
 
-/** Gerak dasar karakter. `lari` dan `sorak` 0 sampai 1. */
-export function gerakkanTokoh({ bagian }: Tokoh, waktu: number, { lari = 0, sorak = 0, sedih = 0 }: { lari?: number; sorak?: number; sedih?: number }) {
+/** Gerak dasar karakter. Semua gerak 0 sampai 1. */
+export function gerakkanTokoh({ bagian }: Tokoh, waktu: number, { lari = 0, sorak = 0, sedih = 0, pikir = 0 }: { lari?: number; sorak?: number; sedih?: number; pikir?: number }) {
   const ayun = Math.sin(waktu * 13) * lari;
-  bagian.kepala.rotation.set(sedih * 0.35 - sorak * 0.12 + Math.sin(waktu * 2) * 0.03, Math.sin(waktu * 0.9) * 0.12 * (1 - lari), Math.sin(waktu * 6) * 0.07 * sorak);
+  bagian.kepala.rotation.set(sedih * 0.35 - sorak * 0.12 - pikir * 0.16 + Math.sin(waktu * 2) * 0.03, Math.sin(waktu * 0.9) * 0.12 * (1 - lari), Math.sin(waktu * 6) * 0.07 * sorak + Math.sin(waktu * 0.7) * 0.16 * pikir);
   for (const [tangan, s] of [[bagian.tanganKi, -1], [bagian.tanganKa, 1]] as const) {
-    tangan.rotation.set(MathUtils.lerp(ayun * s * 0.9 + lari * 0.5, 2.7 + Math.sin(waktu * 11) * 0.15, sorak), 0, sorak * s * 0.4);
+    tangan.rotation.set(MathUtils.lerp(ayun * s * 0.9 + lari * 0.5 + (s > 0 ? pikir * 1.9 : 0), 2.7 + Math.sin(waktu * 11) * 0.15, sorak), 0, sorak * s * 0.4 - (s > 0 ? pikir * 0.55 : 0));
   }
 }
 

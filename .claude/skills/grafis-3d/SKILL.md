@@ -29,7 +29,7 @@ Rencana dan alasan: `docs/RENCANA-3D.md`. Aset: skill `aset-visual`.
 ## Modul bersama (`src/grafis/`)
 - `lukisan.ts`: dasar adegan satu layar atau terbagi lewat `bagiLayar()` (cahaya, partikel, label nama, ukuran layar, pembersihan) dan `gerakkanTokoh`. Turunannya memanggil `mulaiGambar(dt)`, mengatur isi dan kamera, lalu `selesaiGambar()`.
 - `alam.ts` (tanah, air, langit, taburan), `teluk.ts` (dunia Sumo, lobby, podium), `gudang.ts` (model karakter dan kapal), `partikel.ts` (cipratan, konfeti).
-- Lobby dan podium: `src/host/dermaga.ts`, dibatasi sekitar 30 fps karena bisa lama terbuka.
+- `barisan.ts`: `Barisan` (karakter yang berdiri dan bereaksi) dan `LukisanSantai` (memutar dirinya sendiri, sekitar 30 fps karena bisa lama terbuka). Dipakai lobby dan podium (`src/host/dermaga.ts`) serta panggung kuis (`src/games/panggung/`).
 - Nama di atas adegan lewat `tulis()`: teks HTML yang diproyeksikan, bukan tekstur.
 
 ## Kamera
