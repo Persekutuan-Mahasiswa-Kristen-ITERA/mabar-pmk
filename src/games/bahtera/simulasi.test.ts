@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ITEM } from './item';
 import { KAPAL, type Kapal } from './kapal';
-import { ARUS, BATU, beda, cari, di, FINIS, letak, PANJANG, PETI, PUSARAN, putaranKe, SAMPEL } from './lintasan';
+import { ARUS, BATU, beda, cari, di, FINIS, letak, PANJANG, CAHAYA, PUSARAN, putaranKe, SAMPEL } from './lintasan';
 import { bukaArena, LAMA_GOYAH, langkah, siapkan, undi, urutkan, type Kemudi } from './simulasi';
 
 /** Main sampai semua finis, 30 langkah per detik. */
@@ -106,11 +106,11 @@ describe('simulasi bahtera', () => {
     return arena;
   };
 
-  it('peti memberi satu item dan muncul lagi; yang sudah memegang item tidak mengambil', () => {
-    const arena = dekati(PETI[1]!);
-    expect(jalan(arena, 1, [diam]).filter((x) => x.jenis === 'peti')).toEqual([{ tim: 0, jenis: 'peti', item: 'ikan' }]);
-    expect(arena.peti.filter((x) => x > 0)).toHaveLength(1);
-    const penuh = dekati(PETI[1]!);
+  it('cahaya memberi satu item dan muncul lagi; yang sudah memegang item tidak mengambil', () => {
+    const arena = dekati(CAHAYA[1]!);
+    expect(jalan(arena, 1, [diam]).filter((x) => x.jenis === 'cahaya')).toEqual([{ tim: 0, jenis: 'cahaya', item: 'ikan' }]);
+    expect(arena.cahaya.filter((x) => x > 0)).toHaveLength(1);
+    const penuh = dekati(CAHAYA[1]!);
     penuh.bahtera[0]!.item = 'angin';
     expect(jalan(penuh, 1, [diam])).toEqual([]);
   });
@@ -127,6 +127,22 @@ describe('simulasi bahtera', () => {
     const biasa = maju(null);
     expect(maju('angin')).toBeGreaterThan(biasa + 5);
     expect(maju('ikan')).toBeGreaterThan(biasa + 8);
+  });
+
+  it('arus cepat mendorong jauh lebih kencang, dan masih terasa sebentar setelah lewat', () => {
+    const laju = (geser: number) => {
+      const a = ARUS[1]!;
+      const p = di(a.s - 2);
+      const { x, z } = letak(a.s - 2, a.pecahan);
+      const arena = taruh(1, a.s - 2);
+      Object.assign(arena.bahtera[0]!, { x: x + p.tz * geser, z: z - p.tx * geser });
+      const hasil = jalan(arena, 1.4, [{ setir: 0, tenaga: 0.5 }]);
+      return { maju: arena.bahtera[0]!.s - a.s, arus: hasil.filter((h) => h.jenis === 'arus').length, sisa: arena.bahtera[0]!.deras };
+    };
+    const [kena, luput] = [laju(0), laju(9)];
+    expect([kena.arus, luput.arus]).toEqual([1, 0]);
+    expect(kena.maju).toBeGreaterThan(luput.maju * 1.6);
+    expect(kena.sisa).toBeGreaterThan(0);
   });
 
   it('ombak hanya mengenai yang di depan, dan pelindung menahannya sekali', () => {
@@ -166,11 +182,11 @@ describe('simulasi bahtera', () => {
     expect([sendiri.bahtera[0]!.kail, sendiri.bahtera[0]!.angin > 0]).toEqual([0, true]);
   });
 
-  it('rintangan bisa dilewati, dan peti serta arus tidak menempel batu', () => {
+  it('rintangan bisa dilewati, dan cahaya serta arus tidak menempel batu', () => {
     for (const b of [...BATU, ...PUSARAN]) {
       const { lebar } = di(b.s);
       expect(Math.max(lebar - b.samping, lebar + b.samping) - b.r).toBeGreaterThan(8);
-      for (const p of PETI) expect(Math.hypot(p.x - b.x, p.z - b.z)).toBeGreaterThan(b.r + 3);
+      for (const p of CAHAYA) expect(Math.hypot(p.x - b.x, p.z - b.z)).toBeGreaterThan(b.r + 3);
       for (const a of ARUS) for (let s = a.s; s < a.s + a.panjang; s += 4) { const l = letak(s, a.pecahan); expect(Math.hypot(l.x - b.x, l.z - b.z)).toBeGreaterThan(b.r + 1.5); }
     }
   });

@@ -1,6 +1,6 @@
 import { Color, CylinderGeometry, InstancedMesh, MathUtils, MeshBasicMaterial, Object3D, RingGeometry, Vector3, type WebGLRenderer } from 'three';
 import { AVATAR_ID } from '../../core/avatar';
-import { bakul, isiBakul, manna as bentukManna } from '../../grafis/benda';
+import { bakul, burung, isiBakul, manna as bentukManna, sayap } from '../../grafis/benda';
 import { GudangModel, type Tokoh } from '../../grafis/gudang';
 import type { Kualitas } from '../../grafis/kualitas';
 import { buatRenderer, gerakkanTokoh, hadapkan, halus, Lukisan, type Mata } from '../../grafis/lukisan';
@@ -9,13 +9,19 @@ import { bahanGaris, bahanToon, type Bentuk } from '../../grafis/toon';
 import { pakaiNomor } from '../gerak/warna';
 import { buatGurun, S } from './gurun';
 import type { BingkaiManna, PemainManna } from './padang';
-import { LAMA_JATUH, LEBAR, POIN_EMAS, POIN_MANNA, TINGGI } from './simulasi';
+import { LAMA_BAWA, LAMA_JATUH, LEBAR, POIN_EMAS, POIN_MANNA, TINGGI } from './simulasi';
 
 /** Adegan Tangkap Manna. Hanya membaca hasil simulasi. */
 
 const MAKS_PEMAIN = 60;
 const MAKS_MANNA = 160;
-const JATUH_DARI = 13;
+/** Serendah ini supaya burungnya masih masuk layar kamera belakang. */
+const TERBANG = 5.4;
+const LAJU_BURUNG = 11;
+/** Detik burung masih terlihat setelah menjatuhkan bawaannya. */
+const PERGI = 1.8;
+/** Lebih dari ini, manna jatuh tanpa burung: kawanannya menutupi pemain. */
+const MAKS_BURUNG = 9;
 const SKALA = 1.12;
 /** Lebih dari ini, semua berbagi satu kamera. */
 const MAKS_LAYAR = 4;
@@ -64,6 +70,7 @@ interface Tubuh {
 }
 
 const alat = new Object3D();
+const engsel = new Object3D();
 const v = new Vector3();
 const X = (x: number) => (x - LEBAR / 2) * S;
 const Z = (y: number) => (y - TINGGI / 2) * S;
@@ -73,6 +80,10 @@ class AdeganManna extends Lukisan {
   private ronde = '';
   private biasa = new Kumpulan(bentukManna(false), MAKS_MANNA);
   private emas = new Kumpulan(bentukManna(true), MAKS_MANNA);
+  private burung = new Kumpulan(burung(), MAKS_MANNA);
+  private sayap = new Kumpulan(sayap(), MAKS_MANNA * 2);
+  /** `t`: detik terhadap saat menjatuhkan, negatif selama masih membawa. */
+  private kawanan = new Map<number, { x: number; z: number; arah: number; t: number }>();
   private bakul = new Kumpulan(bakul(), MAKS_PEMAIN);
   private isi = new Kumpulan(isiBakul(), MAKS_PEMAIN);
   /** Lingkaran di pasir: tempat manna akan mendarat. */
@@ -94,7 +105,7 @@ class AdeganManna extends Lukisan {
     this.debu = new Cipratan(this.tinggi ? 220 : 50, '#f6dcae');
     this.kilau = new Cipratan(this.tinggi ? 160 : 40, '#ffe27a');
     for (const m of [this.tanda, this.sinar]) { m.setColorAt(0, new Color()); m.frustumCulled = false; m.renderOrder = 4; }
-    this.adegan.add(...[this.biasa, this.emas, this.bakul, this.isi].flatMap((k) => k.mesh), this.tanda, this.sinar, this.debu.mesh, this.kilau.mesh);
+    this.adegan.add(...[this.biasa, this.emas, this.bakul, this.isi, this.burung, this.sayap].flatMap((k) => k.mesh), this.tanda, this.sinar, this.debu.mesh, this.kilau.mesh);
   }
 
   /** 1 sampai 4 pemain: satu layar per orang. Kotak keempat dari tiga pemain menampilkan seluruh lapangan. */
@@ -112,6 +123,7 @@ class AdeganManna extends Lukisan {
       for (const t of this.tubuh.values()) this.adegan.remove(t.tokoh.akar);
       this.tubuh.clear();
       this.terbang = [];
+      this.kawanan.clear();
       this.angka = [];
       this.lama = this.dekat = 0;
     }
@@ -125,10 +137,12 @@ class AdeganManna extends Lukisan {
       this.adegan.remove(t.tokoh.akar);
       this.tubuh.delete(id);
     }
-    for (const k of [this.bakul, this.isi, this.biasa, this.emas]) k.mulai();
+    const kumpulan = [this.bakul, this.isi, this.biasa, this.emas, this.burung, this.sayap];
+    for (const k of kumpulan) k.mulai();
     for (const o of b.orang) this.gerakkanOrang(o, dt);
     this.gerakkanManna(b, dt);
-    for (const k of [this.bakul, this.isi, this.biasa, this.emas]) k.selesai();
+    this.gerakkanBurung(dt);
+    for (const k of kumpulan) k.selesai();
     this.tulisLabel(b, terbagi, dt);
     // Yang berdiri di antara kamera dan pemenang tidak digambar.
     const juara = b.orang.filter((o) => o.juara);
@@ -202,20 +216,32 @@ class AdeganManna extends Lukisan {
     b.manna.forEach((m) => {
       if (nTanda >= MAKS_MANNA) return;
       const [x, z] = [X(m.x), Z(m.y)];
-      const sisa = m.jatuh / LAMA_JATUH;
-      alat.position.set(x, sisa * JATUH_DARI + (m.emas ? 0.25 + Math.sin(this.waktu * 3 + m.id) * 0.1 : 0.02), z);
-      alat.rotation.set(sisa * 5, m.id + (m.emas ? this.waktu * 1.8 : 0) + sisa * 4, sisa * 3);
-      alat.scale.setScalar(m.emas ? 1.35 : 1.15);
+      const dibawa = m.jatuh > LAMA_JATUH;
+      const sisa = Math.min(1, m.jatuh / LAMA_JATUH);
+      const baru = m.jatuh > LAMA_JATUH + LAMA_BAWA - 200;
+      if (dibawa && baru && !this.kawanan.has(m.id) && this.kawanan.size < MAKS_BURUNG) {
+        // Menyeberang layar, ke kiri dan ke kanan bergantian, dengan sedikit serong.
+        this.kawanan.set(m.id, { x, z, arah: (m.id % 2 ? 1 : -1) * (Math.PI / 2 + Math.sin(m.id * 2.7) * 0.5), t: 0 });
+      }
+      const pembawa = this.kawanan.get(m.id);
+      if (pembawa && dibawa) pembawa.t = (LAMA_JATUH - m.jatuh) / 1000;
+      const maju = pembawa && dibawa ? pembawa.t * LAJU_BURUNG : 0;
+      alat.position.set(x - Math.sin(pembawa?.arah ?? 0) * maju, (1 - (1 - sisa) ** 2) * (TERBANG - 1) + (m.emas ? 0.25 + Math.sin(this.waktu * 3 + m.id) * 0.1 : 0.02), z - Math.cos(pembawa?.arah ?? 0) * maju);
+      const guling = dibawa ? 0 : sisa * (1 - sisa) * 4;
+      alat.rotation.set(guling * 5, m.id + (m.emas ? this.waktu * 1.8 : 0) + guling * 4, guling * 3);
+      const muncul = !dibawa ? 1 : pembawa ? MathUtils.clamp((pembawa.t + LAMA_BAWA / 1000) * 4, 0, 1) : 0;
+      alat.scale.setScalar((m.emas ? 1.35 : 1.15) * muncul);
       alat.updateMatrixWorld();
-      (m.emas ? this.emas : this.biasa).tambah(alat);
+      // Tebal garis tepi tetap, jadi yang belum muncul jangan digambar sama sekali.
+      if (muncul > 0.05) (m.emas ? this.emas : this.biasa).tambah(alat);
       // Cincinnya mengecil sampai pas saat mannanya menyentuh pasir.
       alat.position.set(x, 0.04, z);
       alat.rotation.set(0, 0, 0);
-      alat.scale.setScalar(0.8 + sisa * 1.5 + (sisa ? 0 : Math.sin(this.waktu * 4 + m.id) * 0.05));
+      alat.scale.setScalar(0.8 + sisa * (b.orang.length > 10 ? 0.7 : 1.5) + (sisa ? 0 : Math.sin(this.waktu * 4 + m.id) * 0.05));
       alat.updateMatrix();
       this.tanda.setMatrixAt(nTanda, alat.matrix);
       this.tanda.setColorAt(nTanda++, m.emas ? kuning : putih);
-      alat.scale.set(1, m.emas ? 7 : 3.5, 1);
+      alat.scale.set(1, m.emas ? 7 : dibawa ? 1.2 : 3.5, 1);
       alat.updateMatrix();
       this.sinar.setMatrixAt(nSinar, alat.matrix);
       this.sinar.setColorAt(nSinar++, cahaya[m.emas ? 1 : 0]);
@@ -236,6 +262,36 @@ class AdeganManna extends Lukisan {
       alat.updateMatrixWorld();
       (k.emas ? this.emas : this.biasa).tambah(alat);
     }
+  }
+
+  /** Burung membawa manna ke tempat jatuhnya, melepaskannya, lalu terbang naik. */
+  private gerakkanBurung(dt: number) {
+    for (const [id, k] of this.kawanan) {
+      // Selama membawa, waktunya mengikuti mannanya; setelah lepas berjalan sendiri.
+      if (k.t > -0.03) k.t += dt;
+      if (k.t > PERGI) { this.kawanan.delete(id); continue; }
+      const maju = k.t * LAJU_BURUNG;
+      const naik = Math.max(0, k.t);
+      const besar = MathUtils.clamp(Math.min((k.t + LAMA_BAWA / 1000) * 4, (PERGI - k.t) * 3), 0.001, 1);
+      const kepak = Math.sin(this.waktu * (naik ? 22 : 16) + id * 1.9);
+      alat.position.set(k.x - Math.sin(k.arah) * maju, TERBANG + kepak * -0.12 + naik ** 2 * 1.3, k.z - Math.cos(k.arah) * maju);
+      alat.rotation.set(naik * 0.25, k.arah, 0, 'YXZ');
+      // Yang lewat tepat di depan kamera mengecil, supaya tidak menutupi layar.
+      const dekat = Math.min(...this.mata.map((m) => m.kamera.position.distanceTo(alat.position)));
+      const skala = besar * MathUtils.smoothstep(dekat, 4, 8.5);
+      if (skala < 0.05) continue;
+      alat.scale.setScalar(skala);
+      alat.updateMatrixWorld();
+      this.burung.tambah(alat);
+      for (const sisi of [0, 1]) {
+        engsel.position.set(sisi ? -0.16 : 0.16, 0.16, 0);
+        engsel.rotation.set(0, sisi ? Math.PI : 0, 0.15 + kepak * 0.75);
+        engsel.updateMatrix();
+        engsel.matrixWorld.multiplyMatrices(alat.matrixWorld, engsel.matrix);
+        this.sayap.tambah(engsel);
+      }
+    }
+    alat.rotation.order = 'XYZ';
   }
 
   private tulisLabel(b: BingkaiManna, terbagi: boolean, dt: number) {

@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import type { Arah } from '../../core/gerak';
 import { Rombongan, terhalang } from '../labirin/awak';
 import { arahTim, buatLabirin, JARI, majuBola, petak, sampaiTujuan, UKURAN } from '../labirin/simulasi';
-import { buatPadang, majuPadang, POIN_EMAS, POIN_MANNA, samakanOrang } from '../manna/simulasi';
+import { buatPadang, LAMA_BAWA, LAMA_JATUH, majuPadang, POIN_EMAS, POIN_MANNA, samakanOrang } from '../manna/simulasi';
 import { jariArena, jariBola, majuSumo, PUSAT, susunBola } from '../sumo/simulasi';
 import { acakBenih } from './acak';
 
@@ -95,6 +95,16 @@ it('manna: pemain tetap di dalam arena, dan jumlah manna terbatas', () => {
   expect(p.orang.get('a')!.x).toBeLessThan(1280);
   expect(p.orang.get('a')!.y).toBeLessThan(720);
   expect(p.manna.length).toBeLessThanOrEqual(8);
+});
+
+it('manna: tempat jatuhnya sudah diketahui sejak masih dibawa burung', () => {
+  const p = buatPadang({});
+  majuPadang(p, DT, () => null, () => 0.5);
+  const { x, y, jatuh } = p.manna[0]!;
+  expect(jatuh).toBeGreaterThan(LAMA_JATUH);
+  p.berikut = 99;
+  for (let t = 0; t < (LAMA_BAWA + LAMA_JATUH) / 1000; t += DT) majuPadang(p, DT, () => null, () => 0.5);
+  expect(p.manna).toMatchObject([{ x, y, jatuh: 0 }]);
 });
 
 it('manna: yang bertumpuk pelan-pelan terpisah', () => {

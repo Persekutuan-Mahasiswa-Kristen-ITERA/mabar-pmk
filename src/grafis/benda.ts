@@ -116,13 +116,31 @@ export function pelampung(): Bentuk {
   ]);
 }
 
-/** Peti item: kayu berpita emas di atas rakit kecil. */
-export function peti(): Bentuk {
+/** Bintang gemuk, garis tengahnya sekitar 2; mukanya di z. */
+export function bintang(): Bentuk {
+  const s = new Shape();
+  for (let i = 0; i < 10; i++) {
+    const [a, r] = [(i / 10) * Math.PI * 2 + Math.PI / 2, i % 2 ? 0.52 : 1];
+    if (i) s.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    else s.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  const g = new ExtrudeGeometry(s, { depth: 0.18, bevelEnabled: true, bevelThickness: 0.16, bevelSize: 0.12, bevelSegments: 2 }).translate(0, 0, -0.09);
+  return buatBentuk([taruh(g, '#ffd23f', NOL)]);
+}
+
+/** Burung putih pembawa manna, kepalanya di -z. Sayapnya terpisah supaya bisa mengepak. */
+export function burung(): Bentuk {
   return buatBentuk([
-    ...[-0.62, 0, 0.62].map((z) => taruh(new CylinderGeometry(0.27, 0.27, 2.5, 8), '#a56a38', [0, 0.05, z], [0, 0, Math.PI / 2])),
-    kotak(1.5, 0.85, 1.05, '#d8873d', [0, 0.72, 0]), taruh(new CylinderGeometry(0.53, 0.53, 1.5, 12, 1, false, 0, Math.PI), '#e79a48', [0, 1.14, 0], [0, 0, Math.PI / 2]),
-    ...[-0.5, 0.5].map((x) => kotak(0.18, 0.92, 1.12, '#f4c64e', [x, 0.72, 0])), ...[-0.5, 0.5].map((x) => taruh(new CylinderGeometry(0.57, 0.57, 0.18, 12, 1, false, 0, Math.PI), '#f4c64e', [x, 1.14, 0], [0, 0, Math.PI / 2])),
-    kotak(1.56, 0.12, 1.12, '#f4c64e', [0, 1.14, 0]), kotak(0.32, 0.36, 0.14, '#fff0b8', [0, 1.08, 0.58]), kotak(0.32, 0.36, 0.14, '#fff0b8', [0, 1.08, -0.58]),
+    taruh(new SphereGeometry(0.34, 14, 10), '#ffffff', NOL, [0.12, 0, 0], [0.9, 0.85, 1.5]), taruh(new SphereGeometry(0.23, 12, 10), '#ffffff', [0, 0.2, -0.55]),
+    taruh(new ConeGeometry(0.08, 0.24, 6), '#f0913a', [0, 0.17, -0.83], [-Math.PI / 2, 0, 0]), taruh(new ConeGeometry(0.34, 0.65, 5), '#c9dcec', [0, 0.06, 0.72], [-Math.PI / 2, 0, 0], [1, 1, 0.25]),
+    ...[-1, 1].map((s) => taruh(new CylinderGeometry(0.03, 0.03, 0.4, 5), '#f0913a', [s * 0.12, -0.38, 0.05])),
+  ], [-1, 1].map((s) => taruh(new SphereGeometry(0.045, 8, 6), '#1d1a22', [s * 0.17, 0.26, -0.68])));
+}
+
+/** Satu sayap, pangkalnya di titik asal dan membentang ke +x. Bentuknya setangkup, jadi sisi lain cukup diputar. */
+export function sayap(): Bentuk {
+  return buatBentuk([
+    taruh(new SphereGeometry(0.5, 12, 8), '#ffffff', [0.42, 0, 0], NOL, [1, 0.14, 0.62]), taruh(new SphereGeometry(0.4, 12, 8), '#a9c8e4', [0.9, 0, 0], NOL, [1, 0.13, 0.55]),
   ]);
 }
 

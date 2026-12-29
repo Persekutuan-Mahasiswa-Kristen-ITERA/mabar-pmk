@@ -1,10 +1,11 @@
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, CylinderGeometry, DoubleSide, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, ShaderMaterial,
+  BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, Color, CylinderGeometry, DoubleSide, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, RingGeometry, ShaderMaterial,
   SphereGeometry, type IUniform,
 } from 'three';
-import { batangKayu, gulungan, ikanBesar, jala, peti } from '../../grafis/benda';
-import { pasang } from '../../grafis/toon';
-import { ARUS, BATANG, di, letak, letakBatang, PETI, PUSARAN } from './lintasan';
+import { batangKayu, bintang, gulungan, ikanBesar, jala } from '../../grafis/benda';
+import { bahanSinar } from '../../grafis/partikel';
+import { bahanGaris, bahanToon, pasang } from '../../grafis/toon';
+import { ARUS, BATANG, di, letak, letakBatang, CAHAYA, PUSARAN } from './lintasan';
 import { SKALA, type Arena } from './simulasi';
 
 /** Benda dan efek yang bergerak selama balapan. */
@@ -20,12 +21,12 @@ export function pitaArus(uWaktu: IUniform<number>) {
     fragmentShader: /* glsl */`
       varying vec2 vArus; uniform float uWaktu;
       void main() {
-        float panah = fract(vArus.y / 4.4 + abs(vArus.x) * 0.55 - uWaktu * 2.1);
+        float panah = fract(vArus.y / 4.4 + abs(vArus.x) * 0.55 - uWaktu * 3.4);
         float pinggir = step(0.9, abs(vArus.x));
         float ujung = smoothstep(0.0, 3.0, vArus.y) * smoothstep(26.0, 23.0, vArus.y);
         if (ujung < 0.5) discard;
         bool terang = panah < 0.34 && abs(vArus.x) < 0.8;
-        gl_FragColor = terang ? vec4(1.0, 0.95, 0.62, 1.0) : pinggir > 0.5 ? vec4(1.0, 1.0, 0.96, 0.95) : vec4(0.35, 0.90, 0.86, 0.6);
+        gl_FragColor = terang ? vec4(1.0, 0.86, 0.22, 1.0) : pinggir > 0.5 ? vec4(1.0, 1.0, 0.96, 1.0) : vec4(0.20, 0.95, 0.95, 0.85);
         #include <colorspace_fragment>
       }`,
   });
@@ -81,10 +82,61 @@ export function pusaran(uWaktu: IUniform<number>) {
   return akar;
 }
 
-/** Peti, batang hanyut, jala, tali kail, ikan besar, dan ombak kiriman. */
+/** Bintang di dalam gelembung cahaya, melayang di atas air: jelas untuk diambil, bukan dihindari. */
+class BintangItem {
+  readonly mesh: InstancedMesh[];
+
+  constructor(uWaktu: IUniform<number>) {
+    const { isi, garis } = bintang();
+    const n = CAHAYA.length;
+    const gelembung = new ShaderMaterial({
+      transparent: true, depthWrite: false,
+      vertexShader: 'varying vec3 vN; varying vec3 vP; void main() { vec4 p = modelViewMatrix * instanceMatrix * vec4(position, 1.0); vN = normalMatrix * mat3(instanceMatrix) * normal; vP = -p.xyz; gl_Position = projectionMatrix * p; }',
+      fragmentShader: /* glsl */`
+        varying vec3 vN; varying vec3 vP;
+        void main() {
+          float f = 1.0 - abs(dot(normalize(vN), normalize(vP)));
+          gl_FragColor = f > 0.74 ? vec4(1.0, 1.0, 0.86, 0.95) : f > 0.5 ? vec4(1.0, 0.90, 0.45, 0.5) : vec4(1.0, 0.93, 0.55, 0.26);
+          #include <colorspace_fragment>
+        }`,
+    });
+    this.mesh = [
+      new InstancedMesh(isi, bahanToon, n), new InstancedMesh(garis, bahanGaris, n), new InstancedMesh(new SphereGeometry(1.45, 24, 16), gelembung, n),
+      new InstancedMesh(new CylinderGeometry(1, 1.35, 1, 20, 1, true).translate(0, 0.5, 0), bahanSinar(uWaktu), n),
+      new InstancedMesh(new RingGeometry(0.8, 1, 32).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: 0.9, depthWrite: false }), n),
+    ];
+    const emas = new Color(0.95, 0.68, 0.16);
+    for (let i = 0; i < n; i++) this.mesh[3]!.setColorAt(i, emas);
+    this.mesh.forEach((m, i) => { m.frustumCulled = false; m.renderOrder = i < 2 ? 0 : 5; });
+  }
+
+  perbarui(kembali: readonly number[], waktu: number, balapan: number) {
+    CAHAYA.forEach((p, i) => {
+      // 0: belum pernah diambil, jadi sudah terlihat sejak hitung mundur.
+      const lama = kembali[i] === 0 ? 1 : balapan - kembali[i]!;
+      const besar = lama < 0 ? 0 : Math.max(0.001, Math.min(1, lama * 3));
+      const y = 1.75 + Math.sin(waktu * 2.2 + i) * 0.16;
+      const pasang = (m: InstancedMesh, tinggi: number, putar: number, x: number, sy = x) => {
+        alat.position.set(p.x, tinggi, p.z);
+        alat.rotation.set(0, putar, 0);
+        alat.scale.set(x * besar, sy * besar, x * besar);
+        alat.updateMatrix();
+        m.setMatrixAt(i, alat.matrix);
+      };
+      const [isi, garis, gelembung, sinar, cincin] = this.mesh as [InstancedMesh, InstancedMesh, InstancedMesh, InstancedMesh, InstancedMesh];
+      for (const m of [isi, garis]) pasang(m, y, waktu * 1.6 + i, 0.92);
+      pasang(gelembung, y, 0, 1 + Math.sin(waktu * 3.1 + i) * 0.04);
+      pasang(sinar, 0.05, 0, 1, 7);
+      pasang(cincin, 0.09, 0, 1.7 + Math.sin(waktu * 3.1 + i) * 0.2);
+    });
+    for (const m of this.mesh) m.instanceMatrix.needsUpdate = true;
+  }
+}
+
+/** Bintang item, batang hanyut, jala, tali kail, ikan besar, dan ombak kiriman. */
 export class BendaLepas {
   readonly akar = new Object3D();
-  private peti: Object3D[];
+  private cahaya: BintangItem;
   private batang: Object3D[];
   private ombak: Object3D[] = [];
   private bentukOmbak = gulungan();
@@ -92,26 +144,19 @@ export class BendaLepas {
   private ikan: Object3D[];
   private tali: Mesh[];
 
-  constructor(jumlah: number) {
-    const [bentukPeti, bentukBatang, bentukJala, bentukIkan] = [peti(), batangKayu(), jala(), ikanBesar()];
+  constructor(jumlah: number, uWaktu: IUniform<number>) {
+    const [bentukBatang, bentukJala, bentukIkan] = [batangKayu(), jala(), ikanBesar()];
     this.jala = Array.from({ length: 10 }, () => pasang(bentukJala, false));
     this.ikan = Array.from({ length: jumlah }, () => pasang(bentukIkan));
     const [silinder, coklat] = [new CylinderGeometry(0.07, 0.07, 1, 6).rotateX(Math.PI / 2), new MeshBasicMaterial({ color: '#4a2a14' })];
     this.tali = Array.from({ length: jumlah }, () => new Mesh(silinder, coklat));
-    this.peti = PETI.map((p) => { const o = pasang(bentukPeti); o.position.set(p.x, 0, p.z); return o; });
+    this.cahaya = new BintangItem(uWaktu);
     this.batang = BATANG.map(() => pasang(bentukBatang));
-    this.akar.add(...this.peti, ...this.batang, ...this.jala, ...this.ikan, ...this.tali);
+    this.akar.add(...this.cahaya.mesh, ...this.batang, ...this.jala, ...this.ikan, ...this.tali);
   }
 
   perbarui(arena: Arena, waktu: number, balapan: number) {
-    this.peti.forEach((o, i) => {
-      // 0: belum pernah diambil, jadi sudah terlihat sejak hitung mundur.
-      const lama = arena.peti[i] === 0 ? 1 : balapan - arena.peti[i]!;
-      o.visible = lama >= 0;
-      o.scale.setScalar(1.15 * Math.min(1, lama * 3));
-      o.position.y = 0.15 + Math.sin(waktu * 2.2 + i) * 0.14;
-      o.rotation.set(Math.sin(waktu * 1.6 + i) * 0.07, waktu * 0.7 + i, Math.cos(waktu * 1.9 + i) * 0.07);
-    });
+    this.cahaya.perbarui(arena.cahaya, waktu, balapan);
     this.batang.forEach((o, i) => {
       const b = BATANG[i]!;
       const l = letakBatang(b, balapan);

@@ -120,6 +120,6 @@ export const letakBatang = (b: (typeof BATANG)[number], waktu: number) => letak(
 export const PUSARAN = ([[236, 0.35], [462, 0.45], [640, -0.4], [762, -0.35]] as const).map(([s, p]) => benda(s, p, 5));
 
 /** Arus cepat: lewat di atasnya menambah laju. */
-export const ARUS = ([[176, 0.62], [340, 0.5], [576, 0.6], [806, 0.6]] as const).map(([s, pecahan]) => ({ s, pecahan, panjang: 26, lebar: 2.8 }));
+export const ARUS = ([[176, 0.62], [340, 0.5], [576, 0.6], [806, 0.6]] as const).map(([s, pecahan]) => ({ s, pecahan, panjang: 26, lebar: 3.4 }));
 
-export const PETI = [76, 190, 306, 416, 534, 654, 776].flatMap((s) => [-0.7, -0.25, 0.25, 0.7].map((p) => benda(s, p, 2.4)));
+export const CAHAYA = [76, 190, 306, 416, 534, 654, 776].flatMap((s) => [-0.7, -0.25, 0.25, 0.7].map((p) => benda(s, p, 2.4)));

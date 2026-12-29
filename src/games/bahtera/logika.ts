@@ -19,7 +19,7 @@ export const POIN_URUTAN = [1000, 600, 300, 100];
 const Laporan = z.array(z.object({
   kapal: z.enum(KAPAL),
   x: z.number(), z: z.number(), arah: z.number(), vx: z.number(), vz: z.number(), s: z.number(), setir: z.number(), tenaga: z.number(),
-  item: z.enum(ITEM).nullable(), angin: z.number(), goyah: z.number(), pelindung: z.number(), kabut: z.number(), ikan: z.number(), kail: z.number(), kailKe: z.number(),
+  item: z.enum(ITEM).nullable(), angin: z.number(), deras: z.number(), goyah: z.number(), pelindung: z.number(), kabut: z.number(), ikan: z.number(), kail: z.number(), kailKe: z.number(),
   finis: z.number().nonnegative().nullable(),
 }));
 

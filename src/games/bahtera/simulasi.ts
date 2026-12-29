@@ -1,6 +1,6 @@
 import { ITEM, PELUANG, type Item } from './item';
 import { SIFAT, type Kapal } from './kapal';
-import { ARUS, BATANG, BATU, beda, cari, di, FINIS, JARI_BATANG, letakBatang, MULAI, PETI, PUSARAN } from './lintasan';
+import { ARUS, BATANG, BATU, beda, cari, di, FINIS, JARI_BATANG, letakBatang, MULAI, CAHAYA, PUSARAN } from './lintasan';
 
 /** Gerak bahtera, rintangan, dan item. Murni: tidak tahu soal layar, pemain, atau jaringan. */
 
@@ -21,6 +21,8 @@ export interface Bahtera {
   item: Item | null;
   /** Sisa detik tiap keadaan. */
   angin: number;
+  /** Terdorong arus cepat. */
+  deras: number;
   goyah: number;
   pelindung: number;
   /** Pandangannya tertutup kabut. */
@@ -51,8 +53,8 @@ export interface Jala {
 
 export interface Arena {
   bahtera: Bahtera[];
-  /** Detik saat tiap peti muncul lagi. */
-  peti: number[];
+  /** Detik saat tiap bintang muncul lagi. */
+  cahaya: number[];
   ombak: Ombak[];
   jala: Jala[];
 }
@@ -65,12 +67,14 @@ export interface Kemudi {
   pakai?: boolean;
 }
 
-export const LAJU_DASAR = 8;
-export const LAJU_TENAGA = 8.5;
+export const LAJU_DASAR = 9.5;
+export const LAJU_TENAGA = 10.5;
 const LAJU_ANGIN = 8;
 const LAJU_IKAN = 11;
 const LAJU_KAIL = 6;
-const LAJU_ARUS = 5;
+const LAJU_ARUS = 13;
+/** Dorongan arus masih terasa sebentar setelah keluar dari pitanya. */
+export const LAMA_DERAS = 1.2;
 export const LAMA_ANGIN = 2.5;
 export const LAMA_GOYAH = 1.6;
 export const LAMA_PELINDUNG = 12;
@@ -82,10 +86,10 @@ const JARI_JALA = 2.6;
 const JALA_MAKS = 10;
 const LAJU_OMBAK = 30;
 const JANGKAUAN_OMBAK = 110;
-const PETI_KEMBALI = 4;
+const CAHAYA_KEMBALI = 4;
 /** Nakhoda sendirian tidak punya pengetuk, jadi diberi tenaga sedang. */
 export const TENAGA_SENDIRI = 0.55;
-const BELOK = 1.15;
+const BELOK = 1.35;
 /** Sedikit bantuan mengikuti sungai, supaya pemain baru tidak terus menempel di tepi. */
 const BANTUAN = 0.5;
 /** Tambahannya saat setir dilepas: bahtera lurus sendiri mengikuti sungai. */
@@ -108,18 +112,18 @@ export function siapkan(jumlah: number, kapal: readonly Kapal[] = []): Bahtera[]
     return {
       kapal: kapal[i] ?? 'bahtera',
       x: p.x - p.tz * geser, z: p.z + p.tx * geser, arah: sudutHilir(p), vx: 0, vz: 0, s: MULAI, setir: 0, tenaga: 0,
-      item: null, angin: 0, goyah: 0, pelindung: 0, kabut: 0, ikan: 0, kail: 0, kailKe: 0, finis: null,
+      item: null, angin: 0, deras: 0, goyah: 0, pelindung: 0, kabut: 0, ikan: 0, kail: 0, kailKe: 0, finis: null,
     };
   });
 }
 
-export const bukaArena = (bahtera: Bahtera[]): Arena => ({ bahtera, peti: PETI.map(() => 0), ombak: [], jala: [] });
+export const bukaArena = (bahtera: Bahtera[]): Arena => ({ bahtera, cahaya: CAHAYA.map(() => 0), ombak: [], jala: [] });
 
 export type Peristiwa =
   | { tim: number; jenis: 'tepi' | 'bahtera' | 'batu'; keras: number }
-  | { tim: number; jenis: 'peti'; item: Item }
+  | { tim: number; jenis: 'cahaya'; item: Item }
   | { tim: number; jenis: 'pakai'; item: Item }
-  | { tim: number; jenis: 'terhempas' | 'tangkis' | 'terjala' | 'terkabut' };
+  | { tim: number; jenis: 'terhempas' | 'tangkis' | 'terjala' | 'terkabut' | 'arus' };
 
 /** Yang tertinggal lebih sering mendapat item pengejar, yang memimpin item bertahan. */
 export function undi(posisi: number, jumlah: number, acak: number): Item {
@@ -182,7 +186,7 @@ export function langkah(arena: Arena, kemudi: readonly Kemudi[], waktu: number, 
       peristiwa.push({ tim: i, jenis: 'pakai', item: b.item });
       b.item = null;
     }
-    for (const k of ['angin', 'goyah', 'pelindung', 'kabut', 'ikan', 'kail'] as const) b[k] = Math.max(0, b[k] - dt);
+    for (const k of ['angin', 'deras', 'goyah', 'pelindung', 'kabut', 'ikan', 'kail'] as const) b[k] = Math.max(0, b[k] - dt);
 
     const letak = cari(b.x, b.z, b.s);
     const hilir = sudutHilir(di(b.s + 14));
@@ -194,13 +198,17 @@ export function langkah(arena: Arena, kemudi: readonly Kemudi[], waktu: number, 
     const bantuan = BANTUAN + BANTUAN_LEPAS * (1 - Math.min(1, Math.abs(b.setir) * 2));
     b.arah += (b.setir * BELOK * sifat.belok + jepit(selisihSudut(hilir, b.arah), -1, 1) * bantuan) * dt;
     b.arah = hilir + jepit(selisihSudut(b.arah, hilir), -SIMPANG_MAKS, SIMPANG_MAKS);
-    const deras = ARUS.some((a) => beda(letak.s, a.s) > 0 && beda(letak.s, a.s) < a.panjang && Math.abs(letak.samping - a.pecahan * (letak.sampel.lebar - 3)) < a.lebar);
-    const dorong = (b.angin > 0 ? LAJU_ANGIN : 0) + (deras ? LAJU_ARUS : 0) + (b.ikan > 0 ? LAJU_IKAN : 0) + (b.kail > 0 ? LAJU_KAIL : 0);
+    const diArus = ARUS.some((a) => beda(letak.s, a.s) > 0 && beda(letak.s, a.s) < a.panjang && Math.abs(letak.samping - a.pecahan * (letak.sampel.lebar - 3)) < a.lebar);
+    if (diArus && !selesai) {
+      if (b.deras <= 0) peristiwa.push({ tim: i, jenis: 'arus' });
+      b.deras = LAMA_DERAS;
+    }
+    const dorong = (b.angin > 0 ? LAJU_ANGIN : 0) + (b.deras > 0 ? LAJU_ARUS : 0) + (b.ikan > 0 ? LAJU_IKAN : 0) + (b.kail > 0 ? LAJU_KAIL : 0);
     const ditarik = semua.some((lain) => lain.kail > 0 && lain.kailKe === i);
     const pusaran = b.ikan > 0 ? undefined : PUSARAN.find((p) => Math.abs(beda(p.s, b.s)) < 8 && Math.hypot(p.x - b.x, p.z - b.z) < p.r);
     const laju = selesai ? 4 : ((LAJU_DASAR + LAJU_TENAGA * b.tenaga) * sifat.laju + dorong) * (b.goyah > 0 ? 0.35 : 1) * (ditarik ? 0.55 : 1) * (pusaran ? 0.6 : 1);
     // Badannya sedikit meluncur ke luar saat berbelok.
-    const k = lunak(selesai ? 0.6 : dorong > 0 ? 3.6 : 3, dt);
+    const k = lunak(selesai ? 0.6 : b.deras > 0 ? 5 : dorong > 0 ? 3.6 : 3, dt);
     b.vx += (Math.sin(b.arah) * laju - b.vx) * k;
     b.vz += (-Math.cos(b.arah) * laju - b.vz) * k;
     b.x += b.vx * dt;
@@ -285,11 +293,11 @@ export function langkah(arena: Arena, kemudi: readonly Kemudi[], waktu: number, 
     }
 
     if (b.item) return;
-    const k = PETI.findIndex((p, n) => arena.peti[n]! <= waktu && Math.abs(beda(p.s, b.s)) < 6 && Math.hypot(p.x - b.x, p.z - b.z) < p.r);
+    const k = CAHAYA.findIndex((p, n) => arena.cahaya[n]! <= waktu && Math.abs(beda(p.s, b.s)) < 6 && Math.hypot(p.x - b.x, p.z - b.z) < p.r);
     if (k < 0) return;
-    arena.peti[k] = waktu + PETI_KEMBALI;
+    arena.cahaya[k] = waktu + CAHAYA_KEMBALI;
     b.item = undi(urutkan(semua).indexOf(i) + 1, semua.length, acak());
-    peristiwa.push({ tim: i, jenis: 'peti', item: b.item });
+    peristiwa.push({ tim: i, jenis: 'cahaya', item: b.item });
   });
 
   for (const o of arena.ombak) {

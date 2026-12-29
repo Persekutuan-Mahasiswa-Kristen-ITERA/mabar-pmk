@@ -25,7 +25,8 @@ const LAMA_KURANG = 5;
 function bunyi(p: Peristiwa) {
   if ('keras' in p) { if (p.keras > 2.5) bunyikan('bentur'); }
   else if (p.jenis === 'pakai') bunyikan(p.item);
-  else if (p.jenis === 'peti') bunyikan('ambil');
+  else if (p.jenis === 'cahaya') bunyikan('ambil');
+  else if (p.jenis === 'arus') bunyikan('angin');
   // Kabutnya sudah berbunyi saat dipakai.
   else if (p.jenis !== 'terkabut') bunyikan(p.jenis);
 }
@@ -89,7 +90,7 @@ export class Balapan {
       // Tombol item menumpang arah setir: y ke atas. Arahnya sudah dinormalkan, jadi x dikembalikan dulu.
       const arah = gerak(state.nakhoda[t]!);
       const tekan = arah !== null && arah.y < -0.5;
-      // Selama tertahan, item yang baru didapat langsung terpakai: orang menekan-nekan sambil mendekati peti.
+      // Selama tertahan, item yang baru didapat langsung terpakai: orang menekan-nekan sambil mendekati bintang.
       const x = arah && (tekan ? arah.x / -arah.y : arah.x);
       // Geseran kecil berarti belokan yang jauh lebih kecil, jadi menyetir lurus tidak perlu presisi.
       return { setir: x && Math.sign(x) * Math.abs(x) ** 1.5, tenaga, pakai: tekan };
@@ -127,7 +128,7 @@ export class Balapan {
         const terjadi = langkah(this.arena, i ? kemudi.map((k) => ({ ...k, pakai: false })) : kemudi, waktu, dt / ulang);
         this.adegan?.peristiwa(terjadi);
         terjadi.forEach(bunyi);
-        itemBerubah ||= terjadi.some((p) => p.jenis === 'pakai' || p.jenis === 'peti');
+        itemBerubah ||= terjadi.some((p) => p.jenis === 'pakai' || p.jenis === 'cahaya');
       }
       const finis = this.arena.bahtera.filter((b) => b.finis === null).length < belum;
       if (finis) bunyikan('finis');

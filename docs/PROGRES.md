@@ -11,6 +11,15 @@ Diperbarui 29 Desember 2026.
 | 4 Game joystick | Tiga game jadi, **menunggu uji nyata di HP dan WiFi kampus** |
 | Visual 3D (branch `visual-3d`) | Langkah 1 dan 2 disetujui. Langkah 3 dicoba dan direvisi (3b). Langkah 4a (Sumo, lobby, podium, beranda), 4b (Tangkap Manna), 4c (Labirin Kompak), 4d (Adu Kuis), 4e (Tebak Angka), 4f (Gambar dan Tebak), dan 4g (Siapa Ngibul?) **menunggu dicoba** |
 
+## Visual 3D, revisi 5: masukan Tangkap Manna dan Balap Bahtera
+**Jadi**
+- Tangkap Manna: burung membawa lalu menjatuhkan manna. Tempat jatuhnya ditandai 1,5 detik lebih awal, di pasir dan di peta kecil tiap kotak layar (1 sampai 4 pemain).
+- Balap Bahtera: laju dasar dan tenaga ketukan naik sekitar 20%, belok ikut dinaikkan. Arus cepat mendorong 13 m/dt (tadinya 5), masih terasa 1,2 detik setelah lewat, dengan sentakan kamera, garis angin, cipratan, dan suara; pitanya sedikit lebih lebar dan lebih terang. Peti item diganti bintang bercahaya.
+
+**Keputusan:** peluang dan isi item tidak berubah. Dengan ketukan penuh tiga putaran sekitar 131 detik.
+
+**Belum:** rasa kecepatan dan arus di HP asli.
+
 ## Visual 3D, langkah 4g: Siapa Ngibul?
 **Jadi:** api unggun malam hari. Pemain duduk di tunggul menurut giliran bicara, yang bicara berdiri dan disorot. Dengan ini semua game sudah 3D.
 

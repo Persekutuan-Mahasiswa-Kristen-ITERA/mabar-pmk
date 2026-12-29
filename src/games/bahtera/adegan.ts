@@ -105,6 +105,8 @@ interface Kapal {
   arahKamera: number;
   dorong: number;
   guncang: number;
+  /** Sentakan sesaat saat masuk arus cepat. */
+  kejut: number;
   /** Garis tepi awak dan bahtera, dimatikan di layar yang melihatnya dari jauh. */
   garis: Object3D[];
   awak: Object3D[];
@@ -132,6 +134,7 @@ class Adegan {
   private pengamat: ResizeObserver;
   private waktu = 0;
   private tandaAwak = '';
+  private kilau: Cipratan;
   private lepas: BendaLepas;
   private konfeti: Konfeti;
   private sejakMenang = 0;
@@ -161,9 +164,10 @@ class Adegan {
     Object.assign(shadow.camera, { left: -44, right: 44, top: 44, bottom: -44, near: 1, far: 170 });
 
     this.cipratan = new Cipratan(this.tinggi ? 260 : 70);
-    this.lepas = new BendaLepas(jumlah);
+    this.kilau = new Cipratan(this.tinggi ? 160 : 50, '#ffe27a');
+    this.lepas = new BendaLepas(jumlah, this.dunia.waktu);
     this.konfeti = new Konfeti(this.tinggi ? 170 : 60);
-    this.adegan.add(this.cipratan.mesh, this.konfeti.mesh, this.lepas.akar, pitaArus(this.dunia.waktu), pusaran(this.dunia.waktu));
+    this.adegan.add(this.cipratan.mesh, this.kilau.mesh, this.konfeti.mesh, this.lepas.akar, pitaArus(this.dunia.waktu), pusaran(this.dunia.waktu));
     this.kapal = Array.from({ length: jumlah }, () => this.buatKapal());
     this.pengamat = new ResizeObserver(this.ukur);
     this.pengamat.observe(wadah);
@@ -177,7 +181,7 @@ class Adegan {
     akar.add(goyang, pelindung, angin.mesh);
     const jejak = new Jejak(this.dunia.waktu);
     this.adegan.add(akar, jejak.mesh);
-    return { jenis: null, akar, goyang, bendera: new Object3D(), kemudi: new Object3D(), nakhoda: null, kursi: [], jejak, kamera: new PerspectiveCamera(60, 1, 0.3, 1500), arahKamera: 0, dorong: 0, guncang: 0, garis: [], awak: [], pelindung, angin };
+    return { jenis: null, akar, goyang, bendera: new Object3D(), kemudi: new Object3D(), nakhoda: null, kursi: [], jejak, kamera: new PerspectiveCamera(60, 1, 0.3, 1500), arahKamera: 0, dorong: 0, guncang: 0, kejut: 0, garis: [], awak: [], pelindung, angin };
   }
 
   /** Kapal bisa berganti selama nakhoda masih memilih. */
@@ -232,7 +236,19 @@ class Adegan {
   peristiwa(daftar: readonly Peristiwa[]) {
     for (const p of daftar) {
       if (p.jenis === 'terhempas' || p.jenis === 'terjala') this.kapal[p.tim]!.guncang = 1;
+      if (p.jenis === 'arus' || p.jenis === 'cahaya') this.semburan(p.tim, p.jenis);
       if ('keras' in p && p.keras >= 1.2) this.kapal[p.tim]!.guncang = Math.min(1, p.keras / 7);
+    }
+  }
+
+  /** Arus: air tersibak ke kedua sisi. Bintang: kilau emas. */
+  private semburan(t: number, jenis: 'arus' | 'cahaya') {
+    const k = this.kapal[t]!;
+    const { x, z } = k.akar.position;
+    if (jenis === 'arus') k.kejut = 1;
+    for (let i = 0; i < (this.tinggi ? 30 : 12); i++) {
+      if (jenis === 'cahaya') this.kilau.sembur(x + rentang(1), 1.4, z + rentang(1), rentang(6), 3 + Math.random() * 5, rentang(6), 0.1 + Math.random() * 0.14);
+      else this.cipratan.sembur(x + rentang(1.6), 0.2, z + rentang(1.6), rentang(7), 3 + Math.random() * 4, rentang(7), 0.12 + Math.random() * 0.18);
     }
   }
 
@@ -246,6 +262,7 @@ class Adegan {
     const juara = b.arena.bahtera[b.menang ?? 0]!;
     this.konfeti.perbarui(juara.x, juara.z, this.diam ? 0 : this.sejakMenang);
     this.cipratan.perbarui(dt);
+    this.kilau.perbarui(dt);
     this.lukis();
   }
 
@@ -260,8 +277,9 @@ class Adegan {
     // Terhempas ombak: terpelanting satu putaran, lalu kembali lurus.
     const putaran = b.goyah > 0 && !this.diam ? (b.goyah / LAMA_GOYAH) ** 2 * Math.PI * 2 : 0;
     k.pelindung.visible = b.pelindung > 0 && (b.pelindung > 2 || Math.sin(this.waktu * 18) > 0);
-    k.angin.perbarui(this.waktu, b.angin > 0);
-    k.goyang.rotation.set(Math.sin(w * 1.35) * 0.018 + laju * 0.0032, putaran, Math.sin(w * 1.1) * 0.022 - b.setir * Math.min(1, laju / 9) * 0.13 + Math.sin(this.waktu * 34) * k.guncang * 0.05);
+    k.angin.perbarui(this.waktu, b.angin > 0 || b.deras > 0);
+    k.kejut *= Math.exp(-2.2 * dt);
+    k.goyang.rotation.set(Math.sin(w * 1.35) * 0.018 + laju * 0.0032 + (this.diam ? 0 : k.kejut * 0.16), putaran, Math.sin(w * 1.1) * 0.022 - b.setir * Math.min(1, laju / 9) * 0.13 + Math.sin(this.waktu * 34) * k.guncang * 0.05);
     k.bendera.rotation.y = -Math.PI / 2 + Math.sin(w * 5.2) * 0.22 + b.setir * 0.3;
     k.kemudi.rotation.y = -b.setir * 0.5;
     const menang = bingkai.menang === t;
@@ -295,7 +313,7 @@ class Adegan {
     }
     k.jejak.perbarui(b);
     // Air tersibak di haluan, dan lebih banyak saat menabrak.
-    const banyak = Math.max(0, laju - 6) * dt * 7 + k.guncang * dt * 60;
+    const banyak = Math.max(0, laju - 6) * dt * (b.deras > 0 ? 14 : 7) + k.guncang * dt * 60;
     for (let i = 0; i < banyak || (i === 0 && Math.random() < banyak); i++) {
       const s = Math.random() < 0.5 ? -1 : 1;
       const [depan, samping] = [(2.4 + Math.random()) * SKALA, s * 1.25 * SKALA];
@@ -307,7 +325,7 @@ class Adegan {
 
   private arahkan(k: Kapal, b: Bahtera, { menujuMulai, menang }: Bingkai, dt: number) {
     const tenaga = b.tenaga;
-    k.dorong += (tenaga + (b.angin > 0 ? 1.4 : 0) - k.dorong) * halus(2.5, dt);
+    k.dorong += (tenaga + (b.angin > 0 || b.deras > 0 ? 1.7 : 0) - k.dorong) * halus(b.deras > 0 ? 6 : 2.5, dt);
     // Kamera menyusul haluan sedikit terlambat, jadi belokannya terasa.
     const beda = Math.atan2(Math.sin(b.arah - k.arahKamera), Math.cos(b.arah - k.arahKamera));
     k.arahKamera += beda * (Math.abs(beda) > 1.5 ? 1 : halus(3.2, dt));
@@ -320,7 +338,7 @@ class Adegan {
     const jauh = MathUtils.lerp(8.2 + k.dorong * 0.7, 6.8, dekat);
     const tinggi = MathUtils.lerp(4.7, 2.6, dekat);
     const [mx, mz] = [Math.sin(a), -Math.cos(a)];
-    const goncang = this.diam ? 0 : k.guncang * 0.16;
+    const goncang = this.diam ? 0 : k.guncang * 0.16 + k.kejut * 0.07;
     k.kamera.position.set(b.x - mx * jauh + rentang(goncang), tinggi + rentang(goncang), b.z - mz * jauh);
     const lihat = MathUtils.lerp(7.5, 0, dekat);
     k.kamera.lookAt(b.x + mx * lihat, MathUtils.lerp(0.9, menang === null ? 1.1 : 0.1, dekat), b.z + mz * lihat);

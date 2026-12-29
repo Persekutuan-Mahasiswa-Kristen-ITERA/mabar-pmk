@@ -5,6 +5,8 @@ export const TINGGI = 720;
 export const LAJU = 340;
 /** Manna baru bisa diambil setelah sampai di tanah. */
 export const LAMA_JATUH = 900;
+/** Sebelum dijatuhkan, manna dibawa burung dulu; tempat jatuhnya sudah ditandai. */
+export const LAMA_BAWA = 1500;
 const TEPI = 60;
 /** Karakter yang lebih dekat dari ini saling menggeser pelan, supaya badannya tidak bertumpuk. */
 const BADAN = 54;
@@ -18,7 +20,7 @@ export interface Manna {
   id: number;
   x: number;
   y: number;
-  /** Sisa ms sebelum menyentuh tanah. */
+  /** Sisa ms sebelum menyentuh tanah. Di atas `LAMA_JATUH` berarti masih dibawa burung. */
   jatuh: number;
   emas: boolean;
 }
@@ -69,7 +71,7 @@ export function majuPadang(p: PadangManna, dt: number, arah: (id: string) => Ara
   if (p.berikut <= 0) {
     p.berikut = 1 / (1 + n * 0.55);
     if (p.manna.length < 6 + n * 2) {
-      p.manna.push({ id: p.nomor++, x: TEPI + acak() * (LEBAR - 2 * TEPI), y: TEPI + acak() * (TINGGI - 2 * TEPI), jatuh: LAMA_JATUH, emas: acak() < PELUANG_EMAS });
+      p.manna.push({ id: p.nomor++, x: TEPI + acak() * (LEBAR - 2 * TEPI), y: TEPI + acak() * (TINGGI - 2 * TEPI), jatuh: LAMA_BAWA + LAMA_JATUH, emas: acak() < PELUANG_EMAS });
     }
   }
 

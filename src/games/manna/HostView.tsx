@@ -3,7 +3,7 @@ import { buatHost3D } from '../gerak/Host3D';
 import { pakaiNomor } from '../gerak/warna';
 import { Padang, type BingkaiManna, type PanelManna } from './padang';
 import type { LaporanManna } from './logika';
-import { LEBAR, TINGGI } from './simulasi';
+import { LAMA_JATUH, LEBAR, TINGGI } from './simulasi';
 
 export { siapkanManna } from './padang';
 
@@ -24,6 +24,30 @@ function Denah({ isi: { orang, manna } }: { isi: PanelManna }) {
   );
 }
 
+/** Peta kecil di tiap kotak layar: kameranya mengikuti satu orang, jadi manna di luar pandangannya perlu ditunjukkan. */
+function Bilah({ isi: { orang, manna } }: { isi: PanelManna }) {
+  // Lebih dari empat pemain berbagi satu kamera yang sudah memperlihatkan seluruh lapangan.
+  if (orang.length > 4) return null;
+  return (
+    <ul className="peta-manna" data-n={orang.length}>
+      {orang.map((aku) => (
+        <li key={aku.id}>
+          <svg viewBox={`0 0 ${LEBAR} ${TINGGI}`} role="img" aria-label={`Peta manna untuk ${aku.nama}`}>
+            <rect width={LEBAR} height={TINGGI} />
+            {manna.map((m) => (
+              <g key={m.id} className={m.emas ? 'emas' : ''} transform={`translate(${m.x} ${m.y})`}>
+                {m.jatuh > 0 && <circle r={44 + Math.min(1, m.jatuh / LAMA_JATUH) * 34} className="akan" />}
+                <circle r={m.jatuh > 0 ? 16 : 32} className="roti" />
+              </g>
+            ))}
+            {[...orang.filter((o) => o.id !== aku.id), aku].map((o) => <circle key={o.id} r={o === aku ? 54 : 36} className="orang" fill={o.warna} style={{ transform: `translate(${o.x}px, ${o.y}px)` }} />)}
+          </svg>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Info({ isi: { orang } }: { isi: PanelManna }) {
   const tertinggi = Math.max(0, ...orang.map((o) => o.poin));
   const depan = orang.filter((o) => o.poin === tertinggi);
@@ -33,8 +57,9 @@ function Info({ isi: { orang } }: { isi: PanelManna }) {
 
 export const MannaHost = buatHost3D<LaporanManna, BingkaiManna, PanelManna>({
   nama: 'Tangkap Manna',
-  ajakan: 'Kejar manna yang jatuh. Yang emas nilainya tiga kali!',
+  ajakan: 'Burung menjatuhkan manna, kejar! Yang emas nilainya tiga kali!',
   buat: (masukan, kabari) => new Padang(masukan, kabari),
   Info,
+  Bilah,
   Denah,
 });

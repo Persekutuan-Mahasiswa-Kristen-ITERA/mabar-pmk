@@ -135,7 +135,7 @@ function Nakhoda({ game, t, saya, pemain, gerak, jalan }: Props & { jalan: boole
         onPointerDown={() => { if (jalan) setTekan((n) => n + 1); }} onContextMenu={(e) => e.preventDefault()}
         onKeyDown={(e) => { if (jalan && !e.repeat && (e.key === ' ' || e.key === 'Enter')) setTekan((n) => n + 1); }}
       >
-        {item ? <><IkonItem item={item} /> <strong>{NAMA_ITEM[item]}</strong></> : <span>Ambil peti untuk dapat item</span>}
+        {item ? <><IkonItem item={item} /> <strong>{NAMA_ITEM[item]}</strong></> : <span>Ambil bintang untuk dapat item</span>}
       </button>
     </>
   );

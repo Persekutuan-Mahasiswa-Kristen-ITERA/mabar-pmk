@@ -791,3 +791,21 @@ svg.kertas { height: 100%; max-width: 50vw; aspect-ratio: 1; }
 .pentas-isi.api-3d .kunci li { font-size: 5.2vh; }
 .pentas-isi.api-3d .kunci dl { font-size: 2.9vh; }
 .tanpa-3d .pentas-isi.api-3d, .tanpa-3d .pentas-isi.api-3d.kuis-hasil { margin-bottom: 6vh; }
+
+/* Tangkap Manna: peta kecil di pojok bawah tiap kotak, menjauh dari waktu di tengah layar */
+.peta-manna { position: absolute; inset: 0; display: grid; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.peta-manna[data-n='2'] { grid-template-columns: 1fr 1fr; }
+.peta-manna[data-n='2'] svg { width: 35vh; }
+.peta-manna:is([data-n='3'], [data-n='4']) { grid-template: 1fr 1fr / 1fr 1fr; }
+.peta-manna li { display: flex; align-items: flex-end; padding: 2.4vh; }
+.peta-manna:not([data-n='1']) li:nth-child(even) { justify-content: flex-end; }
+.peta-manna svg { width: 44vh; border: 0.7vh solid #140d06e6; border-radius: 12px; background: #140d06e6; }
+.peta-manna:is([data-n='3'], [data-n='4']) svg { width: 27vh; }
+.peta-manna rect { fill: #7a4f2a; }
+.peta-manna .roti { fill: #fffbe8; stroke: var(--deep); stroke-width: 9; }
+.peta-manna .akan { fill: none; stroke: #fffbe8; stroke-width: 11; }
+.peta-manna .emas .roti { fill: #ffc21f; }
+.peta-manna .emas .akan { stroke: #ffc21f; }
+.peta-manna .orang { stroke: var(--deep); stroke-width: 12; transition: transform 100ms linear; }
+.peta-manna .orang:last-child { stroke: var(--putih); stroke-width: 14; }
+.tanpa-3d .peta-manna { display: none; }
